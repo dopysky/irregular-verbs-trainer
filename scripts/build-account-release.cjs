@@ -14,6 +14,7 @@ const signup='id="account-switch-row" class="account-switch"';
 if(!test.includes(reset)||!test.includes(signup))throw new Error('Account controls not found');
 const release=test.replace(notice,'')
   .replace(entry,'')
+  .replace('data-account-src="verb-semantic-groups.js"','data-account-src="verb-semantic-groups.js?v=1"')
   .replace('<a class="account-link" href="./">На главную</a>','<a class="account-link" href="./?guest=1">На главную</a>')
   .replace('<script src="sync-engine.js"></script>','<script src="sync-engine.js?v=3"></script>')
   .replace('<script src="account-test.js"></script>','<script src="account-test.js?v=6"></script>')

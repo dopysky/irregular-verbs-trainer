@@ -12,7 +12,7 @@
       signIn:(address,secret)=>invoke(client.auth.signInWithPassword({email:email(address),password:password(secret)})),
       resetPassword:address=>invoke(client.auth.resetPasswordForEmail(email(address),{redirectTo:url.href})),
       updatePassword:secret=>invoke(client.auth.updateUser({password:password(secret)})),
-      signInGoogle:()=>invoke(client.auth.signInWithOAuth({provider:'google',options:{redirectTo:url.href}})),
+      signInGoogle:()=>invoke(client.auth.signInWithOAuth({provider:'google',options:{redirectTo:url.href,queryParams:{prompt:'select_account'}}})),
       signOut:()=>invoke(client.auth.signOut())
     };
   }

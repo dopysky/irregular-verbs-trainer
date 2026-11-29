@@ -8,6 +8,7 @@ const {createAccountSession}=require('./account-session');
   await account.signIn('person@example.test','securepass');assert.equal(calls[1][1].email,'person@example.test');
   await account.resetPassword('person@example.test');assert.equal(calls[2][1][1].redirectTo,'https://example.test/kokora/');
   await account.signInGoogle();assert.equal(calls[3][1].options.redirectTo,'https://example.test/kokora/');
+  assert.equal(calls[3][1].provider,'google');assert.equal(calls[3][1].options.queryParams.prompt,'select_account');
   await account.updatePassword('newsecurepass');assert.equal(calls[4][1].password,'newsecurepass');
   await account.signUp('named@example.test','securepass','Алина');assert.equal(calls.at(-1)[1].options.data.display_name,'Алина');
   assert.throws(()=>account.signIn('','x'),/email/i);
