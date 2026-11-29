@@ -105,7 +105,7 @@ function renderLearn(){
   document.getElementById('learn-title').textContent=g.name;
   document.getElementById('learn-note').textContent=`${countLabel(vs.length)} · посмотри формы, послушай произношение и потом проверь себя в тренировке.`;
   document.getElementById('learn-list').innerHTML=`<div class="learn-table-wrap"><table class="learn-table"><thead><tr><th>V1 · Infinitive</th><th>V2 · Past Simple</th><th>V3 · Past Participle</th><th>Перевод</th><th></th></tr></thead><tbody>${vs.map(v=>`<tr><td>${ipaCell(v.inf,v.ipa)}</td><td>${ipaCell(v.past,v.pastIpa===v.ipa?'':v.pastIpa)}</td><td>${ipaCell(v.part,v.partIpa===v.pastIpa?'':v.partIpa)}</td><td class="learn-translation">${htmlEscape(v.ru)}</td><td><button class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать" data-speak="${v.n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button></td></tr>`).join('')}</tbody></table></div>`;
-  document.querySelectorAll('[data-speak]').forEach(b=>b.onclick=()=>speak(window.CardSpeech.formsText(verbs.find(v=>v.n==b.dataset.speak)),true));
+  document.querySelectorAll('[data-speak]').forEach(b=>b.onclick=()=>speak(window.CardSpeech.formsParts(verbs.find(v=>v.n==b.dataset.speak)),true));
 }
 function startStudy(){show('learn')}
 function makeItem(v,mode){return {v,mode,letterForm:Math.random()<.5?'past':'part',hintLevel:0}}
@@ -239,7 +239,8 @@ function giveHint(){
   document.getElementById('q-hint').textContent='Подсказка: '+text;
 }
 let speechTimer=null;
-function stopPronunciation(){clearTimeout(speechTimer);currentAudioKey='';if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}try{window.speechSynthesis?.cancel();}catch{}}
+let speechGeneration=0;
+function stopPronunciation(){speechGeneration++;clearTimeout(speechTimer);currentAudioKey='';if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}try{window.speechSynthesis?.cancel();}catch{}}
 let speechVoice=null;
 let currentAudio=null;
 let currentAudioKey='';
@@ -258,7 +259,7 @@ function playLocalAudio(n,force=false){
     return true;
   }catch(e){return false}
 }
-function fallbackSpeak(text){if(!text||!('speechSynthesis' in window))return;try{window.speechSynthesis.cancel();window.speechSynthesis.resume?.();const u=new SpeechSynthesisUtterance(String(text));u.lang='en-US';u.rate=.95;u.pitch=1;u.volume=1;const v=speechVoice||pickSpeechVoice();if(v)u.voice=v;window.speechSynthesis.speak(u)}catch(e){}}
+function fallbackSpeak(text){if(!text||!('speechSynthesis' in window))return;const parts=(Array.isArray(text)?text:[text]).filter(Boolean),generation=++speechGeneration;clearTimeout(speechTimer);try{window.speechSynthesis.cancel();window.speechSynthesis.resume?.();const say=index=>{if(generation!==speechGeneration||index>=parts.length)return;const u=new SpeechSynthesisUtterance(String(parts[index]));u.lang='en-US';u.rate=.95;u.pitch=1;u.volume=1;const voice=speechVoice||pickSpeechVoice();if(voice)u.voice=voice;u.onend=()=>{if(generation===speechGeneration&&index+1<parts.length)speechTimer=window.setTimeout(()=>say(index+1),500)};window.speechSynthesis.speak(u)};say(0)}catch(e){}}
 function speak(text,force=false){if((!soundOn&&!force)||!text)return;if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}currentAudioKey='';fallbackSpeak(text)}
 function autoSpeakCurrent(text,delay=120){clearTimeout(speechTimer);if(!soundOn||!text)return;speechTimer=window.setTimeout(()=>speak(text,false),delay)}
 function autoSpeakForQuestion(q){if(!soundOn||!q)return;const mode=q.mode;const english=q.v?.inf||q.v?.word;if(!english)return;const modes=['write','letters','cloze','enToRu','listen','enToRuWrite','customEnToRu','customEnToRuWrite','customListen'];if(modes.includes(mode))autoSpeakCurrent(english)}
@@ -312,7 +313,7 @@ function renderDictionary(){
     const personal=words.some(v=>window.VocabularyImport.canManageWord(state,v.id));
     document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table vocabulary-table'+(personal?' has-personal':'')+'"><thead><tr><th>Слово</th><th>Перевод</th><th><span class="sr-only">Действия</span></th></tr></thead><tbody>'+words.map(v=>'<tr><td>'+ipaCell(v.word,v.ipa||window.VocabularyPronunciation.get(v.word))+'<small class="muted">'+wordStudyStatus(customStat(v.id))+'</small>'+'</td><td class="learn-translation">'+htmlEscape(v.translation)+'</td><td><div class="word-actions"><button type="button" class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать '+htmlEscape(v.word)+'" data-dict-speak="'+htmlEscape(v.word)+'">'+window.TrainingUI.icon('sound')+'</button>'+(window.VocabularyImport.canManageWord(state,v.id)?'<button class="icon-btn small-action" data-edit-word="'+v.id+'" title="Редактировать" aria-label="Редактировать">✎</button><button class="icon-btn small-action" data-manage-word="'+v.id+'" title="Переместить" aria-label="Переместить"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2"/><rect x="10" y="10" width="11" height="11" rx="2"/></svg></button><button class="icon-btn small-action" data-delete-word="'+v.id+'" title="Удалить" aria-label="Удалить">×</button>':'')+'</div></td></tr>').join('')+'</tbody></table></div>';
   if(selectedSemantic){document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table"><thead><tr><th>V1</th><th>V2</th><th>V3</th><th>Перевод</th><th></th></tr></thead><tbody>'+words.map(w=>{const v=verbs.find(x=>x.n===w.verbNumber);return `<tr><td>${ipaCell(v.inf,v.ipa)}<small class="muted">${wordStudyStatus(customStat(w.id))}</small></td><td>${ipaCell(v.past,v.pastIpa)}</td><td>${ipaCell(v.part,v.partIpa)}</td><td class="learn-translation">${htmlEscape(v.ru)}</td><td><button type="button" class="icon-btn listen-button" title="Прослушать три формы" aria-label="Прослушать ${htmlEscape(v.inf)}" data-dict-speak="${htmlEscape(v.inf)}" data-dict-verb="${v.n}">${window.TrainingUI.icon('sound')}</button></td></tr>`}).join('')+'</tbody></table></div>';}
-  document.querySelectorAll('[data-dict-speak]').forEach(b=>b.onclick=()=>speak(b.dataset.dictVerb?window.CardSpeech.formsText(verbs.find(v=>v.n==b.dataset.dictVerb)):b.dataset.dictSpeak,true));
+  document.querySelectorAll('[data-dict-speak]').forEach(b=>b.onclick=()=>speak(b.dataset.dictVerb?window.CardSpeech.formsParts(verbs.find(v=>v.n==b.dataset.dictVerb)):b.dataset.dictSpeak,true));
   document.querySelectorAll('[data-delete-word]').forEach(b=>b.onclick=()=>openModal('confirm','Удалить слово?','Слово будет удалено из этой папки.','deleteWord',b.dataset.deleteWord,title.id));
   document.querySelectorAll('[data-edit-word]').forEach(b=>b.onclick=()=>openModal('editWord','Редактировать слово',null,'editWord',b.dataset.editWord));
   document.querySelectorAll('[data-manage-word]').forEach(b=>b.onclick=()=>openModal('move','Перенести слово',null,'manageWord',b.dataset.manageWord,title.id));
@@ -432,7 +433,7 @@ function renderQFolder(playSpeech=true){
   if(q.mode==='studyWord'){
     document.getElementById('q-mode').textContent='Запомни слово';
     const verb=semanticGroup(session.folderId)&&v.verbNumber?verbs.find(item=>item.n===v.verbNumber):null;
-    const speech=verb?window.CardSpeech.formsText(verb):v.word;
+    const speech=verb?window.CardSpeech.formsParts(verb):v.word;
     document.getElementById('q-body').innerHTML=answerCardHtml(verb||v,!!verb);
     setPracticeActions(true);
     const controls=document.getElementById('review-controls');controls.innerHTML=window.TrainingUI.reviewActions({soundId:'ac-sound',nextId:'ac-next'});controls.hidden=false;
@@ -577,7 +578,7 @@ function showAnswerCard(v,irr,next,suppressSpeech=false,delay=800){
   document.getElementById('q-mode').textContent='Запомни слово';
   document.getElementById('q-body').innerHTML=window.TrainingUI.reviewCard({material:irr?v.ru:v.word,language:irr?'ru':'en',translation:irr?'':v.translation,detailsHTML:irr?formsBlock(v):'',explanation:irr?'Вторая форма используется в Past Simple; третья — в конструкциях Perfect и пассивном залоге.':'',soundId:'ac-sound',nextId:'ac-next',neutral:true,actions:false});
   const controls=document.getElementById('review-controls');controls.innerHTML=window.TrainingUI.reviewActions({soundId:'ac-sound',nextId:'ac-next'});controls.hidden=false;
-  const text=irr?window.CardSpeech.formsText(v):v.word;
+  const text=irr?window.CardSpeech.formsParts(v):v.word;
   document.getElementById('ac-sound').onclick=()=>speak(text,true);
   const advance=document.getElementById('ac-next');advance.onclick=()=>{stopPronunciation();next();};advance.focus({preventScroll:true});
   document.getElementById('sound-btn').classList.add('hidden');if(!suppressSpeech)autoSpeakCurrent(text,delay);
@@ -594,7 +595,7 @@ function renderCard(playSpeech=true){
     act.innerHTML='<button class="exit-training" id="card-exit">Назад</button><div class="answer-controls"><button class="primary" id="card-test">Проверить себя</button></div>';
     on('card-test',()=>s.type==='group'?startMixed('new',selectedGroup):startFolderTraining(false,s.id));on('card-exit',exit);return;
   }
-  const it=s.items[s.i],en=it.irr?window.CardSpeech.formsText(it.v):it.v.word;
+  const it=s.items[s.i],en=it.irr?window.CardSpeech.formsParts(it.v):it.v.word;
   box.innerHTML=answerCardHtml(it.v,it.irr);
   act.innerHTML=`<button id="card-exit" class="exit-training">Закончить</button><div class="answer-controls">${s.i?'<button id="card-prev" class="small-action">Назад</button>':''}<button class="icon-btn" id="card-sound" title="Прослушать" aria-label="Прослушать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button class="primary" id="card-next" type="button">Продолжить</button></div>`;
   on('card-prev',()=>{s.i--;renderCard()});on('card-next',()=>{s.i++;renderCard()});on('card-sound',()=>speak(en,true));on('card-exit',exit);
