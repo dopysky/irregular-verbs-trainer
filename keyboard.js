@@ -37,14 +37,17 @@
       if(action==='backspace')key.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H9L2.5 12 9 4Z"/><path d="m12 9 5 6m0-6-5 6"/></svg>';
       let pressed=false,spaceGesture=null;on(key,'pointerdown',e=>{e.preventDefault();pressed=true;if(target&&doc.activeElement!==target&&['text','space','backspace'].includes(action)){const start=target.selectionStart,end=target.selectionEnd;target.focus({preventScroll:true});if(start!==null&&end!==null)target.setSelectionRange(start,end);}
         if(action==='space'){
-          spaceGesture={id:e.pointerId,x:e.clientX,start:target?.selectionStart??0,field:target,active:false};
+          const field=target,start=field?.selectionStart??0,end=field?.selectionEnd??start,value=field?.value;
+          spaceGesture={id:e.pointerId,x:e.clientX,start,field,active:false};
+          perform('space',text);
+          const inserted=field?.value;
           try{key.setPointerCapture(e.pointerId);}catch{}
-          hold=root.setTimeout(()=>{if(spaceGesture)spaceGesture.active=true;},350);return;
+          hold=root.setTimeout(()=>{if(spaceGesture&&target===field&&field.value===inserted){field.value=value;field.setSelectionRange(start,end);field.dispatchEvent(new root.Event('input',{bubbles:true}));spaceGesture.active=true;}},350);return;
         }
         perform(action,action==='text'?label:text);if(action==='backspace')hold=root.setTimeout(()=>{repeat=root.setInterval(()=>perform(action,text),70);},400);
       });
       on(key,'pointermove',e=>{if(!spaceGesture?.active||e.pointerId!==spaceGesture.id||target!==spaceGesture.field)return;const position=Math.max(0,Math.min(target.value.length,spaceGesture.start+Math.round((e.clientX-spaceGesture.x)/12)));target.setSelectionRange(position,position);});
-      function stop(e){if(action==='space'&&spaceGesture){if(e.pointerId!==spaceGesture.id)return;if(e.type==='pointerup'&&!spaceGesture.active)perform('space',text);spaceGesture=null;}if(e.type==='pointercancel')pressed=false;root.clearTimeout(hold);root.clearInterval(repeat);hold=repeat=null;}
+      function stop(e){if(action==='space'&&spaceGesture){if(e.pointerId!==spaceGesture.id)return;spaceGesture=null;}if(e.type==='pointercancel')pressed=false;root.clearTimeout(hold);root.clearInterval(repeat);hold=repeat=null;}
       on(key,'pointerup',stop);on(key,'pointercancel',stop);if(action!=='space')on(key,'pointerleave',stop);on(key,'contextmenu',e=>e.preventDefault());
       on(key,'click',e=>{if(pressed&&e.detail!==0){pressed=false;return;}pressed=false;perform(action,action==='text'?label:text);});line.appendChild(key);
     }
