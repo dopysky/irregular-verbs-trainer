@@ -260,8 +260,10 @@ function playLocalAudio(n,force=false){
   }catch(e){return false}
 }
 function fallbackSpeak(text){if(!text||!('speechSynthesis' in window))return;const parts=(Array.isArray(text)?text:[text]).filter(Boolean),generation=++speechGeneration;clearTimeout(speechTimer);try{window.speechSynthesis.cancel();window.speechSynthesis.resume?.();const say=index=>{if(generation!==speechGeneration||index>=parts.length)return;const u=new SpeechSynthesisUtterance(String(parts[index]));u.lang='en-US';u.rate=.95;u.pitch=1;u.volume=1;const voice=speechVoice||pickSpeechVoice();if(voice)u.voice=voice;u.onend=()=>{if(generation===speechGeneration&&index+1<parts.length)speechTimer=window.setTimeout(()=>say(index+1),500)};window.speechSynthesis.speak(u)};say(0)}catch(e){}}
-function speak(text,force=false){if((!soundOn&&!force)||!text)return;if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}currentAudioKey='';fallbackSpeak(text)}
-function autoSpeakCurrent(text,delay=120){clearTimeout(speechTimer);if(!soundOn||!text)return;speechTimer=window.setTimeout(()=>speak(text,false),delay)}
+function speak(text,force=false){if(window.document?.hidden||(!soundOn&&!force)||!text)return;if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}currentAudioKey='';fallbackSpeak(text)}
+function autoSpeakCurrent(text,delay=120){clearTimeout(speechTimer);if(window.document?.hidden||!soundOn||!text)return;speechTimer=window.setTimeout(()=>speak(text,false),delay)}
+window.document?.addEventListener('visibilitychange',()=>{if(window.document.hidden)stopPronunciation()});
+window.addEventListener?.('pagehide',stopPronunciation);
 function autoSpeakForQuestion(q){if(!soundOn||!q)return;const mode=q.mode;const english=q.v?.inf||q.v?.word;if(!english)return;const modes=['write','letters','cloze','enToRu','listen','enToRuWrite','customEnToRu','customEnToRuWrite','customListen'];if(modes.includes(mode))autoSpeakCurrent(english)}
 function playFeedbackSound(ok){window.TrainingSound.result(ok);}
 function finishSession(){

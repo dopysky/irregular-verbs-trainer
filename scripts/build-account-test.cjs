@@ -36,12 +36,12 @@ html=html.replace('</head>','<link rel="stylesheet" href="account-test.css?v=5">
 html=html.replace('Прогресс сохраняется в этом браузере.','Прогресс сохраняется в аккаунте.');
 html=html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,src)=>'<script type="text/plain" data-account-src="'+({'app.js':'app-account-test.js','topics.js':'topics-account-test.js','page-state.js':'page-state-account-test.js'}[src]||src)+'"></script>');
 html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboardSrc+'"');
-html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.38"');
+html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.39"');
 html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.27"');
 html=html.replace('data-account-src="like-would-like.js"','data-account-src="like-would-like.js?v=4"');
 html=html.replace('data-account-src="present-continuous-now.js"','data-account-src="present-continuous-now.js?v=8"');
 html=html.replace('data-account-src="card-speech.js"','data-account-src="card-speech.js?v=54.17"');
-html=html.replace('data-account-src="training-sound.js"','data-account-src="training-sound.js?v=54.16"');
+html=html.replace('data-account-src="training-sound.js"','data-account-src="training-sound.js?v=54.17"');
 html=html.replace('</body>','<script src="assets/vendor/supabase-2.119.0.js"></script><script src="account-session.js?v=2"></script><script src="account-profile.js"></script><script src="account-profile-ui.js?v=3"></script><script src="cloud-progress.js"></script><script src="sync-engine.js"></script><script src="account-storage.js"></script><script src="account-test.js"></script></body>');
 write('account-test.html',html);
 const demoStorage=replaceOnce(read('account-storage.js'),"catch(error){if(error?.code==='CONFLICT')","catch(error){console.warn('Test fixture conflict:',error.message);if(error?.code==='CONFLICT')");

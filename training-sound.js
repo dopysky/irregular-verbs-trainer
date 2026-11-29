@@ -5,7 +5,8 @@
     correct:{volume:.32,length:.52,type:'sine',tones:[[784,0,.22],[1046.5,.07,.30],[1318.5,.14,.32]]}
   };
   function bind(document,isEnabled){
-    let context,pendingClick,stopEffect;
+    let context,pendingClick,stopEffect,resumePending,sequence=0;
+    const oscillators=new Set();
     const effects={};
     for(const [kind,src] of Object.entries({
       click:'assets/sounds/neutral.mp3',
@@ -17,11 +18,23 @@
       const Audio=root.AudioContext||root.webkitAudioContext;
       if(!Audio)return;
       context ||= new Audio();
-      if(context.state==='suspended'||context.state==='interrupted')context.resume()?.catch(()=>{});
+      if((context.state==='suspended'||context.state==='interrupted')&&!resumePending){
+        const promise=context.resume();
+        if(promise?.then){resumePending=promise;const clear=()=>{if(resumePending===promise)resumePending=null;};promise.then(clear,clear);}
+      }
       return context;
     }
+    function stop(){
+      sequence++;root.clearTimeout(stopEffect);
+      for(const audio of Object.values(effects)){try{audio.pause();audio.currentTime=0;}catch{}}
+      for(const oscillator of oscillators){try{oscillator.stop();}catch{}}
+      oscillators.clear();
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+    root.addEventListener?.('pagehide',stop);
     function play(kind){
-      if(!isEnabled())return;
+      if(!isEnabled()||document.hidden)return;
+      const request=++sequence,requestedAt=Date.now();
       if(kind!=='correct'){
         const audio=effects[kind];
         if(!audio)return;
@@ -38,6 +51,8 @@
       try{
         const c=unlock();
         if(!c)return;
+        const emit=()=>{
+        if(request!==sequence||document.hidden||!isEnabled()||c.state!=='running'||Date.now()-requestedAt>1000)return;
         const {volume,length,type,tones}=signals[kind],now=c.currentTime;
         const master=c.createGain();
         master.gain.setValueAtTime(.0001,now);
@@ -54,11 +69,14 @@
           gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
           oscillator.connect(gain);gain.connect(master);
           oscillator.onended=()=>{
+            oscillators.delete(oscillator);
             oscillator.disconnect();gain.disconnect();
             if(--active===0)master.disconnect();
           };
-          oscillator.start(start);oscillator.stop(start+duration+.02);
+          oscillators.add(oscillator);oscillator.start(start);oscillator.stop(start+duration+.02);
         }
+        };
+        if(c.state==='running')emit();else resumePending?.then(emit,()=>{});
       }catch{}
     }
     document.addEventListener('keydown',event=>{if(event.isTrusted&&isEnabled())try{unlock();}catch{}},true);
