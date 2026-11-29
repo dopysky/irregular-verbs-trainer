@@ -31,6 +31,9 @@
     ['full','Котёнок пробегает через тоннель','',['The kitten runs through the tunnel','The kitten is running through the tunnel',"The kitten's running through the tunnel"],null,'Through показывает путь через внутреннее пространство']
   ];
   const hints={1:[['Котёнок','kitten']],2:[['Котёнок','kitten'],['коробки','box','коробка']],3:[['Котёнок','kitten']],6:[['иду','go','идти']],7:[['лестнице','stairs','лестница']],8:[['лестнице','stairs','лестница']],9:[['поднимается','walk','идти пешком'],['лестнице','stairs','лестница']],10:[['Котёнок','kitten']],11:[['Котёнок','kitten']],12:[['Котёнок','kitten']],13:[['мосту','bridge','мост'],['берега','side','сторона']],14:[['реки','river','река']],15:[['идёт','walk','идти пешком'],['реки','river','река']],16:[['Котёнок','kitten']],18:[['дерева','tree','дерево']],19:[['Котёнок','kitten'],['пробегает','run','бежать']]};
+  hints[4]=[['идёт','walk','идти пешком']];
+  hints[5]=[['движется','walk','идти пешком']];
+  hints[17]=[['проходит','walk','идти пешком']];
   const exercises=rows.map(([mode,context,material,answers,options,explanation,wrong],i)=>{
     const answer=answers[0], n=i+1, sentence=mode==='full'?answer:material.replace('___',answer);
     const item={id:`prepositions-of-movement-new-${n}`,mode,instruction:mode==='full'?'Переведи предложение на английский':mode==='choice'?'Выбери ответ':'Впиши ответ',material:mode==='full'?context:material,answer,answers,feedback_explanation:explanation,correct_sentence:sentence,correct_display:sentence,word_hints:hints[n]||[],explain_skip:true};

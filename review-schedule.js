@@ -20,8 +20,8 @@
   function due(items,states,now=Date.now()){
     return items.filter(q=>Number.isFinite(states[q.id]?.due)&&states[q.id].due<=now).sort((a,b)=>states[a.id].due-states[b.id].due);
   }
-  function select(items,states,now=Date.now(),review=false){
-    const dueItems=due(items,states,now);if(review)return dueItems.slice(0,18);
+  function select(items,states,now=Date.now(),review=false,options={}){
+    const dueItems=due(items,states,now);if(review&&!options.balanceModes)return dueItems.slice(0,18);
     const shuffle=a=>a.sort(()=>Math.random()-.5);
     const fresh=shuffle(items.filter(q=>!states[q.id])),early=shuffle(items.filter(q=>states[q.id]?.due>now));
     const chosen=[],used=new Set();
@@ -35,10 +35,14 @@
         const spaced=available.filter(q=>!recent.has(q.source?.id));
         const candidates=spaced.length?spaced:available;
         const isButton=q=>q.mode==='choice'||/^(custom)?(RuToEn|EnToRu|Listen)$/.test(q.mode);
-        const q=candidates.find(q=>(wantButton&&isButton(q))||(wantWritten&&!isButton(q)))||candidates[0];
+        const kind=q=>q.mode==='choice'?'choice':q.mode==='full'?'full':'short';
+        const counts={choice:0,short:0,full:0};if(options.balanceModes)for(const item of chosen)counts[kind(item)]++;
+        const q=options.balanceModes?candidates.reduce((best,item)=>counts[kind(item)]<counts[kind(best)]?item:best,candidates[0]):
+          candidates.find(q=>(wantButton&&isButton(q))||(wantWritten&&!isButton(q)))||candidates[0];
         chosen.push(q);used.add(q.id);
       }
     }
+    if(review){take(dueItems,18);return chosen;}
     take(dueItems,8);take(fresh,6);take(early,4);take(dueItems,18);take(fresh,18);take(early,18);
     return chosen;
   }

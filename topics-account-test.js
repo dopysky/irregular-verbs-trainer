@@ -26,7 +26,7 @@
     state.reviewV1=scheduler.migrate(state.results);save();
   }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const { normalize, accepts, task, explanation } = window.TrainingAnswers;
+  const { normalize, accepts, task, explanation, choiceExplanation } = window.TrainingAnswers;
   const views=t=>t.exercises.flatMap(q=>(q.available_modes||[q.mode]).map(mode=>task(q,mode)));
   const errors = t => views(t).filter(q => state.results[q.id]?.error);
   const completed = t => t.exercises.filter(q => state.results[q.id]?.attempts && !state.results[q.id].error).length;
@@ -127,7 +127,7 @@
     navigateHash(t.id);
     selectNav(t.id);
     const shuffle=pool=>{for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return pool;};
-    const all=views(t),queue=scheduler.select(all,state.reviewV1,Date.now(),review);
+    const all=views(t),queue=scheduler.select(all,state.reviewV1,Date.now(),review,{balanceModes:true});
     if (!queue.length) return review?showReview(t.id):detail(t);
     session = { topic:t, queue, index:0, correct:0, answered:false };
     question();
@@ -238,7 +238,7 @@
       const material=q.correctSentence;
       const russian=q.source.russian;
       const translation=russian&&!(singleBlank&&q.translation)&&normalize(russian)!==normalize(q.translation)&&normalize(russian)!==normalize(q.material)?russian:'';
-      f.innerHTML=window.TrainingUI.reviewCard({material,translation,explanation:skipped&&!q.source.explain_skip?'':(q.source.choice_feedback?.[value] || explanation(q)),audio:false,actions:false,neutral:skipped,detailsHTML:scene?`<div class="review-scene">${sceneImage(scene)}</div>`:''});
+      f.innerHTML=window.TrainingUI.reviewCard({material,translation,explanation:skipped&&!q.source.explain_skip?'':(choiceExplanation(q.source,value) || explanation(q)),audio:false,actions:false,neutral:skipped,detailsHTML:scene?`<div class="review-scene">${sceneImage(scene)}</div>`:''});
       actions.innerHTML=window.TrainingUI.reviewActions({audio:false,nextId:'topic-review-next'});actions.hidden=false;
       const advance=app.querySelector('#topic-review-next');
       advance.onclick=next;advance.focus({preventScroll:true});

@@ -4363,6 +4363,20 @@ const extraFullAnswers = {
   'C02-2': ['This box is the smallest'],
   'new-comparison-08': ['This apple is the biggest']
 };
+const additionalWordHints = {
+  'new-place-07': [['сидит','sit','сидеть'],['дверью','door','дверь']],
+  'new-place-08': [['Мяч','ball','мяч'],['столом','table','стол']],
+  'new-place-09': [['вышла','walk','идти'],['комнаты','room','комната']],
+  'new-place-10': [['Аптека','pharmacy','аптека'],['банком','bank','банк']],
+  'new-time-07': [['Магазин','shop','магазин'],['открыт','open','открытый']],
+  'new-time-08': [['ужинаем','have dinner','ужинать'],['работы','work','работа']],
+  'new-time-09': [['моет','wash','мыть'],['руки','hand','рука'],['ужином','dinner','ужин']],
+  'new-time-10': [['пользовалась','use','пользоваться'],['урока','lesson','урок']],
+  'new-comparison-07': [['мост','bridge','мост']],
+  'new-comparison-08': [['яблоко','apple','яблоко']],
+  'new-comparison-09': [['сегодня','today','сегодня'],['вчера','yesterday','вчера']],
+  'new-comparison-10': [['яблоко','apple','яблоко'],['сладкое','sweet','сладкий']]
+};
 function prepareExercises(block, existing) {
   const sections = {place:'Предлоги места',time:'Предлоги времени',comparison:'Степени сравнения'};
   const added = (window.NEW_EXERCISES || []).filter(exercise => block === 'comparison' ? exercise.block === sections[block] : exercise.section === sections[block]);
@@ -4378,7 +4392,7 @@ function prepareExercises(block, existing) {
       feedback_explanation: data.feedback_explanation,
       ...(fullNote ? { full_feedback_explanation: data.feedback_explanation + ' ' + fullNote } : {}),
       ...(figure ? { feedback_image: { src: figure.src, alt: figure.alt } } : {}),
-      ...(wordHints[exercise.id] ? { word_hints: wordHints[exercise.id] } : {})
+      ...(wordHints[exercise.id] || additionalWordHints[exercise.id] ? { word_hints: wordHints[exercise.id] || additionalWordHints[exercise.id] } : {})
     };
   });
 }
