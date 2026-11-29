@@ -25,6 +25,9 @@ space.fire('pointerdown',{pointerId:1,clientX:100});timeoutFn();space.fire('poin
 assert.equal(field.value,'hello world');assert.equal(field.selectionStart,8);
 space.fire('pointerup',{pointerId:1,clientX:64});space.fire('click');assert.equal(field.value,'hello world');
 space.fire('pointerdown',{pointerId:2,clientX:100});space.fire('pointerup',{pointerId:2,clientX:100});space.fire('click');assert.equal(field.value,'hello wo rld');
+space.fire('pointerdown',{pointerId:4,clientX:100});doc.activeElement=space;space.fire('pointerup',{pointerId:4,clientX:100});
+assert.equal(doc.activeElement,field,'space must restore focus if it changes before release');assert.equal(field.value,'hello wo  rld');
+space.fire('click');field.value='hello wo rld';field.setSelectionRange(9,9);
 space.fire('pointerdown',{pointerId:3,clientX:100});timeoutFn();space.fire('pointermove',{pointerId:3,clientX:-500});assert.equal(field.selectionStart,0);
 space.fire('pointermove',{pointerId:3,clientX:500});assert.equal(field.selectionStart,field.value.length);space.fire('pointercancel',{pointerId:3});assert.equal(field.value,'hello wo rld');
 space.fire('click',{detail:0});assert.equal(field.value,'hello wo rld ');

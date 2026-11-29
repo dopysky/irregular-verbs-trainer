@@ -27,6 +27,7 @@
       try{root.navigator?.vibrate?.(8);}catch{}
       if(action==='shift'){shift=!shift;update();return;}if(action==='symbols'){symbols=!symbols;shift=false;update();return;}if(action==='submit'){if(!ready.disabled)ready.click();return;}
       const start=target.selectionStart??target.value.length,end=target.selectionEnd??start;
+      if(doc.activeElement!==target){target.focus({preventScroll:true});target.setSelectionRange(start,end);}
       const result=action==='backspace'?erase(target.value,start,end):edit(target.value,start,end,action==='space'?' ':text);
       target.value=result.value;target.setSelectionRange(result.position,result.position);target.dispatchEvent(new root.Event('input',{bubbles:true}));
       if(shift&&action==='text'){shift=false;update();}
