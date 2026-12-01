@@ -8,6 +8,7 @@ for(const file of ['app.js','app-account-test.js']){
  const c={};vm.createContext(c);for(const n of ['normalize','acceptsWordMeaning','folderModes'])vm.runInContext(get(n),c);
  assert(c.acceptsWordMeaning({translation:'ёлка'},'елка'));
  assert(!c.acceptsWordMeaning({translation:'ёлка'},'елки'));
+ assert(c.acceptsWordMeaning({translation:'взволнованный; испытывающий тревогу'},'взволнованный'));
  for(const folder of ['meaning-test','my'])assert(!c.folderModes(folder).includes('customListen'));
  assert(c.folderModes('irregular').includes('listen'));
  let focused=0;
