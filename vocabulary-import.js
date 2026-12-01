@@ -5,8 +5,10 @@
   const excludedNames=new Set('january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday halloween helloween'.split(' '));
   const excludedRussian=new Set('январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь понедельник вторник среда четверг пятница суббота воскресенье хеллоуин хэллоуин'.split(' '));
   const excludedBlock='хеллоуин и страшные истории';
+  const removedPreset=new Set(['sorry?','fine, thanks. and you?','seesaw','spent','trade union']);
   const isExcludedFolder=folder=>normalize(folder.sourceBlock||folder.name)===excludedBlock;
   function isExcluded(word){
+    if((word.english!==undefined||word.sourceCardId)&&removedPreset.has(normalize(word.english??word.word)))return true;
     if(normalize(word.block)===excludedBlock)return true;
     const english=normalize(word.word??word.english),russian=normalize(word.translation??word.russian);
     if(excludedRussian.has(russian))return true;
@@ -26,7 +28,7 @@
     const folders=state.customFolders;
     for(const card of cards){
       if(isExcluded(card)){
-        if(entries[card.id]?.status!=='excluded')entries[card.id]={...entries[card.id],status:'excluded',reason:'Исключено Алиной: месяцы, дни недели и Halloween'};
+        if(entries[card.id]?.status!=='excluded')entries[card.id]={...entries[card.id],status:'excluded',reason:'Исключено из готового словаря'};
         continue;
       }
       const key=normalize(card.english);
@@ -34,7 +36,10 @@
       const noun=(key==='sink'&&card.russian==='раковина')||(key==='cost'&&card.russian==='стоимость');
       const verb=!noun&&verbs.find(v=>normalize(v.inf)===key.replace(/^to /,''));
       if(verb){verb.catalogTranslation=verb.catalogTranslation||verb.ru;verb.ru=card.russian;if(!entries[card.id])entries[card.id]={status:'merged',kind:'irregular',targetId:verb.n,folderId:'irregular',reason:'Уже есть в неправильных глаголах; выбран основной перевод готового набора'};continue;}
-      if(entries[card.id])continue; // Сохраняем также удаления, перемещения и правки после импорта.
+      if(entries[card.id]){
+        if(card.id==='VOC0093')for(const folder of Object.values(folders))for(const word of folder.words||[])if(word.sourceCardId===card.id&&word.translation==='нервничающий')word.translation=card.russian;
+        continue;
+      } // Сохраняем также удаления, перемещения и правки после импорта.
       let match;
       for(const [folderId,folder]of Object.entries(folders)){
         const word=(folder.words||[]).find(w=>normalize(w.word)===key);

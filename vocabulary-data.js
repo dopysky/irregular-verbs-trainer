@@ -2248,7 +2248,7 @@ window.VOCABULARY_READY = [
     "id": "VOC0093",
     "block": "Чувства и характер",
     "english": "nervous",
-    "russian": "нервничающий",
+    "russian": "взволнованный; испытывающий тревогу",
     "sources": [
       {
         "source_id": "S037",

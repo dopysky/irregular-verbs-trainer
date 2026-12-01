@@ -28,7 +28,7 @@ let session=null, soundOn=state.soundOn!==false, advanceTimer=null, legacyInputD
 window.TrainingSound=window.bindTrainingSound(document,()=>soundOn);
 if(window.VocabularyImport&&window.VOCABULARY_READY){window.VocabularyImport.apply(state,verbs,window.VOCABULARY_READY);window.VerbVocabulary.apply(state,verbs);if(selectedFolder==='irregular')selectedFolder=window.VerbVocabulary.defaultFolder(state);save();}
 function save(){state.selectedGroup=selectedGroup;state.selectedFolder=selectedFolder;state.theme=theme;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){const warning=document.getElementById('storage-warning');if(warning&&e?.code!=='CONFLICT')warning.hidden=false;}}
-function normalize(x){return String(x||'').normalize('NFKC').trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').replace(/[.!?]+$/,'')}
+function normalize(x){return String(x||'').normalize('NFKC').trim().toLowerCase().replace(/ё/g,'е').replace(/[’‘`]/g,"'").replace(/\s+/g,' ').replace(/[.!?]+$/,'')}
 function pluralizeRu(n,one,two,five){const x=Math.abs(Number(n))%100,y=x%10;if(x>=11&&x<=14)return five;if(y===1)return one;if(y>=2&&y<=4)return two;return five}
 function countLabel(n){return `${n} ${pluralizeRu(n,'слово','слова','слов')}`}
 function verbCountLabel(n){return `${n} ${pluralizeRu(n,'глагол','глагола','глаголов')}`}
@@ -187,6 +187,7 @@ function bindInputs(){
   const s=session,q=s.items[s.index],inputs=[...document.querySelectorAll('#q-body input:not([type="hidden"])')];
   if(!inputs.length)return;
   legacyInputDispose=window.TrainingUI.bindReady(inputs,{button:addReadyButton(),keyboardLanguage:['enToRuWrite','customEnToRuWrite'].includes(q.mode)?'ru':'en',active:()=>session===s&&!s.answered,commit:()=>s.folder?checkFolderCurrent():checkCurrent()});
+  if(!window.matchMedia?.('(pointer: coarse)').matches)inputs[0].focus({preventScroll:true});
 }
 function setPracticeActions(answered){
   for(const id of ['dontknow','hint-btn'])document.getElementById(id)?.classList.toggle('hidden',answered);
@@ -355,10 +356,10 @@ function folderPercent(folderId){
   return Math.round(words.reduce((sum,w)=>sum+Math.min(1,(customStat(w.id).level||0)/3),0)/words.length*100);
 }
 function folderModes(folderId){
-  if(String(folderId).startsWith('meaning-'))return ['customRuToEn','verbForms','customListen'];
+  if(String(folderId).startsWith('meaning-'))return ['customRuToEn','verbForms','customEnToRu'];
   return folderId==='irregular'
     ? ['ruToEn','enToRu','ruToEnWrite','enToRuWrite','listen']
-    : ['customRuToEn','customEnToRu','customRuToEnWrite','customEnToRuWrite','customListen'];
+    : ['customRuToEn','customEnToRu','customRuToEnWrite','customEnToRuWrite'];
 }
 function makeFolderItem(v,folderId,mode){
   const modes=folderModes(folderId);
@@ -673,7 +674,7 @@ function decodeStudySession(saved){
   if(!saved||!Array.isArray(saved.items)||!saved.items.length||saved.items.length>20000||!Number.isInteger(saved.index)||saved.index<0||saved.index>saved.items.length)return null;
   const custom=new Map(Object.keys(state.customFolders||{}).flatMap(visibleFolderWords).map(w=>[w.id,w]));
   const modes=new Set(['write','letters','cloze','ruToEn','enToRu','listen','ruToEnWrite','enToRuWrite','customRuToEn','customEnToRu','customRuToEnWrite','customEnToRuWrite','customListen','studyWord','verbForms']);
-  const items=saved.items.map(q=>({...q,v:q.custom?custom.get(q.v?.id):verbs.find(v=>v.n===q.v?.n)}));
+  const items=saved.items.map((q,i)=>({...q,mode:q.mode==='customListen'&&(i>saved.index||(i===saved.index&&!saved.answered))?'customEnToRu':q.mode,v:q.custom?custom.get(q.v?.id):verbs.find(v=>v.n===q.v?.n)}));
   if(items.some(q=>!q.v||!modes.has(q.mode)))return null;
   let semanticFormsV1=saved.semanticFormsV1;
   if(saved.wordStudy&&String(saved.folderId||'').startsWith('meaning-')&&!semanticFormsV1){const pending=new Map(items.slice(saved.index).filter(q=>q.custom&&q.v.verbNumber).map(q=>[q.v.id,q.v]));for(const v of pending.values())items.push({v,mode:'verbForms',custom:true,hintLevel:0,retries:0});semanticFormsV1=true;}

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const window={};vm.runInNewContext(fs.readFileSync('vocabulary-data.js','utf8'),{window});const cards=window.VOCABULARY_READY;
+const byName=name=>cards.find(c=>c.english===name);const importer=require('./vocabulary-import');
+const removed=['Sorry?','Fine, thanks. And you?','seesaw','spent','trade union'];
+for(const name of removed)assert(importer.isExcluded(byName(name)),name+' should be excluded from ready-made vocabulary');
+const nervous=byName('nervous');assert.equal(nervous.russian,'взволнованный; испытывающий тревогу');
+const folder={name:'Чувства и характер',sourceBlock:'Чувства и характер',managed:true,words:[{id:'vocabulary_'+nervous.id,sourceCardId:nervous.id,word:'nervous',translation:'нервничающий'}]};
+const state={customFolders:{f:folder,my:{name:'Мои слова',words:[{id:'personal',word:'Sorry?',translation:'свой перевод'}]}},vocabularyImport:{entries:{[nervous.id]:{status:'imported',kind:'word',folderId:'f',targetId:'vocabulary_'+nervous.id}}},customStats:{['vocabulary_'+nervous.id]:{level:2,attempts:5}}};
+importer.apply(state,[],[nervous]);assert.equal(folder.words[0].translation,nervous.russian,'update the unchanged preset translation');assert.deepEqual(state.customStats['vocabulary_'+nervous.id],{level:2,attempts:5});assert.equal(state.customFolders.my.words[0].translation,'свой перевод');
+folder.words[0].translation='пользовательский перевод';importer.apply(state,[],[nervous]);assert.equal(folder.words[0].translation,'пользовательский перевод','preserve a changed translation');
+console.log('Requested preset removals and translation correction preserve personal data and progress.');

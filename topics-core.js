@@ -4,7 +4,7 @@
   'use strict';
   function normalize(value) {
     return String(value ?? '').normalize('NFKC').toLowerCase()
-      .replace(/[’‘`]/g, "'").trim().replace(/[.!?]+$/g, '').trim().replace(/\s+/g, ' ');
+      .replace(/ё/g, 'е').replace(/[’‘`]/g, "'").trim().replace(/[.!?]+$/g, '').trim().replace(/\s+/g, ' ');
   }
   function accepts(question, value) {
     if (question.fields) {
