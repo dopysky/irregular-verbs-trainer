@@ -26,7 +26,7 @@ if(!LEARNING_GROUPS.some(g=>String(g.id)===String(selectedGroup)||LEARNING_GROUP
 let currentView='home';
 let session=null, soundOn=state.soundOn!==false, advanceTimer=null, legacyInputDispose=null;
 window.TrainingSound=window.bindTrainingSound(document,()=>soundOn);
-if(window.VocabularyImport&&window.VOCABULARY_READY){window.VocabularyImport.apply(state,verbs,window.VOCABULARY_READY);window.VerbVocabulary.apply(state,verbs);if(selectedFolder==='irregular')selectedFolder=window.VerbVocabulary.defaultFolder(state);save();}
+if(window.VocabularyImport&&window.VOCABULARY_READY){window.VocabularyImport.apply(state,verbs,window.VOCABULARY_READY);window.VerbVocabulary.apply(state,verbs);window.VocabularyCategories?.apply(state);if(selectedFolder==='irregular')selectedFolder=window.VerbVocabulary.defaultFolder(state);save();}
 function save(){state.selectedGroup=selectedGroup;state.selectedFolder=selectedFolder;state.theme=theme;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){const warning=document.getElementById('storage-warning');if(warning&&e?.code!=='CONFLICT')warning.hidden=false;}}
 function normalize(x){return String(x||'').normalize('NFKC').trim().toLowerCase().replace(/ё/g,'е').replace(/[’‘`]/g,"'").replace(/\s+/g,' ').replace(/[.!?]+$/,'')}
 function pluralizeRu(n,one,two,five){const x=Math.abs(Number(n))%100,y=x%10;if(x>=11&&x<=14)return five;if(y===1)return one;if(y>=2&&y<=4)return two;return five}
@@ -217,7 +217,7 @@ function presentLegacyAnswer(q,ok,next,silent=false,suppressSpeech=false){
   document.querySelectorAll('#q-body input,.option,.letter,.built-letter').forEach(el=>{el.disabled=true;if(el.matches('input'))el.classList.add(ok?'correct':'wrong');});
   document.querySelectorAll('.option').forEach(btn=>{if(btn.dataset.correct==='1')btn.classList.add('correct');else if(btn.classList.contains('selected'))btn.classList.add('wrong');});
   stopPronunciation();if(!silent)playFeedbackSound(ok);
-  if(!ok){const semanticVerb=q.custom&&String(s.folderId||'').startsWith('meaning-')&&q.v.verbNumber?verbs.find(v=>v.n===q.v.verbNumber):null;showAnswerCard(semanticVerb||q.v,!!semanticVerb||!q.custom,next,suppressSpeech,silent?120:800);window.PageState?.checkpoint();return;}
+  if(!ok){const semanticVerb=q.custom&&q.v.verbNumber?verbs.find(v=>v.n===q.v.verbNumber):null;showAnswerCard(semanticVerb||q.v,!!semanticVerb||!q.custom,next,suppressSpeech,silent?120:800);window.PageState?.checkpoint();return;}
   document.getElementById('q-feedback').innerHTML='';window.TrainingUI.showCorrect(document.getElementById('q-body'));
   advanceTimer=setTimeout(()=>{if(session===s&&s.answered)next(true);},650);window.PageState?.checkpoint();
 }
@@ -288,6 +288,7 @@ function visibleFolderWords(id){const group=semanticGroup(id);const records=grou
 function vocabularyReview(){if(!state.vocabularyReviewV1||typeof state.vocabularyReviewV1!=='object')state.vocabularyReviewV1={};return state.vocabularyReviewV1;}
 function vocabularyBank(folderId){return visibleFolderWords(folderId).flatMap(v=>folderModes(folderId).map(mode=>({id:v.id+'::'+mode,mode,source:{id:v.id},v})));}
 function renderDictionary(){
+  if(window.VocabularyCategories?.apply(state))save();
   const custom=state.customFolders||{}; const myId=state.myWordsFolder;
   const selectedSemantic=semanticGroup(selectedFolder);
   document.getElementById('dict-tools').classList.toggle('semantic-tools',!!selectedSemantic);
@@ -295,7 +296,7 @@ function renderDictionary(){
   const dictionaryBack=document.querySelector('#dictionary [data-home]');
   dictionaryBack.textContent=selectedSemantic?'К группам глаголов':'К блокам';
   dictionaryBack.onclick=()=>window.englishPractice.navigate(selectedSemantic?'verbs':'all');
-  const folders=selectedSemantic?[{id:selectedSemantic.id,name:selectedSemantic.name,count:visibleFolderWords(selectedSemantic.id).length,managed:true}]:[{id:myId,name:'Мои слова',count:visibleFolderWords(myId).length,built:false,system:true},...Object.entries(custom).filter(([id,f])=>id!==myId&&normalize(f.name)!=='мои слова'&&!window.VocabularyImport.isExcludedFolder(f)).map(([id,f])=>({id,name:f.name,count:visibleFolderWords(id).length,built:false,managed:!!f.managed||!!f.sourceBlock}))];
+  const folders=selectedSemantic?[{id:selectedSemantic.id,name:selectedSemantic.name,count:visibleFolderWords(selectedSemantic.id).length,managed:true}]:[{id:myId,name:'Мои слова',count:visibleFolderWords(myId).length,built:false,system:true},...Object.entries(custom).filter(([id,f])=>id!==myId&&normalize(f.name)!=='мои слова'&&!window.VocabularyImport.isExcludedFolder(f)&&(!f.managed||visibleFolderWords(id).length||state.wordStudyV1?.sessions?.[id])).map(([id,f])=>({id,name:f.name,count:visibleFolderWords(id).length,built:false,managed:!!f.managed||!!f.sourceBlock}))];
   if(!folders.some(f=>f.id===selectedFolder))selectedFolder=window.VerbVocabulary.defaultFolder(state);
   document.getElementById('folders').innerHTML=folders.map(f=>{const fp=folderPercent(f.id);return `<div class="folder-card ${selectedFolder===f.id?'selected':''}" data-folder-card="${f.id}" role="button" tabindex="0"><div class="folder-card-head"><h3>📁 ${htmlEscape(f.name)}</h3><span class="badge ${fp>=100?'good':''}">${fp}%</span></div><div class="muted">${countLabel(f.count)}</div><div class="progress"><div class="bar ${fp>=100?'good':''}" style="width:${fp}%"></div></div>${window.VocabularyImport.canDeleteFolder(state,f.id)?'<button class="folder-delete" data-delete-folder="'+f.id+'" title="Удалить папку" aria-label="Удалить папку">×</button>':''}</div>`}).join('');
   document.querySelectorAll('[data-folder-card]').forEach(card=>card.onclick=()=>{selectedFolder=card.dataset.folderCard;save();renderDictionary();requestAnimationFrame(()=>{document.getElementById('dict-title')?.closest('.panel')?.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});});});
@@ -402,7 +403,7 @@ function startFolderTraining(mix=false, folderId=selectedFolder, reviewWeak=fals
       if(!stats[v.id]?.introduced&&!(Number(stats[v.id]?.level)>0))items.push(makeFolderItem(v,selectedFolder,'studyWord'));
       items.push(makeFolderItem(v,selectedFolder,modes[i%modes.length]));
     });
-    for(let round=1;round<3;round++)base.forEach((v,i)=>items.push(makeFolderItem(v,selectedFolder,modes[(i+round)%modes.length])));
+    for(let round=1;round<3;round++)base.forEach((v,i)=>items.push(makeFolderItem(v,selectedFolder,v.verbNumber&&round===2?'verbForms':modes[(i+round)%modes.length])));
     session={items,index:0,score:0,kind:'folder',wordStudy:true,semanticFormsV1:String(selectedFolder).startsWith('meaning-'),group:selectedGroup,answered:false,folder:true,returnTo:'dictionary',folderId:selectedFolder,startedPercent:folderPercent(selectedFolder),initialCount:base.length,initialIds:base.map(v=>v.id),completedIds:new Set()};
     saveWordSession();show('quiz');renderQFolder();return;
   }

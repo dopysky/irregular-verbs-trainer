@@ -42,7 +42,7 @@
     const verb=verbs.find(v=>v.n===record.verbNumber);if(!verb)return null;
     return {...record,word:verb.inf,translation:verb.ru,ipa:pronunciation?.get(verb.inf)||verb.ipa||''};
   }
-  function defaultFolder(state){return Object.keys(state.customFolders||{}).find(id=>state.customFolders[id].sourceBlock==='Действия')||state.myWordsFolder||'my';}
+  function defaultFolder(state){return Object.keys(state.customFolders||{}).find(id=>state.customFolders[id].sourceBlock==='Общие действия')||Object.keys(state.customFolders||{}).find(id=>state.customFolders[id].sourceBlock==='Действия')||state.myWordsFolder||'my';}
   const api={apply,resolve,defaultFolder,categoryFor,wordId};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerbVocabulary=api;
 })(typeof window!=='undefined'?window:globalThis);
