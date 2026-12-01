@@ -6,7 +6,7 @@ for(const [name,folder] of [['checkCurrent',false],['checkFolderCurrent',true]])
     let silent;
     const item={v:{id:'x',word:'cat',translation:'кот'},mode:folder?'customRuToEnWrite':'write',custom:folder};
     const session={items:[item],index:0,answered:false,score:0,completedIds:new Set(),folderId:'f'};
-    const c={session,window:{ReviewSchedule:{record:()=>({})}},document:{querySelector:()=>null,getElementById:()=>({})},currentAnswers:()=>({v2:'no',v3:'no',folder:'no'}),accepted:()=>false,normalize:x=>x,legacyInputDispose:null,setPracticeActions(){},markAttempt(){},makeItem:()=>item,makeFolderItem:()=>item,customStat:()=>({}),vocabularyReview:()=>({}),logActivity(){},save(){},presentLegacyAnswer(_q,_ok,_next,s){silent=s},nextQ(){},nextFolderQ(){},Date,Math};
+    const c={session,window:{ReviewSchedule:{record:()=>({})}},document:{querySelector:()=>null,getElementById:()=>({})},currentAnswers:()=>({v2:'no',v3:'no',folder:'no'}),accepted:()=>false,normalize:x=>x,legacyInputDispose:null,setPracticeActions(){},markAttempt(){},makeItem:()=>item,makeFolderItem:()=>item,customStat:()=>({}),vocabularyReview:()=>({}),legacyLearningStep:()=>0,logActivity(){},save(){},presentLegacyAnswer(_q,_ok,_next,s){silent=s},nextQ(){},nextFolderQ(){},Date,Math};
     vm.createContext(c);vm.runInContext(source(name),c);c[name](skip);assert.equal(!!silent,skip,`${name} skip=${skip}`);
   }
 }

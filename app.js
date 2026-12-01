@@ -46,7 +46,8 @@ function groupKey(n){return typeof n==='number'&&n>=1&&n<=LEARNING_GROUPS.length
 function st(v){state.v=state.v||{};return state.v[v.n]||(state.v[v.n]={level:0,streak:0,wrong:0,attempts:0,due:0,today:0,skill:{}})}
 function mastered(v){const x=st(v);return x.level>=3&&x.streak>=3}
 function percentFor(vs){if(!vs.length)return 0;return Math.round(vs.reduce((sum,v)=>sum+Math.min(1,st(v).level/3),0)/vs.length*100)}
-function due(v){return st(v).due&&st(v).due<=Date.now()}
+function legacyLearningStep(){return [...Object.values(state.v||{}),...Object.values(state.customStats||{})].reduce((sum,x)=>sum+(Number(x?.attempts)||0),0)}
+function due(v){const x=st(v);return x.attempts>0&&(!Number.isFinite(x.dueStep)||x.dueStep<=legacyLearningStep())}
 function todayCount(){const d=new Date().toDateString();if(state.todayDate!==d){Object.values(state.v||{}).forEach(x=>x.today=0);state.todayDate=d}return Object.values(state.v||{}).reduce((a,x)=>a+(x.today||0),0)}
 function renderBlocks(targetId='blocks'){
   const box=document.getElementById(targetId);if(!box)return;
@@ -126,7 +127,7 @@ function startMixed(kind='new',groupN=selectedGroup){
   }else{
     selectedGroup=groupN;
     const vs=groupVerbs(groupN);
-    const open=vs.filter(v=>!mastered(v));base=kind==='review'?vs.filter(due):kind==='groupRepeat'?vs:open.filter(v=>st(v).level===0||!st(v).due||due(v));
+    const open=vs.filter(v=>!mastered(v));base=kind==='review'?vs.filter(due):kind==='groupRepeat'?vs:open.filter(v=>st(v).level===0||!st(v).attempts||due(v));
     if(!base.length)base=kind==='groupRepeat'?vs:(open.length?open:vs);
     items=chooseModes(base);
     if(items.length<10){
@@ -193,7 +194,7 @@ function setPracticeActions(answered){
   const review=document.getElementById('review-controls');if(review){review.hidden=true;review.innerHTML='';}
   if(answered){document.getElementById('q-hint').textContent='';document.getElementById('sound-btn').classList.add('hidden');}
 }
-function markAttempt(v,ok,mode){const x=st(v);x.attempts=(x.attempts||0)+1;logActivity();x.today=(x.today||0)+1;x.last=Date.now();x.wrongModes=x.wrongModes||{};const intervals=[10*60*1000,24*60*60*1000,3*24*60*60*1000],now=Date.now(),gate=!(session&&session.folder);if(ok){x.streak=(x.streak||0)+1;if(!gate||x.level===0||!x.due||x.due<=now){x.level=Math.min(3,x.level+1);x.due=now+intervals[x.level-1]}}else{x.streak=0;x.level=Math.max(0,x.level-1);x.due=now+10*60*1000;x.wrong=(x.wrong||0)+1;x.wrongModes[mode]=(x.wrongModes[mode]||0)+1;if(mode==='write'){x.wrongV2=(x.wrongV2||0)+1;x.wrongV3=(x.wrongV3||0)+1}if(mode==='letters'){if(session.items[session.index].letterForm==='past')x.wrongV2=(x.wrongV2||0)+1;else x.wrongV3=(x.wrongV3||0)+1}if(mode==='cloze')x.spelling=(x.spelling||0)+1}save()}
+function markAttempt(v,ok,mode){const x=st(v),ready=due(v);x.attempts=(x.attempts||0)+1;logActivity();x.today=(x.today||0)+1;x.last=Date.now();x.wrongModes=x.wrongModes||{};const gate=!(session&&session.folder);if(ok){x.streak=(x.streak||0)+1;if(!gate||x.level===0||ready){x.level=Math.min(3,x.level+1);x.dueStep=legacyLearningStep()+[3,10,20][x.level-1]}}else{x.streak=0;x.level=Math.max(0,x.level-1);x.dueStep=legacyLearningStep()+3;x.wrong=(x.wrong||0)+1;x.wrongModes[mode]=(x.wrongModes[mode]||0)+1;if(mode==='write'){x.wrongV2=(x.wrongV2||0)+1;x.wrongV3=(x.wrongV3||0)+1}if(mode==='letters'){if(session.items[session.index].letterForm==='past')x.wrongV2=(x.wrongV2||0)+1;else x.wrongV3=(x.wrongV3||0)+1}if(mode==='cloze')x.spelling=(x.spelling||0)+1}save()}
 function checkCurrent(force=false){
   const s=session;if(!s||s.answered)return;
   const q=s.items[s.index],v=q.v,a=currentAnswers();let ok=false;
@@ -301,11 +302,11 @@ function renderDictionary(){
   const title=folders.find(f=>f.id===selectedFolder)||folders[0];
   const selectedProgress=folderPercent(title.id);
   const selectedWords=visibleFolderWords(title.id);
-  const selectedMastered=selectedWords.filter(v=>customStat(v.id).level>=3).length;
+  const selectedMastered=selectedWords.filter(v=>customStat(v.id).level>=2).length;
   document.getElementById('dict-title').textContent=title.name;
   document.getElementById('dict-progress').innerHTML=`<div class="dict-progress-line"><span>Прогресс</span><b>${selectedProgress}%</b></div><div class="progress"><div class="bar ${selectedProgress>=100?'good':''}" style="width:${selectedProgress}%"></div></div><div class="muted">Закреплено: ${selectedMastered} из ${selectedWords.length}</div>`;
   const step=Number(state.wordStudyV1?.step)||0;
-  const readyWords=selectedWords.filter(w=>{const x=state.customStats?.[w.id];return x?.level>=3&&x.attempts>0&&(!Number.isFinite(x.nextReviewStep)||x.nextReviewStep<=step)}).length;
+  const readyWords=selectedWords.filter(w=>{const x=state.customStats?.[w.id];return x?.level>=2&&x.attempts>0&&(!Number.isFinite(x.nextReviewStep)||x.nextReviewStep<=step)}).length;
   document.getElementById('dict-tools').innerHTML=`<div class="dictionary-training"><button class="primary" id="train-folder">Продолжить обучение</button>${title.system||title.managed?'':'<button id="add-to-current">+ Добавить слово</button>'}</div><div class="dictionary-review"><strong>Пора повторить</strong><p>${readyWords?`Слов к повторению: ${readyWords}`:'Пока нечего повторять'}</p><button id="review-folder" ${readyWords?'':'disabled'}>Повторить</button></div>`;
   document.getElementById('train-folder').onclick=()=>startFolderTraining(false,title.id);
   document.getElementById('review-folder').onclick=()=>startVocabularyReview(title.id);
@@ -335,11 +336,11 @@ function wordStudyStatus(s){
 }
 function planWordBatch(words,stats,step){
   const level=w=>Number(stats[w.id]?.level)||0;
-  const first=words.findIndex(w=>level(w)<3);
+  const first=words.findIndex(w=>level(w)<2);
   const start=first<0?words.length:Math.floor(first/10)*10;
-  const current=words.slice(start,start+10).filter(w=>level(w)<3);
-  const review=words.filter((w,i)=>i<start&&level(w)>=3&&(Number(stats[w.id]?.attempts)||0)>0&&(!Number.isFinite(stats[w.id]?.nextReviewStep)||stats[w.id].nextReviewStep<=step));
-  if(first<0&&!review.length)return words.filter(w=>level(w)>=3).sort((a,b)=>(stats[a.id].nextReviewStep||0)-(stats[b.id].nextReviewStep||0)).slice(0,10);
+  const current=words.slice(start,start+10).filter(w=>level(w)<2);
+  const review=words.filter((w,i)=>i<start&&level(w)>=2&&(Number(stats[w.id]?.attempts)||0)>0&&(!Number.isFinite(stats[w.id]?.nextReviewStep)||stats[w.id].nextReviewStep<=step));
+  if(first<0&&!review.length)return words.filter(w=>level(w)>=2).sort((a,b)=>(stats[a.id].nextReviewStep||0)-(stats[b.id].nextReviewStep||0)).slice(0,10);
   const reserve=review.length?Math.min(2,review.length):0;
   return [...review.slice(0,reserve),...current.slice(0,10-reserve)];
 }
@@ -393,7 +394,7 @@ function startFolderTraining(mix=false, folderId=selectedFolder, reviewWeak=fals
     }
     const words=visibleFolderWords(selectedFolder),stats=state.customStats||{};
     let base=planWordBatch(words,stats,Number(store.step)||0);
-    if(reviewWeak)base=words.filter(w=>{const x=stats[w.id];return x?.level>=3&&x.attempts>0&&(!Number.isFinite(x.nextReviewStep)||x.nextReviewStep<=(Number(store.step)||0))}).slice(0,10);
+    if(reviewWeak)base=words.filter(w=>{const x=stats[w.id];return x?.level>=2&&x.attempts>0&&(!Number.isFinite(x.nextReviewStep)||x.nextReviewStep<=(Number(store.step)||0))}).slice(0,10);
     if(!base.length){renderDictionary();return;}
     const modes=folderModes(selectedFolder),items=[];
     base.forEach((v,i)=>{
@@ -409,14 +410,14 @@ function startFolderTraining(mix=false, folderId=selectedFolder, reviewWeak=fals
   if(reviewWeak){base=selectedFolder==='irregular'?shuffle(verbs.filter(v=>st(v).level<3)).slice(0,15):shuffle(visibleFolderWords(selectedFolder).filter(w=>customStat(w.id).level<3));}
   if(!base.length){renderDictionary();return;}
   const eligible=new Set(base.map(v=>v.id));
-  const planned=selectedFolder==='irregular'?null:window.ReviewSchedule.select(vocabularyBank(selectedFolder).filter(q=>eligible.has(q.v.id)),vocabularyReview());
+  const planned=selectedFolder==='irregular'?null:window.ReviewSchedule.select(vocabularyBank(selectedFolder).filter(q=>eligible.has(q.v.id)),vocabularyReview(),Date.now(),false,{step:legacyLearningStep()});
   const items=planned?planned.map(q=>makeFolderItem(q.v,selectedFolder,q.mode)):buildFolderItems(base,selectedFolder);
   session={items,index:0,score:0,kind:'folder',group:selectedGroup,answered:false,folder:true,mix:false,returnTo:'dictionary',folderId:selectedFolder,startedPercent:folderPercent(selectedFolder),initialCount:base.length,initialIds:base.map(v=>v.id||v.n),completedIds:new Set(),pending:base.length,completed:0,reviewed:0};
   save();show('quiz');renderQFolder();
 }
 function startVocabularyReview(folderId){
   if(folderId!=='irregular'){startFolderTraining(false,folderId,true);return;}
-  selectedFolder=folderId;const planned=window.ReviewSchedule.select(vocabularyBank(folderId),vocabularyReview(),Date.now(),true);
+  selectedFolder=folderId;const planned=window.ReviewSchedule.select(vocabularyBank(folderId),vocabularyReview(),Date.now(),true,{step:legacyLearningStep()});
   if(!planned.length){renderDictionary();return;}
   const items=planned.map(q=>makeFolderItem(q.v,folderId,q.mode)),ids=new Set(planned.map(q=>q.v.id));
   session={items,index:0,score:0,kind:'folder-review',group:selectedGroup,answered:false,folder:true,returnTo:'dictionary',folderId,startedPercent:folderPercent(folderId),initialCount:ids.size,initialIds:[...ids],completedIds:new Set(),pending:ids.size,completed:0,reviewed:0};
@@ -488,7 +489,7 @@ function checkFolderCurrent(force=false){
   if(q.custom){const cs=customStat(v.id);cs.attempts=(cs.attempts||0)+1;logActivity();if(ok){cs.level=Math.min(3,(cs.level||0)+1);cs.streak=(cs.streak||0)+1}else{cs.wrong=(cs.wrong||0)+1;cs.level=0;cs.streak=0}if(cs.level>=3)s.completedIds?.add(v.id);}
   else{markAttempt(v,ok,q.mode);if(mastered(v))s.completedIds?.add(v.n);}
   if(q.custom&&s.wordStudy){const store=state.wordStudyV1||(state.wordStudyV1={step:0,sessions:{}});store.step=(Number(store.step)||0)+1;const cs=customStat(v.id);cs.nextReviewStep=store.step+(ok&&cs.level>=3?15:3);}
-  else if(q.custom){const key=v.id+'::'+q.mode;vocabularyReview()[key]=window.ReviewSchedule.record(vocabularyReview()[key],{now:Date.now(),ok,hint:!!q.hintLevel});}
+  else if(q.custom){const key=v.id+'::'+q.mode;vocabularyReview()[key]=window.ReviewSchedule.record(vocabularyReview()[key],{now:Date.now(),step:legacyLearningStep(),ok,hint:!!q.hintLevel});}
   save();
   if(!ok && (s.wordStudy || !q.custom || s.items.length-s.index-1>=3)){q.retries=(q.retries||0)+1;const retry=makeFolderItem(v,s.folderId,q.custom?q.mode:undefined);retry.retries=q.retries;s.items.splice(Math.min(s.items.length,s.index+4+Math.floor(Math.random()*3)),0,retry);}
   if(s.wordStudy)saveWordSession();
@@ -607,7 +608,7 @@ nav('learn-cards').onclick=()=>startCards('group');
 function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function logActivity(){state.activity=state.activity||{};const k=dayKey();state.activity[k]=(state.activity[k]||0)+1;const ks=Object.keys(state.activity).sort();while(ks.length>90)delete state.activity[ks.shift()]}
 function streakDays(){const act=state.activity||{};const d=new Date();let n=0;if(!act[dayKey(d)])d.setDate(d.getDate()-1);while(act[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
-function dueWords(){const now=Date.now();return verbs.filter(v=>{const x=st(v);return x.attempts>0&&x.due&&x.due<=now})}
+function dueWords(){return verbs.filter(due)}
 function ringSvg(p){
   const R=42,w=10,N=Math.max(1,Math.min(72,Math.round(p*.72))),stops=[[255,200,87],[121,87,255],[255,95,162]];
   const col=t=>{const k=t<.5?0:1,u=t<.5?t*2:(t-.5)*2,a=stops[k],b=stops[k+1];return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*u)).join(',')+')'};

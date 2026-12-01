@@ -22,6 +22,7 @@
   } catch { warn(); }
   const save = () => { try { window.KokoraActiveStorage.set('grammar', JSON.stringify({...state,selectedTopic})); } catch (error) { warn(error); } };
   const scheduler=window.ReviewSchedule;
+  const learningStep=()=>Object.values(state.results||{}).reduce((sum,result)=>sum+(Number(result?.attempts)||0),0);
   if(!state.reviewV1 || typeof state.reviewV1!=='object' || Array.isArray(state.reviewV1)){
     state.reviewV1=scheduler.migrate(state.results);save();
   }
@@ -75,9 +76,9 @@
   function showEmptyErrors(t) { page={kind:'empty',topic:t.id};show(breadcrumb(t)+'<section class="exercise-panel"><h2>Ошибок пока нет</h2><p>После неверного ответа задание сохранится для повторения.</p>'+button('Начать тренировку','start:'+t.id,true)+'</section>'); }
   function reviewTopic(id){return id==='all'?{id:'all',title:'Все темы',exercises:topics.flatMap(t=>t.exercises)}:findTopic(id);}
   function showReview(id='all'){
-    const t=reviewTopic(id)||reviewTopic('all'),all=views(t),ready=scheduler.due(all,state.reviewV1),future=all.map(q=>state.reviewV1[q.id]?.due).filter(n=>Number.isFinite(n)&&n>Date.now()).sort((a,b)=>a-b);
+    const t=reviewTopic(id)||reviewTopic('all'),all=views(t),ready=scheduler.due(all,state.reviewV1,Date.now(),learningStep());
     page={kind:'review',topic:t.id};session=null;
-    const nearest=future.length?`<p>Ближайшее повторение: ${esc(new Date(future[0]).toLocaleString('ru-RU'))}.</p>`:'';
+    const nearest='<p>Продолжай заниматься, и задания появятся здесь для повторения.</p>';
     show(`<div class="practice-breadcrumb">${button('К блокам','home')}</div><section class="exercise-panel"><h2>Пора повторить</h2><p>${esc(t.title)} · ${taskCount(ready.length)} готово к повторению</p>${ready.length?button('Начать повторение','review-start:'+t.id,true):'<p>Пока нечего повторять.</p>'+nearest}<div class="practice-actions">${topics.map(x=>button(esc(x.title),'review-screen:'+x.id)).join('')}${button('Все темы','review-screen:all')}</div></section>`);
   }
   function verbOverview() { page={kind:'verbs'};selectedTopic='verbs';save();show('<div class="practice-breadcrumb">'+button('К блокам','home')+'</div><section class="panel"><h2>Неправильные глаголы</h2><p class="muted">Выбери группу слов для изучения и тренировки.</p><div id="verb-blocks" class="block-grid"></div></section>');window.legacyTrainer.renderGroups?.(); }
@@ -127,7 +128,7 @@
     navigateHash(t.id);
     selectNav(t.id);
     const shuffle=pool=>{for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return pool;};
-    const all=views(t),queue=scheduler.select(all,state.reviewV1,Date.now(),review,{balanceModes:true});
+    const all=views(t),queue=scheduler.select(all,state.reviewV1,Date.now(),review,{balanceModes:true,step:learningStep()});
     if (!queue.length) return review?showReview(t.id):detail(t);
     session = { topic:t, queue, index:0, correct:0, answered:false };
     question();
@@ -207,7 +208,7 @@
     window.legacyTrainer.recordGrammarActivity?.();
     const previous = state.results[q.id] || { attempts:0,correct:0 };
     state.results[q.id] = { ...previous,attempts:previous.attempts+1,correct:previous.correct+Number(ok),error:!ok,lastAnswer:Array.isArray(value)?value.join(' / '):value,updatedAt:new Date().toISOString() };
-    state.reviewV1[q.id]=scheduler.record(state.reviewV1[q.id],{now:Date.now(),ok,hint:s.wordHelp});
+    state.reviewV1[q.id]=scheduler.record(state.reviewV1[q.id],{now:Date.now(),step:learningStep(),ok,hint:s.wordHelp});
     if(!ok && s.queue.length-s.index-1>=3){const offset=4+Math.floor(Math.random()*3);s.queue.splice(Math.min(s.queue.length,s.index+offset),0,q);}
     if(s.wordHelp)state.results[q.id].wordHelpAttempts=(previous.wordHelpAttempts||0)+1;
     save();

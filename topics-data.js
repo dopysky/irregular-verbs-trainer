@@ -3149,15 +3149,13 @@ const [prepositions, comparison] = [
         "id": "comparison-2",
         "block": "Степени сравнения",
         "mode": "forms",
-        "instruction": "Впиши превосходную степень",
+        "instruction": "Впиши превосходную степень с the",
         "material": "big → bigger → ___",
         "translation": "большой → больше → самый большой.",
         "russian": "большой → больше → самый большой.",
-        "answer": "biggest",
-        "correct_sentence": "big → bigger → biggest",
-        "accepted_alternatives": [
-          "the biggest"
-        ],
+        "answer": "the biggest",
+        "correct_sentence": "big → bigger → the biggest",
+        "accepted_alternatives": [],
         "explanation": "Нужна превосходная степень — «самый большой». В big один слог, короткая гласная i и одна конечная согласная g. Перед -est здесь удваиваем g: big + g + est → biggest. Полная форма — the biggest.",
         "options": [],
         "source": "Текущий topics-data.js",
@@ -3165,7 +3163,6 @@ const [prepositions, comparison] = [
           "forms"
         ],
         "answers": [
-          "biggest",
           "the biggest"
         ]
       },
@@ -3435,15 +3432,13 @@ const [prepositions, comparison] = [
         "id": "comparison-11",
         "block": "Степени сравнения",
         "mode": "forms",
-        "instruction": "Впиши превосходную степень",
+        "instruction": "Впиши превосходную степень с the",
         "material": "bad → worse → ___",
         "translation": "плохой → хуже → самый плохой.",
         "russian": "плохой → хуже → самый плохой.",
-        "answer": "worst",
-        "correct_sentence": "bad → worse → worst",
-        "accepted_alternatives": [
-          "the worst"
-        ],
+        "answer": "the worst",
+        "correct_sentence": "bad → worse → the worst",
+        "accepted_alternatives": [],
         "explanation": "Нужна превосходная степень — «самый плохой». У bad неправильные формы: worse при сравнении, worst — самый плохой в группе. Полная форма — the worst.",
         "options": [],
         "source": "Текущий topics-data.js",
@@ -3451,7 +3446,6 @@ const [prepositions, comparison] = [
           "forms"
         ],
         "answers": [
-          "worst",
           "the worst"
         ]
       },
