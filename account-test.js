@@ -52,7 +52,12 @@
   });
   document.getElementById('account-recovery').addEventListener('submit',event=>{event.preventDefault();perform(async()=>{const field=document.getElementById('account-new-password');await account.updatePassword(field.value);field.value='';await account.signOut();recoveryMode=false;document.getElementById('account-recovery').hidden=true;document.getElementById('account-form').hidden=false;show('Пароль изменён. Теперь войдите.');});});
   document.getElementById('account-logout').addEventListener('click',()=>perform(async()=>{await account.signOut();location.reload();}));
-  async function loadScripts(){for(const placeholder of document.querySelectorAll('script[data-account-src]'))await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=placeholder.dataset.accountSrc;script.onload=resolve;script.onerror=reject;document.body.append(script);});}
+  async function loadScripts(){
+    const sources=[...document.querySelectorAll('script[data-account-src]')].map(placeholder=>placeholder.dataset.accountSrc);
+    const preloads=sources.map(src=>{const link=document.createElement('link');link.rel='preload';link.as='script';link.href=src;document.head.append(link);return link;});
+    try{for(const src of sources)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.body.append(script);});}
+    finally{preloads.forEach(link=>link.remove());}
+  }
   let activeBridge=null;
   function report(state){status.textContent=({offline:'Не удалось синхронизировать прогресс. Локальные изменения сохранены; проверь подключение и попробуй снова.',conflict:'Прогресс изменён на другом устройстве. Локальные данные сохранены; синхронизация остановлена.','local-conflict':'Прогресс изменён в другой вкладке. Последние действия сохранены в резервной копии на этом устройстве; синхронизация остановлена.'})[state]||'';const button=document.getElementById('account-recover-cloud');if(button)button.hidden=!['conflict','local-conflict'].includes(state);}
   document.getElementById('account-recover-cloud')?.addEventListener('click',async()=>{
@@ -78,5 +83,7 @@
       window.addEventListener('online',()=>bridge.retry());
     }catch(error){document.body.classList.remove('account-checking');show('Не удалось загрузить прогресс. Проверьте подключение и обновите страницу.');}
   }
-  start();
+  const loadingWatchdog=setTimeout(()=>{document.getElementById('account-loading-delay').hidden=false;},15000);
+  document.getElementById('account-loading-retry').addEventListener('click',()=>location.reload());
+  start().finally(()=>clearTimeout(loadingWatchdog));
 })();

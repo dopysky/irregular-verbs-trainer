@@ -32,7 +32,7 @@ let html=read('index.html');
 const keyboardSrc=html.match(/<script src="(keyboard\.js\?[^\"]+)"/)[1];
 html=html.replace(/<script>try\{const raw=localStorage[\s\S]*?<\/script>/,'<script>document.documentElement.dataset.theme="light";</script>');
 html=replaceOnce(html,'<body class="unified-site">','<body class="unified-site account-locked account-checking">'+read('account-test-gate.html'));
-html=html.replace('</head>','<link rel="stylesheet" href="account-test.css?v=5"></head>');
+html=html.replace('</head>','<link rel="stylesheet" href="account-test.css?v=6"></head>');
 html=html.replace('Прогресс сохраняется в этом браузере.','Прогресс сохраняется в аккаунте.');
 html=html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,src)=>'<script type="text/plain" data-account-src="'+({'app.js':'app-account-test.js','topics.js':'topics-account-test.js','page-state.js':'page-state-account-test.js'}[src]||src)+'"></script>');
 html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboardSrc+'"');

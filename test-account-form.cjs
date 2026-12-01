@@ -1,11 +1,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const ids=['account-gate','account-bar','account-message','account-email','account-password','account-status','account-form','account-submit','account-switch','account-reset','account-title','account-description','account-password-group','account-name-group','account-name','account-switch-label','account-google','account-google-note','account-recovery','account-recovery-message','account-new-password','account-logout'];
+const ids=['account-gate','account-bar','account-message','account-email','account-password','account-status','account-form','account-submit','account-switch','account-reset','account-title','account-description','account-password-group','account-name-group','account-name','account-switch-label','account-google','account-google-note','account-recovery','account-recovery-message','account-new-password','account-loading-delay','account-loading-retry','account-logout'];
 const elements=Object.fromEntries(ids.map(id=>[id,{id,value:'',textContent:'',hidden:false,disabled:false,required:false,handlers:{},focus(){this.focused=true;},addEventListener(type,fn){this.handlers[type]=fn;},get validity(){return {valid:this.value.includes('@')};}}]));
 const calls=[];let authEvent,resetError=null;
 const auth={getUser:async()=>({data:{user:null},error:null}),onAuthStateChange:callback=>{authEvent=callback;},signUp:async arg=>{calls.push(['signup',arg]);return {data:{session:null},error:null};},resetPasswordForEmail:async address=>{calls.push(['reset',address]);return {data:{},error:resetError};},updateUser:async()=>({data:{},error:null}),signOut:async()=>({data:{},error:null})};
 const session=require('./account-session');
 elements['account-google'].disabled=true;
-const context={document:{body:{classList:{add(){},remove(){}}},getElementById:id=>elements[id]},window:{supabase:{createClient:()=>({auth})},KokoraAccount:session},location:{origin:'http://127.0.0.1:4178',pathname:'/account-test.html',reload(){}},fetch:async()=>({ok:true,json:async()=>({external:{google:true}})}),setTimeout,URL,URLSearchParams};
+const context={document:{body:{classList:{add(){},remove(){}}},getElementById:id=>elements[id]},window:{supabase:{createClient:()=>({auth})},KokoraAccount:session},location:{origin:'http://127.0.0.1:4178',pathname:'/account-test.html',reload(){}},fetch:async()=>({ok:true,json:async()=>({external:{google:true}})}),setTimeout,clearTimeout,URL,URLSearchParams};
 const click=id=>elements[id].handlers.click();
 const submit=()=>elements['account-form'].handlers.submit({preventDefault(){}});
 (async()=>{
