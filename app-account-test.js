@@ -443,7 +443,7 @@ function renderQFolder(playSpeech=true){
     setPracticeActions(true);
     const controls=document.getElementById('review-controls');controls.innerHTML=window.TrainingUI.reviewActions({soundId:'ac-sound',nextId:'ac-next'});controls.hidden=false;
     document.getElementById('ac-sound').onclick=()=>speak(speech,true);
-    document.getElementById('ac-next').onclick=()=>{customStat(v.id).introduced=true;session.index++;saveWordSession();renderQFolder();};
+    const next=document.getElementById('ac-next');next.onclick=()=>{customStat(v.id).introduced=true;session.index++;saveWordSession();renderQFolder();};next.focus({preventScroll:true});
     if(playSpeech)autoSpeakCurrent(speech);
     window.PageState?.activate('legacy');positionMobileQuestion();return;
   }
