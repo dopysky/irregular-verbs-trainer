@@ -39,7 +39,7 @@ html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboard
 html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.44"');
 html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.29"');
 html=html.replace('data-account-src="like-would-like.js"','data-account-src="like-would-like.js?v=4"');
-html=html.replace('data-account-src="present-continuous-now.js"','data-account-src="present-continuous-now.js?v=10"');
+html=html.replace('data-account-src="present-continuous-now.js"','data-account-src="present-continuous-now.js?v=11"');
 for(const [src,version] of [['verb-vocabulary.js','54.17'],['vocabulary-categories.js','1'],['topics-core.js','54.2'],['topics-data.js','54.14'],['review-schedule.js','54.18'],['future-will-going-to.js','4'],['there-is-there-are.js','5'],['prepositions-of-movement-new.js','2']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+version+'"');
 html=html.replace('data-account-src="card-speech.js"','data-account-src="card-speech.js?v=54.17"');
 html=html.replace('data-account-src="training-sound.js"','data-account-src="training-sound.js?v=54.17"');
