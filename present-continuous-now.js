@@ -1088,7 +1088,7 @@
     T08:['',[['делает','do','делать'],['сейчас','now']]],
     T09:['',[['играли','play','играть'],['шесть','six'],['вчера','yesterday']]],
     T10:['',[['делала','do','делать'],['девять','nine'],['вчера','yesterday']]],
-    T11:['',[['помощь','help'],['сейчас','now']]],
+    T11:['',[['нужна','need','нуждаться'],['помощь','help'],['сейчас','now']]],
     T12:['',[['бежит','run','бежать'],['сейчас','now']]]
   };
   exercises.forEach(q=>{const [translation,words,onPrompt]=hints[q.id.split('-').pop()];if(translation)q.translation=translation;q.word_hints=words;if(onPrompt)q.hints_on_prompt=true;});
