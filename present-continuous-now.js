@@ -105,7 +105,7 @@
     text:'Один и тот же глагол может обозначать состояние или действие — в зависимости от смысла. Когда говорим о состоянии или мнении, обычно используем глагол без окончания -ing: I think this is a good idea — Я считаю, что это хорошая идея. Когда используем Present или Past Continuous для действия в процессе, перед смысловым глаголом обязательно ставим форму be: am / is / are для настоящего или was / were для прошлого. К смысловому глаголу добавляем -ing: I’m thinking about your idea — Я обдумываю твою идею. Форму be выбираем по подлежащему. Ниже ты увидишь другие примеры.'
   }];
   cards[0].sections = [
-    {title:'Когда говорим о настоящем', text:'Present означает «настоящее». Present Continuous помогает сказать, что действие происходит прямо сейчас, в момент речи. Представь фотографию происходящего. Слова-подсказки: now — сейчас, at the moment — в данный момент.'},
+    {title:'Когда говорим о настоящем', text:'Present означает «настоящее». Present Continuous помогает сказать, что действие происходит прямо сейчас, в момент речи. Представь фотографию происходящего. Слова now — «сейчас» и at the moment — «в данный момент» уточняют время, но не обязательны, если оно понятно из контекста. Например: We aren’t watching TV — Мы сейчас не смотрим телевизор.'},
     {title:'Как построить', formula:'кто? + am / is / are + действие с -ing', text:'Выбери am, is или are в зависимости от того, о ком или о чём говоришь. I — я; he — он; she — она; it — оно; you — ты или вы; we — мы; they — они. С одним человеком или предметом ставим is, с несколькими — are.', chips:[['I','am'],['he / she / it','is'],['you / we / they','are']]},
     {title:'Как сказать «не»', formula:'кто? + am / is / are + not + действие с -ing', text:'Чтобы сказать, что действие не происходит, поставь not после am, is или are.'}
   ];
@@ -787,13 +787,19 @@
     "answers": [
       "We are not watching TV now",
       "We aren't watching TV now",
-      "We're not watching TV now"
+      "We're not watching TV now",
+      "We are not watching TV",
+      "We aren't watching TV",
+      "We're not watching TV"
     ],
     "full_translation_prompt": "Мы сейчас не смотрим телевизор.",
     "full_translation_answer": "We are not watching TV now",
     "full_translation_accepted_answers": [
       "We aren't watching TV now",
-      "We're not watching TV now"
+      "We're not watching TV now",
+      "We are not watching TV",
+      "We aren't watching TV",
+      "We're not watching TV"
     ],
     "feedback_explanation": "Для отрицания с we используем are not + watching.",
     "correct_sentence": "We are not watching TV now.",
@@ -1015,11 +1021,13 @@
     if (!q.material.includes('___')) q.correct_display = q.correct_sentence = withoutFinalDot(q.answer);
   }
   // Допускаем распространённые порядки обстоятельства времени, числа и сокращения.
+  const presentActionWithoutTime = new Set(['present-continuous-now-T01','present-continuous-now-T02','present-continuous-now-T03','present-continuous-now-T07','present-continuous-now-T08','present-continuous-now-T12']);
   for (const q of exercises.filter(q => q.mode === 'full')) {
     const variants = new Set([q.full_translation_answer, ...q.full_translation_accepted_answers]);
     for (const v of [...variants]) {
       if (v.endsWith(' now')) {
         const stem = v.slice(0, -4);
+        if (presentActionWithoutTime.has(q.id)) variants.add(stem);
         for (const time of ['now', 'right now', 'at the moment']) {
           variants.add(stem + ' ' + time); variants.add(time + ', ' + stem); variants.add(time + ' ' + stem);
         }
