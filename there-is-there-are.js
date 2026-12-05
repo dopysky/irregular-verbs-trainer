@@ -990,8 +990,16 @@ const contextHints={
   G09:['Сколько там стульев?',[['стульев','chair','стул']]], G10:['Сколько там кофе?',[]],
   G12:['В саду есть собака. Собака под деревом',[['саду','garden','сад'],['деревом','tree','дерево']]]
 };
+const extraTranslationHints={
+  T01:[['книга','book']], T02:[['комнате','room','комната'],['два','two']],
+  T03:[['вода','water']], T04:[['комнате','room','комната']], T05:[['молока','milk','молоко']],
+  T07:[['магазины','shops','магазины']], T08:[['чашек','cup','чашка']],
+  T09:[['воды','water','вода']], T10:[['кошка','cat']]
+};
 for(const exercise of window.TRAINING_TOPICS.at(-1).exercises){
   const info=contextHints[exercise.id.slice(-3)];
   if(info){exercise.translation=info[0];exercise.word_hints=info[1];}
+  const extra=extraTranslationHints[exercise.id.slice(-3)];
+  if(extra)exercise.word_hints.push(...extra);
 }
 })();

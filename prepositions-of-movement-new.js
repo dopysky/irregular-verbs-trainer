@@ -34,6 +34,8 @@
   hints[4]=[['идёт','walk','идти пешком']];
   hints[5]=[['движется','walk','идти пешком']];
   hints[17]=[['проходит','walk','идти пешком']];
+  hints[16].push(['тоннель','tunnel']);
+  hints[19].push(['тоннель','tunnel']);
   const exercises=rows.map(([mode,context,material,answers,options,explanation,wrong],i)=>{
     const answer=answers[0], n=i+1, sentence=mode==='full'?answer:material.replace('___',answer);
     const item={id:`prepositions-of-movement-new-${n}`,mode,instruction:mode==='full'?'Переведи предложение на английский':mode==='choice'?'Выбери ответ':'Впиши ответ',material:mode==='full'?context:material,answer,answers,feedback_explanation:explanation,correct_sentence:sentence,correct_display:sentence,word_hints:hints[n]||[],explain_skip:true};

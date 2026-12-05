@@ -10,6 +10,12 @@ for(const topic of window.TRAINING_TOPICS){
  for(let run=0;run<20;run++){const selected=scheduler.select(all,{},0,false,{balanceModes:true});assert.equal(selected.length,Math.min(18,all.length));if(available.every(n=>n>=6))for(const mode of ['choice','short','full'])assert.equal(selected.filter(q=>kind(q)===mode).length,6,topic.id+' '+mode);}
 }
 assert.equal(window.TRAINING_TOPICS.length,8);assert(count>400);
+const movement=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-of-movement-new');
+for(const id of ['prepositions-of-movement-new-16','prepositions-of-movement-new-19']){
+ const exercise=movement.exercises.find(q=>q.id===id);
+ assert(exercise.word_hints.some(([ru,en])=>ru==='тоннель'&&en==='tunnel'),id);
+ assert(!exercise.word_hints.some(([,en])=>en==='through'),id+' must not reveal the answer');
+}
 const time=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-time');const source=time.exercises.find(q=>q.id==='new-time-10');
 assert(source.word_hints.some(h=>h[0]==='пользовалась'&&h[1]==='use'));assert(source.word_hints.some(h=>h[0]==='урока'&&h[1]==='lesson'));
 const q=task(source,'full');assert(accepts(q,'I did not use my phone during the lesson.'));assert(accepts(q,'I did not use my phone during the lesson'));
@@ -21,5 +27,5 @@ const selected=scheduler.select(all,{},0,false,{balanceModes:true});for(const mo
 assert.equal(new Set(selected.map(q=>q.id)).size,18);
 const states=Object.fromEntries(all.map(q=>[q.id,{due:-1}]));const review=scheduler.select(all,states,0,true,{balanceModes:true});for(const mode of ['choice','gap','full'])assert.equal(review.filter(q=>q.mode===mode).length,6,'review '+mode);
 const account=fs.readFileSync('account.html','utf8'),guest=fs.readFileSync('index.html','utf8');
-for(const asset of ['topics-core.js?v=54.2','topics-data.js?v=54.14','review-schedule.js?v=54.18','present-continuous-now.js?v=13','future-will-going-to.js?v=4','there-is-there-are.js?v=5','prepositions-of-movement-new.js?v=2']){assert(guest.includes(asset),'guest '+asset);assert(account.includes(asset),'account '+asset);}
+for(const asset of ['topics-core.js?v=54.2','topics-data.js?v=54.15','review-schedule.js?v=54.18','present-continuous-now.js?v=14','future-will-going-to.js?v=5','there-is-there-are.js?v=6','prepositions-of-movement-new.js?v=3']){assert(guest.includes(asset),'guest '+asset);assert(account.includes(asset),'account '+asset);}
 console.log(`Display, hints and balanced exercise types checked across ${count} exercise views.`);
