@@ -617,14 +617,10 @@ function logActivity(){state.activity=state.activity||{};const k=dayKey();state.
 function streakDays(){const act=state.activity||{};const d=new Date();let n=0;if(!act[dayKey(d)])d.setDate(d.getDate()-1);while(act[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function dueWords(){return verbs.filter(due)}
 function ringSvg(p){
-  const R=42,w=10,N=Math.max(120,Math.ceil(p*4)),stops=[[255,200,87],[121,87,255],[255,95,162]];
-  const col=t=>{const k=t<.5?0:1,u=t<.5?t*2:(t-.5)*2,a=stops[k],b=stops[k+1];return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*u)).join(',')+')'};
-  const pt=d=>{const r=(d-90)*Math.PI/180;return [50+R*Math.cos(r),50+R*Math.sin(r)]},f=x=>x.toFixed(2);
-  let segs='';
-  if(p>0){const total=Math.min(p,99.99)*3.6;
-    for(let i=0;i<N;i++){const a0=total*i/N,a1=Math.min(total,total*(i+1)/N+.05),[x0,y0]=pt(a0),[x1,y1]=pt(a1);segs+=`<path d="M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}" stroke="${col((i+.5)/N)}"/>`}
-    const [sx,sy]=pt(0),[ex,ey]=pt(total);segs+=`<circle cx="${f(sx)}" cy="${f(sy)}" r="${w/2}" fill="${col(0)}" stroke="none"/><circle cx="${f(ex)}" cy="${f(ey)}" r="${w/2}" fill="${col(1)}" stroke="none"/>`}
-  return `<svg viewBox="0 0 100 100" class="gring-svg" aria-hidden="true"><circle class="gring-track" cx="50" cy="50" r="${R}"/><g fill="none" stroke-width="${w}">${segs}</g></svg>`;
+  const progress=Math.max(0,Math.min(100,Number(p)||0));
+  const angle=progress*3.6;
+  const fill=progress?`<div class="gring-fill" style="background:conic-gradient(from 0deg,#ffc857 0deg,#7957ff ${angle/2}deg,#ff5fa2 ${angle}deg,transparent ${angle}deg)"></div>`:'';
+  return `<svg viewBox="0 0 100 100" class="gring-svg" aria-hidden="true"><circle class="gring-track" cx="50" cy="50" r="42"/></svg>${fill}`;
 }
 function paintRing(id,p){const e=document.querySelector('#'+id+' .gring-mount');if(e)e.innerHTML=ringSvg(p)}
 function renderMotivation(){
