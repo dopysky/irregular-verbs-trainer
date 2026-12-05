@@ -1,0 +1,125 @@
+.vquick-sheet{color:var(--ink,#30263b);background:var(--surface,#fff);border:1px solid var(--line,#e6dced);border-radius:24px;width:min(510px,calc(100% - 24px));max-height:calc(100dvh - 28px);padding:17px 19px;box-shadow:0 20px 70px #27143a40;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+.vquick-sheet::backdrop{background:#33234850}
+.vquick-sheet .vquick-head{display:flex!important;position:static!important;padding:0!important;margin:0 0 11px!important;align-items:center!important;justify-content:space-between!important;gap:12px;background:none!important;box-shadow:none!important}
+.vquick-head h2{color:inherit;margin:0;font:700 clamp(18px,4.5vw,25px)/1.2 system-ui,sans-serif}
+.vquick-icon,.vquick-add{display:inline-grid!important;place-items:center;flex:none;width:44px;min-height:44px;padding:0!important;border:1px solid var(--line,#e6dced);border-radius:12px;background:var(--page,#f7f3fa);color:var(--ink,#30263b);font:500 24px/1 system-ui,sans-serif;box-shadow:none}
+.vquick-icon svg{width:20px;height:20px}
+.vquick-saved{color:var(--accent,#7850c8)!important}
+.vquick-sheet input:not([type=checkbox]){width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line,#e6dced);border-radius:12px;background:var(--page,#fcf8ff);color:inherit;font:inherit;font-size:16px;box-sizing:border-box}
+.vquick-sheet input:focus-visible,.vquick-sheet button:focus-visible{outline:2px solid #9473cd;outline-offset:2px}
+.vquick-results{max-height:min(350px,49dvh);overflow:auto;margin:8px 0}
+.vquick-result{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#e6dced)}
+.vquick-entry{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.vquick-entry strong{font:650 17px/1.26 system-ui,sans-serif}
+.vquick-entry span,.vquick-note{color:var(--sub,#685878);font:400 14px/1.35 system-ui,sans-serif}
+.vquick-note{margin:10px 0}
+.vquick-choices{display:grid;gap:2px;margin:6px 0 10px}
+.vquick-manual{display:grid;gap:8px}
+.vquick-footer{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:12px}
+.vquick-primary,.vquick-flat{min-height:44px;padding:7px 12px;border-radius:11px;font:600 15px/1.25 system-ui,sans-serif;box-shadow:none}
+.vquick-primary{background:#7951cb;color:white;border:1px solid #7951cb}
+.vquick-flat{background:transparent;color:var(--accent,#7951cb);border:1px solid transparent}
+.vquick-hint-actions{display:flex;align-items:center;gap:5px;margin-left:auto}
+#practice .word-hint-card:has(.vquick-hint-actions){width:min(100%,420px);gap:8px}
+#practice .word-hint-card .vquick-hint-actions button{width:40px;min-height:40px}
+.vquick-announcement{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vquick-dictionary-actions{margin:12px 0 16px;gap:8px;display:flex;flex-wrap:wrap}
+.vquick-dictionary-actions button{min-height:44px}
+.vquick-save-result:not([hidden]){padding:9px 12px;border:1px solid var(--line,#e6dced);border-radius:10px;color:var(--ink,#30263b);background:var(--page,#f7f3fa);font-size:14px}
+.vocabulary-table tr.vquick-new-word td{background:color-mix(in srgb,var(--accent,#7850c8) 12%,var(--surface,#fff))}
+#dict-word-search{width:100%;min-width:0;min-height:44px;padding:8px 42px 8px 12px;border:1px solid var(--line,#e6dced);border-radius:11px;background:var(--page,#f7f3fa);color:var(--ink,#30263b);font:inherit;font-size:16px;box-sizing:border-box}
+#dict-word-search:focus-visible{outline:2px solid #9473cd;outline-offset:2px}
+.vquick-results[hidden]{display:none}
+#dict-search-results:not([hidden]){padding:0 10px;margin:0 0 16px;border:1px solid var(--line,#e6dced);border-radius:12px}
+#dict-search-results .vquick-result:last-child{border-bottom:0}
+.vquick-search-empty{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:4px 0}
+@media(max-width:550px){.vquick-sheet{margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:max(15px,env(safe-area-inset-bottom));width:100%;max-width:100%;max-height:90dvh}}
+.vquick-sheet.vquick-picker{text-align:left}
+.vquick-sheet .vquick-head h2{flex:1;text-align:left}
+.vquick-picker .vquick-entry{margin-bottom:12px}
+.vquick-destination,.vquick-create-category{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:7px 12px;border:1px solid var(--line,#e6dced);border-radius:11px;background:var(--surface,#fff);color:inherit;text-align:left;font:500 15px/1.3 system-ui,sans-serif;box-shadow:none}
+.vquick-destination span{overflow-wrap:anywhere;flex:1}
+.vquick-destination svg{width:18px;height:18px;flex:none}
+.vquick-destination[aria-pressed=true]{border-color:#a884e1;color:var(--accent,#7951cb);background:var(--page,#f4ebff)}
+.vquick-destination small{color:var(--sub,#685878);font-size:12px}
+.vquick-create-category{color:#6941ab;background:#f0e5fd;border-color:#e4d0f9}
+.vquick-create-plus{font:500 22px/1 system-ui,sans-serif}
+.vquick-create-inline{position:relative}
+.vquick-sheet .vquick-create-inline input{padding-right:91px}
+.vquick-inline-done{position:absolute;right:5px;top:50%;transform:translateY(-50%);height:34px;min-height:0;padding:0 10px;border:0;border-radius:8px;background:#7951cb;color:white;font:600 14px/1 system-ui,sans-serif;box-shadow:none}
+.vquick-inline-done:disabled{opacity:.55}
+.vquick-head{gap:4px!important}
+.vquick-head h2:focus{outline:none}
+.vquick-sheet .vquick-close{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--sub,#685878);box-shadow:none}
+.vquick-close svg{width:16px;height:16px}
+.vquick-sheet .vquick-close:hover{background:var(--page,#f7f3fa);color:var(--ink,#30263b)}
+.vquick-search-empty .vquick-flat{max-width:100%;overflow-wrap:anywhere;text-align:left}
+.vquick-related{border-top:1px solid var(--line,#e6dced);padding-top:8px;margin:2px 0}
+.vquick-search-control{position:relative;flex:0 1 330px;min-width:min(100%,235px)}
+.vquick-dictionary-actions [hidden]{display:none!important}
+#dict-search-close{position:absolute;top:3px;right:3px;display:grid;place-items:center;width:38px;min-height:38px;padding:0;border:0;border-radius:8px;box-shadow:none;background:transparent;color:var(--sub,#685878);font:500 19px/1 system-ui,sans-serif}
+#dict-search-close:hover{background:var(--surface,#fff);color:var(--ink,#30263b)}
+@media(max-width:550px){.vquick-search-control{flex-basis:100%;max-width:100%}}
+.vquick-category-heading{margin:14px 0 6px;color:var(--sub,#685878);font:600 14px/1.2 system-ui,sans-serif;text-align:left}
+.vquick-category-scroll{max-height:min(28dvh,230px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 6px 4px 2px}
+.vquick-category-scroll:focus-visible{outline:2px solid #9473cd;outline-offset:2px;border-radius:8px}
+.vquick-recommended{border-color:color-mix(in srgb,#9473cd 40%,var(--line,#e6dced));background:color-mix(in srgb,#9473cd 10%,var(--surface,#fff))}
+/* One compact row of actions; on narrow screens it spans both text columns. */
+#dictionary .vocabulary-table.has-personal{--dict-hit:34px}
+#dictionary .vocabulary-table.has-personal th:last-child{width:174px}
+#dictionary .vocabulary-table.has-personal .word-actions{display:flex;flex-flow:row nowrap;justify-content:flex-end;align-items:center;gap:2px}
+#dictionary .vocabulary-table.has-personal .word-actions .icon-btn{display:inline-grid;place-items:center;flex:0 0 var(--dict-hit);width:var(--dict-hit);height:var(--dict-hit);min-width:var(--dict-hit)!important;min-height:var(--dict-hit)!important;padding:0!important;border:0;border-radius:8px;box-shadow:none;background:transparent;color:var(--sub,#685878)}
+#dictionary .vocabulary-table.has-personal .word-actions .icon-btn svg{width:17px;height:17px;flex:none}
+#dictionary .vocabulary-table.has-personal .word-actions .icon-btn:hover{background:var(--page,#f4ebff);color:var(--ink,#30263b)}
+#dictionary .vocabulary-table.has-personal .word-actions .icon-btn:focus-visible{outline:2px solid #9473cd;outline-offset:-2px}
+@media(max-width:620px){
+  #dictionary .vocabulary-table.has-personal{--dict-hit:44px}
+  #dictionary .vocabulary-table.has-personal :is(thead,tbody){display:block}
+  #dictionary .vocabulary-table.has-personal tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  #dictionary .vocabulary-table.has-personal th:first-child{width:auto}
+  #dictionary .vocabulary-table.has-personal th:last-child{display:none}
+  #dictionary .vocabulary-table.has-personal tbody tr{border-bottom:1px solid var(--line,#e6dced)}
+  #dictionary .vocabulary-table.has-personal tbody tr:last-child{border-bottom:0}
+  #dictionary .vocabulary-table.has-personal td{padding:9px 10px 0;border-bottom:0!important}
+  #dictionary .vocabulary-table.has-personal td:last-child{grid-column:1/-1;padding:1px 5px 3px}
+}
+#dictionary .learn-word b,#dictionary .learn-translation{text-transform:lowercase}
+.vquick-meaning-word{display:block;margin:10px 0;font:650 17px/1.26 system-ui,sans-serif}
+.vquick-meaning-choices{max-height:min(350px,60dvh);overflow-y:auto;overscroll-behavior:contain}
+/* Compact actions stay beside the translation, not below it. */
+#dictionary .vocabulary-table.has-personal .word-actions .icon-btn{
+  width:var(--dict-hit)!important;height:var(--dict-hit)!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+#dictionary .vocabulary-table.has-personal .word-actions .icon-btn:hover{background:var(--page,#f4ebff)!important}
+@media(max-width:620px){
+  #dictionary .vocabulary-table.has-personal{--dict-hit:28px}
+  #dictionary .vocabulary-table.has-personal tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 120px;align-items:center}
+  #dictionary .vocabulary-table.has-personal th:last-child{display:block;width:auto}
+  #dictionary .vocabulary-table.has-personal td{padding:10px 7px}
+  #dictionary .vocabulary-table.has-personal td:last-child{grid-column:auto;padding:5px 3px 5px 0}
+  #dictionary .vocabulary-table.has-personal .word-actions{gap:1px}
+  #dictionary .vocabulary-table.has-personal .word-actions .icon-btn svg{width:15px;height:15px}
+}
+@media(max-width:550px){
+  .vquick-sheet{margin:auto auto max(10px,env(safe-area-inset-bottom));border-radius:20px;width:calc(100% - 24px);max-width:calc(100% - 24px)}
+  .vquick-sheet:has(.dictionary-keyboard:not([hidden])){margin-bottom:calc(var(--keyboard-height,260px) + 10px);max-height:calc(100dvh - var(--keyboard-height,260px) - 24px)}
+}
+@media(max-width:820px){
+  body.home-page .hero-actions{align-items:center}
+  body.home-page .hero-actions :is(#continue-btn,#study-btn,#errors-btn){flex:0 0 auto;width:min(100%,210px);min-height:44px;justify-content:center;box-sizing:border-box}
+}
+@media(max-width:650px){
+  body.kokora-dictionary-search-open{overflow-anchor:none}
+  #dictionary-search-panel{scroll-margin-top:max(48px,calc(env(safe-area-inset-top) + 10px))}
+  .kokora-dictionary-search-open #dictionary-search-panel .dictionary-intro{display:none}
+  .kokora-dictionary-search-open #dictionary-search-panel h2{margin-bottom:10px}
+}
+.vquick-sense-note{display:block;color:var(--sub,#685878);font:400 13px/1.35 system-ui,sans-serif;overflow-wrap:anywhere}
+.vquick-entry .vquick-sense-note{margin-top:1px}
+.vquick-destination .vquick-sense-choice{display:grid;gap:3px}
+.vquick-destination .vquick-sense-note{margin:0}
+
+.vquick-glosses{display:grid;gap:7px}
+.vquick-entry .vquick-gloss{display:block;color:var(--ink,#30263b)}
+.vquick-gloss+.vquick-gloss{border-top:1px solid var(--line,#e6dced);padding-top:6px}

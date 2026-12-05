@@ -181,14 +181,17 @@ wouldn't:wouldnt`,
     }))
   ]));
   const boundary=/^[ .,!?;:]$/;
-  function autocorrect(value,start,end,text,language){
+  function autocorrect(value,start,end,text,language,options={}){
     if(start!==end||!boundary.test(text)||/^[\p{L}\p{M}'’\d]/u.test(value.slice(end)))return null;
     const token=value.slice(0,start).match(/[\p{L}\p{M}\d'’_-]+$/u)?.[0];
     if(!token || !/^[a-zа-яё]+(?:['’][a-z]+)?$/iu.test(token))return null;
     const lower=token.toLowerCase();
+    if(options.isKnown?.(language,lower))return null;
     const exact=corrections[language]?.get(lower.replaceAll('’',"'"));
-    const ranked=root.KokoraSpellcheck?.options(language,lower)??[];
-    const candidates=[...new Set([exact,...ranked].filter(Boolean))];
+    const strict=typeof options.strictCorrection==='function'?options.strictCorrection(language):options.strictCorrection;
+    const ranked=strict?[]:root.KokoraSpellcheck?.options(language,lower)??[];
+    const tailored=options.corrections?.(language,lower,{preview:!!options.preview})??[];
+    const candidates=[...new Set([exact,...tailored,...ranked].filter(Boolean))];
     if(!candidates.length)return null;
     const allCaps=token===token.toUpperCase(),titleCase=token[0]===token[0].toUpperCase()&&token.slice(1)===lower.slice(1);
     if(token!==lower&&!allCaps&&!titleCase)return null;
@@ -205,18 +208,74 @@ wouldn't:wouldnt`,
     };
   }
 
-  function attach(inputs,ready,language='en'){
+  // Only scroll the page; the exercise and its actions stay in the document flow.
+  function exerciseScrollDelta({card,actions,field,top,bottom,initial}){
+    const space=bottom-top;
+    if(space<=0)return 0;
+    if(initial&&card.bottom-card.top<=space)return card.top-top;
+    const targetBottom=initial&&actions.bottom-field.top<=space?actions.bottom:field.bottom;
+    if(targetBottom>bottom)return targetBottom-bottom;
+    if(field.top<top)return field.top-top;
+    return 0;
+  }
+  function attach(inputs,ready,language='en',options={}){
     const doc=root.document,media=root.matchMedia?.('(pointer: coarse)');
     const fields=[...inputs].filter(el=>el.type!=='hidden'&&!el.disabled&&'inputMode' in el&&typeof el.setSelectionRange==='function');
     if(!doc||!media?.matches||!fields.length)return ()=>{};
-    const dictionaryReady=root.KokoraSpellcheck?.load(language);
+    let currentLanguage=language;
+    const dictionaries=new Map();
     let target=null,lastCorrection=null,skippedCorrection=null,shift=false,symbols=false,native=false,repeat=null,hold=null;
-    const panel=doc.createElement('section');panel.className='english-keyboard';panel.hidden=true;panel.setAttribute('aria-label',language==='ru'?'Русская клавиатура':'Английская клавиатура');
+    const panel=doc.createElement('section');panel.className='english-keyboard'+(options.bilingual?' dictionary-keyboard':'');panel.hidden=true;
+    function loadLanguage(lang){
+      if(dictionaries.has(lang))return;
+      const loading=root.KokoraSpellcheck?.load(lang);
+      dictionaries.set(lang,loading);
+      loading?.then(()=>{if((currentLanguage===lang||options.bilingual)&&panel.isConnected&&!panel.hidden)showPredictions();});
+    }
+    function changeLanguage(lang){
+      if(lang===currentLanguage)return;
+      currentLanguage=lang;lastCorrection=skippedCorrection=null;shift=symbols=false;update();loadLanguage(lang);options.onLanguageChange?.(lang);
+    }
     const original=fields.map(el=>el.getAttribute('inputmode'));fields.forEach(el=>el.setAttribute('inputmode','none'));
-    let suggestionRow;
+    let suggestionRow,writing=false;
     const listeners=[];function on(el,event,fn,opts){el.addEventListener(event,fn,opts);listeners.push(()=>el.removeEventListener(event,fn,opts));}
-    function close(){panel.hidden=true;doc.body.classList.remove('english-keyboard-open');doc.documentElement.style.removeProperty('--keyboard-height');}
-    function fit(){if(!panel.hidden){doc.documentElement.style.setProperty('--keyboard-height',panel.offsetHeight+'px');target?.scrollIntoView({block:'nearest',behavior:'smooth'});}}
+    const trainingFooter=options.trainingFooter;
+    const narrow=root.matchMedia?.('(max-width: 700px)');
+    let positioned=false,scrollFrame=0;
+    function close(){
+      panel.hidden=true;positioned=false;
+      if(scrollFrame)root.cancelAnimationFrame?.(scrollFrame);
+      scrollFrame=0;
+      doc.body.classList.remove('english-keyboard-open');
+      if(trainingFooter)doc.body.classList.remove('training-keyboard-scroll');
+      doc.documentElement.style.removeProperty('--keyboard-height');
+    }
+    function revealExercise(initial){
+      if(panel.hidden||!trainingFooter?.isConnected||!target?.isConnected||!narrow?.matches)return;
+      const card=trainingFooter.parentElement.getBoundingClientRect();
+      const actions=trainingFooter.getBoundingClientRect();
+      const field=target.getBoundingClientRect();
+      if(!card.height||!field.height)return;
+      const viewport=root.visualViewport;
+      const top=(viewport?.offsetTop||0)+10;
+      const bottom=Math.min(panel.getBoundingClientRect().top,viewport?viewport.offsetTop+viewport.height:root.innerHeight)-10;
+      const y=exerciseScrollDelta({card,actions,field,top,bottom,initial});
+      if(Math.abs(y)>1)root.scrollBy({top:y,behavior:'instant'});
+      positioned=true;
+    }
+    function fit(){
+      if(panel.hidden)return;
+      doc.documentElement.style.setProperty('--keyboard-height',panel.offsetHeight+'px');
+      if(trainingFooter){
+        doc.body.classList.toggle('training-keyboard-scroll',Boolean(narrow?.matches));
+        if(narrow?.matches){
+          if(scrollFrame)root.cancelAnimationFrame?.(scrollFrame);
+          scrollFrame=root.requestAnimationFrame?.(()=>{scrollFrame=0;revealExercise(!positioned);})||0;
+          return;
+        }
+      }
+      if(options.autoScroll!==false)target?.scrollIntoView({block:'nearest',behavior:'smooth'});
+    }
     function predictionState(field){
       if(!field||field.disabled||!field.isConnected)return null;
       const {value,selectionStart:start,selectionEnd:end}=field;
@@ -256,15 +315,16 @@ wouldn't:wouldnt`,
       if(!p)return;
       const token=p.value.slice(p.from,p.start);
       const format=word=>p.allCaps?word.toUpperCase():p.capital?word[0].toUpperCase()+word.slice(1):word;
-      const liveCorrection=autocorrect(p.value,p.start,p.end,' ',language);
-      const completions=(root.KokoraSpellcheck?.completions(language,p.lower)??[]).map(format);
-      const shortFallback=language==='en'?['zero','zebra','zone','xylophone','xenon','yoga','quiz','quick','queen']:[];
-      const options=[...new Set([
+      const predictionLanguage=correctionLanguage(token);
+      const liveCorrection=autocorrect(p.value,p.start,p.end,' ',predictionLanguage,{...options,preview:true});
+      const completions=[...(options.completions?.(predictionLanguage,p.lower)??[]),...(root.KokoraSpellcheck?.completions(predictionLanguage,p.lower)??[])].map(format);
+      const shortFallback=predictionLanguage==='en'?['zero','zebra','zone','xylophone','xenon','yoga','quiz','quick','queen']:[];
+      const predicted=[...new Set([
         liveCorrection?.replacement,...completions,
         ...shortFallback.filter(word=>word.length>p.lower.length&&word.startsWith(p.lower)).map(format),
         ...(liveCorrection?.alternatives??[])
       ].filter(word=>word&&word!==token))].slice(0,2);
-      [token,...options].forEach((word,index)=>{
+      [token,...predicted].forEach((word,index)=>{
         const btn=doc.createElement('button');btn.type='button';btn.className='kokora-suggestion';
         btn.textContent=index===0?'«'+word+'»':word;
         btn.setAttribute('aria-label',(index===0?'Оставить: ':'Вставить: ')+word);
@@ -288,20 +348,27 @@ wouldn't:wouldnt`,
     function update(){
       const active=panel.contains(doc.activeElement)?doc.activeElement?.dataset?.keyId:null;
       panel.replaceChildren();
-      if(root.KokoraSpellcheck){
+      panel.setAttribute('aria-label',currentLanguage==='ru'?'Русская клавиатура':'Английская клавиатура');
+      panel.dataset.language=currentLanguage;
+      if(root.KokoraSpellcheck||options.completions){
         suggestionRow=doc.createElement('div');suggestionRow.className='kokora-suggestions';
         suggestionRow.setAttribute('aria-label','Подсказки слов');
         panel.appendChild(suggestionRow);showPredictions();
       }
-      layout(symbols,language).forEach((keys,row)=>{const line=doc.createElement('div');line.className='english-keyboard-row';
+      layout(symbols,currentLanguage).forEach((keys,row)=>{const line=doc.createElement('div');line.className='english-keyboard-row';
         if(!symbols&&row===2)add(line,'⬆','shift','Заглавные буквы');
         keys.forEach(key=>add(line,shift&&!symbols?key.toUpperCase():key,'text',key));
         if(row===2)add(line,'⌫','backspace','Удалить символ');panel.appendChild(line);
       });
-      const bottom=doc.createElement('div');bottom.className='english-keyboard-row';add(bottom,symbols?'ABC':'123','symbols','Буквы и символы');add(bottom,'','space','Пробел');add(bottom,'↵','submit','Готово');panel.appendChild(bottom);if(active)panel.querySelector?.(`[data-key-id="${active}"]`)?.focus();fit();
+      const bottom=doc.createElement('div');bottom.className='english-keyboard-row';
+      add(bottom,symbols?(currentLanguage==='ru'?'АБВ':'ABC'):'123','symbols','Буквы и символы');
+      if(options.bilingual)add(bottom,currentLanguage==='ru'?'EN':'РУ','language',currentLanguage==='ru'?'Английская раскладка':'Русская раскладка');
+      add(bottom,'','space','Пробел');add(bottom,'↵','submit','Готово');panel.appendChild(bottom);
+      if(active)panel.querySelector?.(`[data-key-id="${active}"]`)?.focus();fit();
     }
     function write(field,result){
-      field.value=result.value;field.setSelectionRange(result.position,result.position);field.dispatchEvent(new root.Event('input',{bubbles:true}));
+      field.value=result.value;field.setSelectionRange(result.position,result.position);
+      writing=true;try{field.dispatchEvent(new root.Event('input',{bubbles:true}));}finally{writing=false;}
     }
     function correctSpace(gesture){
       const {field,start,end,value,inserted}=gesture;
@@ -311,15 +378,24 @@ wouldn't:wouldnt`,
       write(field,correction.result);
       lastCorrection={field,...correction};showPredictions();
     }
+    function correctionLanguage(token){
+      if(options.bilingual&&/^[а-яё]+$/iu.test(token??''))return 'ru';
+      if(options.bilingual&&/^[a-z]+(?:['’][a-z]+)?$/iu.test(token??''))return 'en';
+      return currentLanguage;
+    }
     function checkCorrection(field,value,start,end,text){
       const skipped=skippedCorrection;
       skippedCorrection=null;
       if(skipped?.field===field&&skipped.undo.value===value&&skipped.undo.position===start&&start===end)return null;
-      return autocorrect(value,start,end,text,language);
+      // A native keyboard (and bilingual paste) can change scripts without
+      // pressing Kokora's language switch.
+      const token=value.slice(0,start).match(/[\p{L}\p{M}\d'’_-]+$/u)?.[0];
+      return autocorrect(value,start,end,text,correctionLanguage(token),options);
     }
     function perform(action,text,provisional=false){if(!target||target.disabled||!target.isConnected)return;
       try{root.navigator?.vibrate?.(8);}catch{}
-      if(action==='shift'){shift=!shift;update();return;}if(action==='symbols'){symbols=!symbols;shift=false;update();return;}if(action==='submit'){lastCorrection=skippedCorrection=null;if(!ready.disabled)ready.click();return;}
+      if(action==='language'){changeLanguage(currentLanguage==='ru'?'en':'ru');return;}
+      if(action==='shift'){shift=!shift;update();return;}if(action==='symbols'){symbols=!symbols;shift=false;update();return;}if(action==='submit'){lastCorrection=skippedCorrection=null;if(options.onDone)options.onDone(target);else if(ready&&!ready.disabled)ready.click();return;}
       const field=target,start=field.selectionStart??field.value.length,end=field.selectionEnd??start;
       if(doc.activeElement!==field){field.focus({preventScroll:true});field.setSelectionRange(start,end);}
       const c=lastCorrection;
@@ -337,28 +413,46 @@ wouldn't:wouldnt`,
     function add(line,label,action,text){const key=doc.createElement('button');key.type='button';key.textContent=label;key.className='english-key english-key-'+action;key.dataset.keyId=action==='text'?`text-${String(text).charCodeAt(0)}`:action;key.setAttribute('aria-label',action==='text'?label:text);if(action==='shift')key.setAttribute('aria-pressed',String(shift));if(action==='space'){const mark=doc.createElement('span');mark.textContent='KOKORA';mark.setAttribute('aria-hidden','true');key.appendChild(mark);}
       if(action==='shift')key.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 12h4.5v8h10v-8h4.5L12 3Z"/></svg>';
       if(action==='backspace')key.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H9L2.5 12 9 4Z"/><path d="m12 9 5 6m0-6-5 6"/></svg>';
-      let pressed=false,spaceGesture=null;on(key,'pointerdown',e=>{e.preventDefault();pressed=true;if(target&&doc.activeElement!==target&&['text','space','backspace'].includes(action)){const start=target.selectionStart,end=target.selectionEnd;target.focus({preventScroll:true});if(start!==null&&end!==null)target.setSelectionRange(start,end);}
+      let pressed=false,spaceGesture=null;on(key,'pointerdown',e=>{e.preventDefault();
+        // Keep these controls mounted until click: replacing their DOM on
+        // pointerdown can send the touch-generated click to the replacement.
+        if(['language','shift','symbols'].includes(action))return;
+        pressed=true;if(target&&doc.activeElement!==target&&['text','space','backspace'].includes(action)){const start=target.selectionStart,end=target.selectionEnd;target.focus({preventScroll:true});if(start!==null&&end!==null)target.setSelectionRange(start,end);}
         if(action==='space'){
           const field=target,start=field?.selectionStart??0,end=field?.selectionEnd??start,value=field?.value;
-          spaceGesture={id:e.pointerId,x:e.clientX,start,end,field,value,active:false};
-          perform('space',text,true);
+          spaceGesture={id:e.pointerId,x:e.clientX,start,end,field,value,active:false,committed:!!options.reliableSpace};
+          // The dictionary commits a normal tap immediately, even when iOS
+          // drops pointerup. A long press rolls it back to move the caret.
+          perform('space',text,!spaceGesture.committed);
           const inserted=field?.value;
+          const position=field?.selectionStart;
           spaceGesture.inserted=inserted;
           try{key.setPointerCapture(e.pointerId);}catch{}
-          hold=root.setTimeout(()=>{if(spaceGesture&&field&&target===field&&field.value===inserted){field.value=value;field.setSelectionRange(start,end);field.dispatchEvent(new root.Event('input',{bubbles:true}));spaceGesture.active=true;}},350);return;
+          hold=root.setTimeout(()=>{if(spaceGesture&&field&&target===field&&field.value===inserted&&field.selectionStart===position&&field.selectionEnd===position){lastCorrection=skippedCorrection=null;field.value=value;field.setSelectionRange(start,end);field.dispatchEvent(new root.Event('input',{bubbles:true}));spaceGesture.active=true;}},350);return;
         }
         perform(action,action==='text'?label:text);if(action==='backspace')hold=root.setTimeout(()=>{repeat=root.setInterval(()=>perform(action,text),70);},400);
       });
       on(key,'pointermove',e=>{if(!spaceGesture?.active||e.pointerId!==spaceGesture.id||target!==spaceGesture.field)return;const position=Math.max(0,Math.min(target.value.length,spaceGesture.start+Math.round((e.clientX-spaceGesture.x)/12)));target.setSelectionRange(position,position);});
-      function stop(e){if(action==='space'&&spaceGesture){if(e.pointerId!==spaceGesture.id)return;const gesture=spaceGesture;spaceGesture=null;if(e.type==='pointerup'&&!gesture.active)correctSpace(gesture);}if(e.type==='pointercancel')pressed=false;root.clearTimeout(hold);root.clearInterval(repeat);hold=repeat=null;}
+      function stop(e){if(action==='space'&&spaceGesture){if(e.pointerId!==spaceGesture.id)return;const gesture=spaceGesture;spaceGesture=null;if(e.type==='pointerup'&&!gesture.active&&!gesture.committed)correctSpace(gesture);}if(e.type==='pointercancel')pressed=false;root.clearTimeout(hold);root.clearInterval(repeat);hold=repeat=null;}
       on(key,'pointerup',stop);on(key,'pointercancel',stop);if(action!=='space')on(key,'pointerleave',stop);on(key,'contextmenu',e=>e.preventDefault());
       on(key,'click',e=>{if(pressed&&e.detail!==0){pressed=false;return;}pressed=false;perform(action,action==='text'?label:text);});line.appendChild(key);
     }
-    fields.forEach(el=>{on(el,'focus',()=>{if(target!==el){lastCorrection=skippedCorrection=null;showPredictions();}target=el;if(!native&&panel.hidden){panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();}});on(el,'click',()=>{if(target===el)showPredictions();});on(el,'keydown',e=>{if(e.isTrusted&&!e.isComposing&&e.key!=='Tab'&&e.key!=='Shift'&&e.key!=='Control'&&e.key!=='Alt'&&e.key!=='Meta'){native=true;fields.forEach(f=>f.setAttribute('inputmode','text'));close();}});});
+    fields.forEach(el=>{on(el,'focus',()=>{if(target!==el){lastCorrection=skippedCorrection=null;target=el;const preferred=options.languageForField?.(el);if(preferred)changeLanguage(preferred);showPredictions();}else target=el;if(!native&&panel.hidden){panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();}else if(trainingFooter&&narrow?.matches&&positioned)revealExercise(false);});on(el,'click',()=>{if(target===el)showPredictions();});on(el,'input',()=>{if(target===el&&!panel.hidden){if(!writing)showPredictions();if(trainingFooter&&positioned&&narrow?.matches&&el.getBoundingClientRect().bottom>panel.getBoundingClientRect().top-10)revealExercise(false);}});on(el,'keydown',e=>{if(e.isTrusted&&!e.isComposing&&e.key!=='Unidentified'&&e.key!=='Process'&&e.key!=='Tab'&&e.key!=='Shift'&&e.key!=='Control'&&e.key!=='Alt'&&e.key!=='Meta'){native=true;fields.forEach(f=>f.setAttribute('inputmode','text'));close();}});});
+    if(options.bilingual)fields.forEach(el=>on(el,'beforeinput',e=>{
+      if(!e.cancelable||e.isComposing||e.inputType!=='insertText'||!boundary.test(e.data??''))return;
+      const start=el.selectionStart,end=el.selectionEnd;
+      if(start===null||end===null)return;
+      const correction=checkCorrection(el,el.value,start,end,e.data);
+      if(!correction)return;
+      e.preventDefault();
+      write(el,correction.result);
+      lastCorrection={field:el,...correction};showPredictions();
+    }));
     on(doc,'keydown',e=>{if(e.key==='Tab')doc.body.classList.add('keyboard-navigation');});on(doc,'pointerdown',()=>doc.body.classList.remove('keyboard-navigation'));
-    on(root,'resize',fit);on(root,'orientationchange',fit);doc.body.appendChild(panel);target=fields[0];panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();
-    dictionaryReady?.then(()=>{if(panel.isConnected&&!panel.hidden)showPredictions();});
+    on(root,'resize',fit);on(root,'orientationchange',fit);(options.parent||doc.body).appendChild(panel);target=fields[0];panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();
+    loadLanguage(currentLanguage);
+    if(options.bilingual&&currentLanguage!=='en')loadLanguage('en');
     return ()=>{close();root.clearTimeout(hold);root.clearInterval(repeat);listeners.forEach(off=>off());fields.forEach((el,i)=>original[i]===null?el.removeAttribute('inputmode'):el.setAttribute('inputmode',original[i]));panel.remove();};
   }
-  const api={edit,erase,layout,autocorrect,attach};if(typeof module!=='undefined'&&module.exports)module.exports=api;else{root.EnglishKeyboard=api;root.document.addEventListener('contextmenu',event=>{if(event.target.closest?.('button,[role="button"],summary'))event.preventDefault();});}
+  const api={edit,erase,layout,autocorrect,exerciseScrollDelta,attach};if(typeof module!=='undefined'&&module.exports)module.exports=api;else{root.EnglishKeyboard=api;root.document.addEventListener('contextmenu',event=>{if(event.target.closest?.('button,[role="button"],summary'))event.preventDefault();});}
 })(typeof window!=='undefined'?window:globalThis);

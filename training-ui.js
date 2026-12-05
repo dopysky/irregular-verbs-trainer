@@ -25,7 +25,8 @@
       resize();
     }
     button.addEventListener('click',submit);refresh();
-    const disposeKeyboard=keyboard?root.EnglishKeyboard?.attach(inputs,button,keyboardLanguage):null;
+    const sharedOptions=root.KokoraVocabQuick?.keyboardOptions;
+    const disposeKeyboard=keyboard?root.EnglishKeyboard?.attach(inputs,button,keyboardLanguage,{...sharedOptions,trainingFooter:button.closest?.('.training-footer')}):null;
     const dispose=()=>{disposed=true;disposeKeyboard?.();for(const [input,event,handler]of bindings)input.removeEventListener(event,handler);button.removeEventListener('click',submit);};
     dispose.refresh=refresh;return dispose;
   }

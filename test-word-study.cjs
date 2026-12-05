@@ -18,7 +18,7 @@ assert.equal(stats.w0.level,3,'planning does not mutate old progress');
 const s={state:{customFolders:{f:{name:'Тест'}},customStats:{}},selectedFolder:'f',selectedGroup:1,session:null,verbs:[],Number,Set,Map,Math,
   visibleFolderWords:()=>words,folderPercent:()=>0,save(){},show(){},renderQFolder(){s.session.answered=false},renderDictionary(){},finishSession(){s.finished=true},presentLegacyAnswer(){},nextFolderQ(){},window:{ReviewSchedule:{select(){return[]}}}};
 vm.createContext(s);
-for(const name of ['customStat','wordStudyStatus','planWordBatch','folderModes','makeFolderItem','encodeStudySession','decodeStudySession','saveWordSession','startFolderTraining'])vm.runInContext(source(name),s);
+for(const name of ['customStat','wordStudyStatus','planWordBatch','folderModes','makeFolderItem','encodeStudySession','decodeStudySession','dueFolderWords','wordStudyStoreKey','saveWordSession','startFolderTraining'])vm.runInContext(source(name),s);
 s.startFolderTraining(false,'f');
 assert.equal(s.session.initialIds.length,10);
 assert.equal(s.session.items[0].mode,'studyWord');
@@ -27,6 +27,12 @@ assert.ok(new Set(s.session.items.filter(q=>q.mode!=='studyWord').map(q=>q.mode)
 assert.ok(s.state.wordStudyV1.sessions.f,'the current batch survives exit');
 s.session.index=3;s.session.answered=false;s.saveWordSession();s.session=null;s.startFolderTraining(false,'f');
 assert.equal(s.session.index,3,'continuing restores the saved place');
+Object.assign(s.customStat('w0'),{level:2,attempts:3,nextReviewStep:0});s.startFolderTraining(false,'f',true);
+assert.equal(s.session.kind,'folder-review');
+assert.equal(s.session.index,0,'a review starts independently of an unfinished regular batch');
+assert.equal(s.state.wordStudyV1.sessions.f.index,3,'review does not overwrite the regular batch');
+s.session=null;s.startFolderTraining(false,'f');
+assert.equal(s.session.index,3,'standard learning restores its own batch after review');
 const saved=JSON.stringify(s.state);assert.ok(saved.includes('wordStudyV1'));
 assert.equal(words.length,23,'reference list remains intact');
 for(const [wordStudy,nextMode,expected] of [[true,'studyWord',true],[true,'customEnToRu',true],[false,'enToRu',true]]){

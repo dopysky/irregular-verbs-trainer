@@ -152,6 +152,7 @@
       openButton=null;card.hidden=true;
     };
     const click=e=>{
+      if(e.composedPath().some(node=>node.matches?.('.vquick-sheet')))return;
       const target=e.target.closest('[data-word-hint]');
       if(target && prompt.contains(target)){
         if(session!==s||s.answered)return;
@@ -160,6 +161,7 @@
         const [word,english,russian=word]=q.source.word_hints[Number(target.dataset.wordHint)];
         card.querySelector('strong').textContent=english;
         card.querySelector('span').textContent=russian;
+        window.KokoraVocabQuick?.mountHint(card,{word:english,translation:russian,block:s.topic.title});
         target.setAttribute('aria-expanded','true');
         openButton=target;card.hidden=false;s.wordHelp=true;
         window.PageState?.checkpoint();
@@ -170,14 +172,14 @@
       }
     };
     const key=e=>{
-      if(e.key==='Escape' && openButton){
+      if(e.key==='Escape' && openButton&&!document.querySelector('.vquick-sheet[open]')){
         e.preventDefault();
         close({returnFocus:card.contains(document.activeElement)});
       }
     };
     const keepCaret=e=>{
       if(document.activeElement?.matches('#answer-form input, #answer-form textarea')
-        && (e.target.closest('[data-word-hint]')||closeButton.contains(e.target)))e.preventDefault();
+        && (e.target.closest('[data-word-hint]')||closeButton.contains(e.target)||e.target.closest('.vquick-hint-actions')))e.preventDefault();
     };
     document.addEventListener('click',click);
     document.addEventListener('keydown',key);
@@ -200,7 +202,9 @@
     if(hasHints)hintDispose=bindWordHints(q,s);
     if(!q.options?.length)inputDispose=window.TrainingUI.bindReady(app.querySelectorAll('[data-answer-part]'),{button:app.querySelector('#complete-answer'),active:()=>session===s&&!s.answered,commit:values=>answer(q.fields?values:values[0])});
     app.querySelector('#answer')?.focus({preventScroll:true});
-    if((window.matchMedia?.('(pointer: coarse)').matches||window.matchMedia?.('(max-width: 700px)').matches))window.requestAnimationFrame?.(()=>app.querySelector('.exercise-panel')?.scrollIntoView({block:'start',behavior:'instant'}));
+    if((window.matchMedia?.('(pointer: coarse)').matches||window.matchMedia?.('(max-width: 700px)').matches))window.requestAnimationFrame?.(()=>{
+      if(!document.body.classList.contains('training-keyboard-scroll'))app.querySelector('.exercise-panel')?.scrollIntoView({block:'start',behavior:'instant'});
+    });
   }
   function answer(value,skipped=false) {
     const s = session; if (!s || s.answered) return;

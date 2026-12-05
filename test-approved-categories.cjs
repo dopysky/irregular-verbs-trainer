@@ -31,5 +31,5 @@ for(const [id,name] of placed)assert.equal(name,categories.mapping[id],id);
 const sample={id:'verb_vocabulary_1',word:'arise',translation:'возникать',verbNumber:1};
 const c={state:{customFolders:{f:{name:'Тест'}},customStats:{}},selectedFolder:'f',selectedGroup:1,session:null,verbs:[],Number,Set,Map,Math,
  visibleFolderWords:()=>[sample],folderPercent:()=>0,save(){},show(){},renderQFolder(){},renderDictionary(){},finishSession(){},presentLegacyAnswer(){},nextFolderQ(){},window:{ReviewSchedule:{select(){return[]}}}};
-vm.createContext(c);for(const n of ['wordStudyStatus','planWordBatch','folderModes','makeFolderItem','encodeStudySession','decodeStudySession','saveWordSession','startFolderTraining']){const a=app.indexOf('function '+n+'('),b=app.indexOf('\nfunction ',a+1);vm.runInContext(app.slice(a,b),c);}
+vm.createContext(c);for(const n of ['wordStudyStatus','planWordBatch','folderModes','makeFolderItem','encodeStudySession','decodeStudySession','wordStudyStoreKey','saveWordSession','startFolderTraining']){const a=app.indexOf('function '+n+'('),b=app.indexOf('\nfunction ',a+1);vm.runInContext(app.slice(a,b),c);}
 c.startFolderTraining(false,'f');assert(c.session.items.some(q=>q.mode==='verbForms'),'dictionary batches teach irregular verb forms');

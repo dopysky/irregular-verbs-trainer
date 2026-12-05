@@ -16,7 +16,15 @@
     if(['may','march','august'].includes(english)&&russian)return false;
     return excludedNames.has(english);
   }
-  const visibleWords=(state,folderId)=>(isExcludedFolder(state.customFolders?.[folderId]||{})?[]:state.customFolders?.[folderId]?.words||[]).filter(word=>!isExcluded(word)&&state.vocabularyImport?.entries[word.sourceCardId]?.status!=='excluded');
+  const visibleWords=(state,folderId)=>{
+    const folder=state.customFolders?.[folderId]||{};
+    if(isExcludedFolder(folder))return [];
+    return (folder.words||[]).filter(word=>{
+      // Curriculum exclusions do not hide words added by the learner.
+      if((word.personalVocab||(!folder.managed&&!folder.sourceBlock))&&!word.sourceCardId&&!word.preset&&!word.verbNumber)return true;
+      return !isExcluded(word)&&state.vocabularyImport?.entries[word.sourceCardId]?.status!=='excluded';
+    });
+  };
   const isPresetWord=(state,word)=>!!word?.preset||!!word?.verbNumber||!!word?.sourceCardId||Object.values(state.vocabularyImport?.entries||{}).some(e=>e.kind==='word'&&e.status!=='merged'&&e.targetId===word?.id);
   function canManageWord(state,id){const words=Object.values(state.customFolders||{}).flatMap(f=>f.words||[]).filter(w=>w.id===id);return words.length>0&&words.every(w=>!isPresetWord(state,w));}
   const canDeleteFolder=(state,id)=>id!=='irregular'&&id!==state.myWordsFolder&&!!state.customFolders?.[id]&&!state.customFolders[id].managed&&!state.customFolders[id].sourceBlock&&!(state.customFolders[id].words||[]).some(w=>isPresetWord(state,w));

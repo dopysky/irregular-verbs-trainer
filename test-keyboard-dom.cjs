@@ -33,4 +33,11 @@ space.fire('click',{detail:0});assert.equal(field.value,'hello wo rld ');
 doc.fire('focusin',{target:doc.body});assert.equal(panel.hidden,false);dispose();assert.equal(field.getAttribute('inputmode'),null);assert(panel.removed);
 const russian=new Element('input'),disposeRussian=attach([russian],submit,'ru'),russianPanel=doc.body.children.at(-1);
 assert.equal(russianPanel.attrs['aria-label'],'Русская клавиатура');russianPanel.children[0].children[0].fire('click');assert.equal(russian.value,'й');russian.fire('keydown',{isTrusted:true,key:'Escape'});assert.equal(russianPanel.hidden,true);assert.equal(russian.getAttribute('inputmode'),'text');disposeRussian();
+const bilingual=new Element('input'),disposeBilingual=attach([bilingual],submit,'en',{bilingual:true}),bilingualPanel=doc.body.children.at(-1);
+for(const [before,after] of [['en','ru'],['ru','en']]){
+  const language=bilingualPanel.children.at(-1).children.find(x=>x.dataset.keyId==='language');
+  language.fire('pointerdown');assert.equal(bilingualPanel.dataset.language,before,'do not replace the switch before the touch click');
+  language.fire('pointerup');language.fire('click',{detail:1});assert.equal(bilingualPanel.dataset.language,after,'one tap toggles the language exactly once');
+}
+disposeBilingual();
 console.log('Keyboard attach, edit, submit, fallback and cleanup OK');
