@@ -1549,3 +1549,5 @@ body.home-page .home-heading button.personal-caption:focus-visible{outline:3px s
 /* Continuous angular gradient on the progress ring. */
 .gring-mount{position:relative}
 .gring-fill{position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent 73.8%,#000 74.2% 93.8%,transparent 94.2%);mask:radial-gradient(closest-side,transparent 73.8%,#000 74.2% 93.8%,transparent 94.2%);pointer-events:none}
+
+.gring-fill{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}

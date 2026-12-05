@@ -618,8 +618,10 @@ function streakDays(){const act=state.activity||{};const d=new Date();let n=0;if
 function dueWords(){return verbs.filter(due)}
 function ringSvg(p){
   const progress=Math.max(0,Math.min(100,Number(p)||0));
-  const angle=progress*3.6;
-  const fill=progress?`<div class="gring-fill" style="background:conic-gradient(from 0deg,#ffc857 0deg,#7957ff ${angle/2}deg,#ff5fa2 ${angle}deg,transparent ${angle}deg)"></div>`:'';
+  const angle=progress*3.6, cap=Math.min(20,(360-angle)/2), circumference=2*Math.PI*42;
+  const mask=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="white" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circumference*progress/100} ${circumference}" transform="rotate(-90 50 50)"/></svg>`;
+  const url=`url('data:image/svg+xml,${encodeURIComponent(mask)}')`;
+  const fill=progress?`<div class="gring-fill" style="background:conic-gradient(from -${cap}deg,#ffc857 0deg,#ffc857 ${cap}deg,#7957ff ${cap+angle/2}deg,#ff5fa2 ${cap+angle}deg,#ff5fa2 ${2*cap+angle}deg,#ffc857 360deg);-webkit-mask-image:${url};mask-image:${url}"></div>`:'';
   return `<svg viewBox="0 0 100 100" class="gring-svg" aria-hidden="true"><circle class="gring-track" cx="50" cy="50" r="42"/></svg>${fill}`;
 }
 function paintRing(id,p){const e=document.querySelector('#'+id+' .gring-mount');if(e)e.innerHTML=ringSvg(p)}
