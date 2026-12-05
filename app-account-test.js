@@ -280,7 +280,8 @@ function finishSession(){
   document.getElementById('result-text').innerHTML=session.folder?`<strong>${uniqueDone} из ${initial}</strong> слов закреплено`:`<strong>${score} из ${total}</strong> правильных ответов`;
   document.getElementById('result-grid').innerHTML=`<div class="result-box result-main"><span>${session.folder?'Закреплено':'Правильно'}</span><b>${session.folder?uniqueDone:score}</b></div><div class="result-box"><span>Осталось</span><b>${retryCount}</b></div><div class="result-box"><span>Прогресс</span><b>${current}%</b></div><div class="result-box"><span>Изменение</span><b class="${diff>0?'result-up':''}">${diff>0?'+'+diff+'%':diff===0?'—':'0%'}</b></div>`;
   document.getElementById('result-again').textContent=retryCount?'Повторить сложные слова':'Продолжить';
-  document.getElementById('result-home').textContent=session.folder?'В словарь':'К блокам';
+  const resultHome=document.getElementById('result-home');
+  resultHome.textContent=session.folder?'В словарь':'К блокам';resultHome.href=session.folder?'#dictionary':'#all';
   show('result');
 }
 function semanticGroup(id){return window.VerbSemanticGroups.groups.find(g=>g.id===id)}
@@ -295,7 +296,8 @@ function renderDictionary(){
   document.getElementById('folders').closest('.panel').classList.toggle('hidden',!!selectedSemantic);
   const dictionaryBack=document.querySelector('#dictionary [data-home]');
   dictionaryBack.textContent=selectedSemantic?'К группам глаголов':'К блокам';
-  dictionaryBack.onclick=()=>window.englishPractice.navigate(selectedSemantic?'verbs':'all');
+  dictionaryBack.href=selectedSemantic?'#verbs':'#all';
+  dictionaryBack.onclick=e=>handleNav(e,()=>window.englishPractice.navigate(selectedSemantic?'verbs':'all'));
   const folders=selectedSemantic?[{id:selectedSemantic.id,name:selectedSemantic.name,count:visibleFolderWords(selectedSemantic.id).length,managed:true}]:[{id:myId,name:'Мои слова',count:visibleFolderWords(myId).length,built:false,system:true},...Object.entries(custom).filter(([id,f])=>id!==myId&&normalize(f.name)!=='мои слова'&&!window.VocabularyImport.isExcludedFolder(f)&&(!f.managed||visibleFolderWords(id).length||state.wordStudyV1?.sessions?.[id])).map(([id,f])=>({id,name:f.name,count:visibleFolderWords(id).length,built:false,managed:!!f.managed||!!f.sourceBlock}))];
   if(!folders.some(f=>f.id===selectedFolder))selectedFolder=window.VerbVocabulary.defaultFolder(state);
   document.getElementById('folders').innerHTML=folders.map(f=>{const fp=folderPercent(f.id);return `<div class="folder-card ${selectedFolder===f.id?'selected':''}" data-folder-card="${f.id}" role="button" tabindex="0"><div class="folder-card-head"><h3>📁 ${htmlEscape(f.name)}</h3><span class="badge ${fp>=100?'good':''}">${fp}%</span></div><div class="muted">${countLabel(f.count)}</div><div class="progress"><div class="bar ${fp>=100?'good':''}" style="width:${fp}%"></div></div>${window.VocabularyImport.canDeleteFolder(state,f.id)?'<button class="folder-delete" data-delete-folder="'+f.id+'" title="Удалить папку" aria-label="Удалить папку">×</button>':''}</div>`}).join('');
@@ -537,20 +539,23 @@ function modalConfirm(){
 }
 
 const nav=id=>document.getElementById(id);
-nav('nav-home').onclick=()=>{if(window.englishPractice)window.englishPractice.navigate('all');else show('home');window.scrollTo({top:0,behavior:'smooth'})};
+function isPlainNavClick(e){return !e||(!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey);}
+function handleNav(e,action){if(!isPlainNavClick(e))return;e?.preventDefault();action();}
+
+nav('nav-home').onclick=e=>handleNav(e,()=>{if(window.englishPractice)window.englishPractice.navigate('all');else show('home');window.scrollTo({top:0,behavior:'smooth'});});
 nav('dontknow').onclick=dontKnow;
 nav('hint-btn').onclick=giveHint;
 nav('sound-btn').onclick=()=>speak(session.items[session.index].v.word||session.items[session.index].v.inf,true);
 nav('add-folder').onclick=addFolder;
 nav('add-word').onclick=addWord;
 nav('result-again').onclick=()=>{if(session&&session.folder)startFolderTraining(false,session.folderId,!session.wordStudy);else if(session&&session.kind==='review')startReview();else startMixed('new')};
-nav('result-home').onclick=()=>{if(session&&session.folder){show('dictionary');window.scrollTo({top:0,behavior:'smooth'});}else{show('home');window.scrollTo({top:0,behavior:'smooth'});}};
+nav('result-home').onclick=e=>handleNav(e,()=>{if(session&&session.folder){show('dictionary');window.scrollTo({top:0,behavior:'smooth'});}else{show('home');window.scrollTo({top:0,behavior:'smooth'});}});
 nav('finish-training').onclick=()=>{if(session){session.answered=true;const target=session.folder?'dictionary':'home';show(target);window.scrollTo({top:0,behavior:'smooth'});}};
 nav('scroll-top').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 window.addEventListener('scroll',()=>{const b=document.getElementById('scroll-top');if(b)b.classList.toggle('show',window.scrollY>650)},{passive:true});
-nav('study-btn').onclick=startStudy;
-nav('home-open-dict').onclick=()=>{if(semanticGroup(selectedFolder))selectedFolder=window.VerbVocabulary.defaultFolder(state);show('dictionary');window.scrollTo({top:0,behavior:'smooth'})};
-nav('home-personal-dict').onclick=()=>{if(semanticGroup(selectedFolder))selectedFolder=window.VerbVocabulary.defaultFolder(state);show('dictionary');window.scrollTo({top:0,behavior:'smooth'})};
+nav('study-btn').onclick=e=>handleNav(e,startStudy);
+nav('home-open-dict').onclick=e=>handleNav(e,()=>{if(semanticGroup(selectedFolder))selectedFolder=window.VerbVocabulary.defaultFolder(state);show('dictionary');window.scrollTo({top:0,behavior:'smooth'})});
+nav('home-personal-dict').onclick=e=>handleNav(e,()=>{if(semanticGroup(selectedFolder))selectedFolder=window.VerbVocabulary.defaultFolder(state);show('dictionary');window.scrollTo({top:0,behavior:'smooth'})});
 nav('continue-btn').onclick=()=>startMixed(groupPercent(selectedGroup)>=100?'groupRepeat':'new',selectedGroup);
 nav('learn-start').onclick=()=>startMixed('new',selectedGroup);
 nav('learn-finish').onclick=()=>{show('home');window.scrollTo({top:0,behavior:'smooth'});};

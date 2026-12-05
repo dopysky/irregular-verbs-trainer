@@ -33,7 +33,9 @@
   const completed = t => t.exercises.filter(q => state.results[q.id]?.attempts && !state.results[q.id].error).length;
   const labels = { choice:'Выбери ответ', input:'Впиши ответ', translation:'Переведи предложение', context:'Примени правило' };
   const taskCount = n => `${n} ${n%100>=11&&n%100<=14?'заданий':n%10===1?'задание':n%10>=2&&n%10<=4?'задания':'заданий'}`;
-  const button = (text, action, primary = false) => `<button type="button" data-action="${action}" class="${primary ? 'primary' : ''}">${text}</button>`;
+  const plainNavClick=e=>!e||(!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey);
+  const navigationLink=(text,action,href)=>`<a href="${href}" rel="noopener" data-action="${action}" class="kokora-nav-link">${text}</a>`;
+  const button = (text, action, primary = false) => action==='home'?navigationLink(text,action,'#all'):`<button type="button" data-action="${action}" class="${primary ? 'primary' : ''}">${text}</button>`;
   const breadcrumb = t => `<div class="practice-breadcrumb">${button('К блокам','home')}<span aria-hidden="true">/</span><span>${esc(t.title)}</span></div>`;
   function selectNav() {}
   function show(html) {
@@ -66,10 +68,11 @@
     window.legacyTrainer.paint?.('ring-selected',p);
     const action=(id,text,fn)=>{const b=document.getElementById(id);if(b){b.textContent=text;b.onclick=fn;}};
     action('continue-btn','Начать тренировку',()=>t?start(t,false):window.legacyTrainer.start());
-    action('study-btn',t?'Правила и примеры':'Посмотреть слова',()=>t?navigate(t.id):navigate('verbs'));
+    const study=document.getElementById('study-btn');
+    if(study){study.href='#'+(t?.id||'verbs');study.textContent=t?'Правила и примеры':'Посмотреть слова';study.onclick=e=>{if(plainNavClick(e)){e?.preventDefault();navigate(t?.id||'verbs');}};}
     action('errors-btn','Пора повторить',()=>showReview(t?.id||'all'));
     const blocks=document.getElementById('blocks');
-    if(blocks){blocks.innerHTML=[...topics.map(t=>({id:t.id,title:t.title,sub:t.description,words:t.words,percent:Math.round(completed(t)/t.exercises.length*100)})),{id:'verbs',title:'Неправильные глаголы',sub:'Три формы, перевод и произношение',words:['drink','drank','drunk'],percent:old.progress}].map((card,i)=>'<button type="button" class="group-card '+(selectedTopic===card.id?'selected ':'')+'" data-action="select:'+card.id+'"><div class="group-card-top"><div><div class="block-title">'+esc(card.title)+'</div><div class="block-meta">'+esc(card.sub)+'</div></div><span class="badge">'+card.percent+'%</span></div><div class="topic-word-art" aria-hidden="true">'+card.words.map(w=>'<span>'+esc(w)+'</span>').join('')+'</div><div class="progress"><div class="bar" style="width:'+card.percent+'%"></div></div></button>').join('');}
+    if(blocks){blocks.innerHTML=[...topics.map(t=>({id:t.id,title:t.title,sub:t.description,words:t.words,percent:Math.round(completed(t)/t.exercises.length*100)})),{id:'verbs',title:'Неправильные глаголы',sub:'Три формы, перевод и произношение',words:['drink','drank','drunk'],percent:old.progress}].map((card,i)=>'<a href="#'+card.id+'" rel="noopener" class="group-card kokora-nav-link '+(selectedTopic===card.id?'selected ':'')+'" data-action="select:'+card.id+'"><div class="group-card-top"><div><div class="block-title">'+esc(card.title)+'</div><div class="block-meta">'+esc(card.sub)+'</div></div><span class="badge">'+card.percent+'%</span></div><div class="topic-word-art" aria-hidden="true">'+card.words.map(w=>'<span>'+esc(w)+'</span>').join('')+'</div><div class="progress"><div class="bar" style="width:'+card.percent+'%"></div></div></a>').join('');}
     refreshGlobalStats();
   }
   function home() { session=null;cancelNext();window.legacyTrainer.open('home'); }
@@ -286,7 +289,8 @@
     home();
   }
   function onAction(e) {
-    const b=e.target.closest('button'); if(!b || b.disabled) return;
+    const b=e.target.closest('button, a[data-action]'); if(!b || b.disabled) return;
+    if(b.tagName==='A'){if(!plainNavClick(e))return;e.preventDefault();}
     if(b.dataset.answer !== undefined) return answer(b.dataset.answer);
     const [action,id,lessonId]=(b.dataset.action || '').split(':'); const t=id==='prepositions'?defaultTopic:findTopic(id);
     if(action==='select'){selectedTopic=id;save();renderDashboard();document.querySelector('.home-main')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
@@ -302,7 +306,7 @@
   }
   app.addEventListener('click',onAction);
   document.getElementById('blocks')?.addEventListener('click',onAction);
-  document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>navigate('all'));
+  document.querySelectorAll('[data-home]').forEach(b=>b.onclick=e=>{if(plainNavClick(e)){e?.preventDefault();navigate('all');}});
   const reviewButton=document.getElementById('review-btn');
   if(reviewButton)reviewButton.onclick=()=>{const t=topics.find(t=>errors(t).length);if(t)start(t,true);else window.legacyTrainer.review();};
   app.addEventListener('submit',e=>{
