@@ -331,3 +331,105 @@ window.KokoraRuleMedia = {
     833
   ]
 };
+
+/* Approved mini-rule artwork */
+window.KokoraRuleNoteArt = {
+  "P15:1": {
+    "src": "assets/grammar/note-scenes/p15-2.webp",
+    "alt": "Девушка ждёт на скамейке у станции, а парень уже идёт к ней.",
+    "captions": [
+      [
+        "I’ll wait until you get here.",
+        "Я подожду, пока ты не придёшь."
+      ]
+    ],
+    "description": "Девушка ждёт до его прихода. В английском until you get here пишем без not и will."
+  },
+  "P15:2": {
+    "src": "assets/grammar/note-scenes/p15-3.webp",
+    "alt": "Хрюшка ждёт у закрытого магазина с табличкой «Открывается в 9:00».",
+    "captions": [
+      [
+        "The shop opens at nine. I’ll wait until then.",
+        "Магазин открывается в девять. Я подожду до этого времени."
+      ]
+    ],
+    "description": "Then здесь заменяет at nine: хрюшка будет ждать до открытия в девять."
+  },
+  "P15:3": {
+    "src": "assets/grammar/note-scenes/p15-4.webp",
+    "alt": "Двое получают ответ; на календаре конверт отмечен только в среду.",
+    "captions": [
+      [
+        "We didn’t hear back until Wednesday.",
+        "Мы получили ответ только в среду."
+      ]
+    ],
+    "description": "В понедельник и вторник ответа не было. Он пришёл только в среду: not … until Wednesday."
+  },
+  "P14:0": {
+    "src": "assets/grammar/note-scenes/p14-1.webp",
+    "alt": "Котёнок и лягушка смотрят на своё фото с первого школьного дня.",
+    "captions": [
+      [
+        "We’ve known each other since we started school.",
+        "Мы знакомы с тех пор, как пошли в школу."
+      ]
+    ],
+    "description": "Первый день в школе показывает, с какого события началось знакомство."
+  },
+  "P14:1": {
+    "src": "assets/grammar/note-scenes/p14-2.webp",
+    "alt": "Девушка уходит из офиса с коробкой вещей; два календаря показывают, что прошёл год.",
+    "captions": [
+      [
+        "I worked there for a year, then I left.",
+        "Я проработала там год, а потом ушла."
+      ]
+    ],
+    "description": "For a year показывает, сколько длилась работа. Героиня уже ушла, но мы всё равно используем for."
+  },
+  "P14:2": {
+    "src": "assets/grammar/note-scenes/p14-3.webp",
+    "alt": "Парень уже у микрофона, и девушка начинает запись.",
+    "captions": [
+      [
+        "Since you’re already here, let’s get started.",
+        "Раз уж ты здесь, давай начнём."
+      ]
+    ],
+    "description": "Они начинают запись, потому что оба уже здесь. Since здесь означает «раз уж», а не «с тех пор»."
+  }
+};
+Object.assign(window.KokoraRuleMedia,{
+  "assets/grammar/note-scenes/p14-1.webp": [
+    "assets/grammar/note-scenes/p14-1.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/p14-2.webp": [
+    "assets/grammar/note-scenes/p14-2.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/p14-3.webp": [
+    "assets/grammar/note-scenes/p14-3.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/p15-2.webp": [
+    "assets/grammar/note-scenes/p15-2.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/p15-3.webp": [
+    "assets/grammar/note-scenes/p15-3.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/p15-4.webp": [
+    "assets/grammar/note-scenes/p15-4.webp",
+    960,
+    640
+  ]
+});

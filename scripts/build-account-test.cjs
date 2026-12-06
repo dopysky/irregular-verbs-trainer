@@ -39,11 +39,11 @@ html=html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,src)=>'<sc
 html=html.replace('data-account-src="spell-assist.js"','data-account-src="'+spellSrc+'"');
 html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboardSrc+'"');
 html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.51"');
-html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.47"');
+html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.48"');
 html=html.replace('data-account-src="like-would-like.js"','data-account-src="like-would-like.js?v=4"');
 html=html.replace('data-account-src="present-continuous-now.js"','data-account-src="present-continuous-now.js?v=14"');
 for(const [src,version] of [['lesson-context-extension.js','6'],['grammar-cards.js','54.21'],['new-exercises.js','54.18'],['verb-vocabulary.js','54.17'],['vocabulary-categories.js','1'],['topics-core.js','54.2'],['topics-data.js','54.16'],['review-schedule.js','54.20'],['future-will-going-to.js','5'],['there-is-there-are.js','6'],['prepositions-of-movement-new.js','10']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+version+'"');
-html=html.replace('data-account-src="rule-media.js"','data-account-src="rule-media.js?v=1"');
+html=html.replace('data-account-src="rule-media.js"','data-account-src="rule-media.js?v=2"');
 html=html.replace('data-account-src="card-speech.js"','data-account-src="card-speech.js?v=54.17"');
 html=html.replace('data-account-src="training-sound.js"','data-account-src="training-sound.js?v=54.17"');
 html=html.replace('data-account-src="vocabulary-data.js"','data-account-src="vocabulary-data.js?v=54.21"');

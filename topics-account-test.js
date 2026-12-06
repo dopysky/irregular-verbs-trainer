@@ -169,10 +169,15 @@
   }
   function visibleRuleNotes(card){
     if(!card.visibleNotes?.length)return '';
-    return '<div class="rule-mini-notes">'+card.visibleNotes.map(({title,text,examples,markers,fixedExpressions})=>
-      '<section class="rule-mini-note"><h4>'+esc(title)+'</h4><p>'+esc(text)+'</p>'+
-      (fixedExpressions?.length?'<span class="study-fixed-badge">Устойчивые выражения</span>':'')+
-      compactExamples(examples,markers)+'</section>').join('')+'</div>';
+    return '<div class="rule-mini-notes">'+card.visibleNotes.map(({title,text,examples,markers,fixedExpressions},i)=>{
+      const figure=window.KokoraRuleNoteArt?.[card.id+':'+i];
+      const shown=figure?examples?.map((pair,j)=>({pair,j})).filter(({pair})=>!figure.captions.some(([en])=>en===pair[0])):null;
+      const body='<h4>'+esc(title)+'</h4><p>'+esc(figure?.description||text)+'</p>'+
+        (fixedExpressions?.length?'<span class="study-fixed-badge">Устойчивые выражения</span>':'')+
+        (shown?compactExamples(shown.map(x=>x.pair),shown.map(x=>markers?.[x.j])):compactExamples(examples,markers));
+      return figure?'<div class="visual-rule-row">'+renderFigure(figure,true)+'<section class="visual-rule-copy">'+body+'</section></div>':
+        '<section class="rule-mini-note">'+body+'</section>';
+    }).join('')+'</div>';
   }
   function renderRuleSections(sections){
     return '<div class="rule-sections">'+sections.map(section=>{

@@ -22,6 +22,17 @@ const sw=fs.readFileSync('sw.js','utf8');
 assert.match(sw,/r\.destination==='image'/);
 for(const [file,script] of [['index.html','topics.js'],['account.html','topics-account-test.js']]){
  const s=fs.readFileSync(file,'utf8');
- assert(s.indexOf('rule-media.js?v=1')>0&&s.indexOf('rule-media.js?v=1')<s.indexOf(script+'?v=54.47'),file);
+ assert(s.indexOf('rule-media.js?v=2')>0&&s.indexOf('rule-media.js?v=2')<s.indexOf(script+'?v=54.48'),file);
 }
 console.log(all.size+' scenes have dimensions; '+optimized+' optimized; '+old+' → '+newSize+' bytes.');
+assert.deepEqual(Object.keys(window.KokoraRuleNoteArt).sort(),['P14:0','P14:1','P14:2','P15:1','P15:2','P15:3']);
+for(const [key,figure] of Object.entries(window.KokoraRuleNoteArt)){
+ const [card,index]=key.split(':');
+ const topic=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-time');
+ const rule=topic.cards.find(c=>c.id===card).visibleNotes[Number(index)];
+ assert(figure.alt&&figure.description&&figure.captions.length===1,key);
+ assert.equal(figure.captions[0].join(' / '),rule.examples[0].join(' / '),key);
+ assert(fs.statSync(figure.src).size<200000,key);
+ const [url,w,h]=window.KokoraRuleMedia[figure.src];
+ assert.equal(url,figure.src);assert.equal(w,960);assert.equal(h,640);
+}
