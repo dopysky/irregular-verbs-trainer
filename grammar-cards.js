@@ -1253,3 +1253,59 @@ window.GrammarCards = {
     card.timeSectionFigures=illustration[card.id]||{};
   }
 })();
+
+/* The reading path is a single column of matched scene + explanation pairs. */
+(() => {
+  const figPair = (figure, title, text, examples=figure.captions) => ({figure,title,text,examples});
+  for (const card of window.GrammarCards.blocks.time) {
+    const [main,...other] = card.figures;
+    const sections = card.sections;
+    const art = card.timeSectionFigures;
+    if (card.id === 'P10') {
+      card.title = 'IN: внутри периода, через или за';
+      card.visualRows = [
+        figPair(main,'Месяц, сезон, год','Момент находится внутри большого периода.',[['in September','в сентябре'],['in summer','летом']]),
+        figPair(other[0],'Часть дня','Утром, днём, вечером. Исключение: at night — ночью.'),
+        figPair(other[1],'Через или за?','Ждём результата или измеряем, сколько заняла работа?',sections[2].examples)
+      ];
+      card.visualRows[2].timelines = sections[2].timelines;
+      card.optionalSections = [sections[3],...(card.optionalSections||[])];
+    } else if (card.id === 'P11') {
+      card.visualRows = [
+        figPair(main,'День или дата','On ставим с датой, днём недели и частью конкретного дня.',[['on Tuesday','во вторник'],['on Monday morning','в понедельник утром']]),
+        figPair(art[3],'По расписанию или успеть?','On time — без опоздания. In time — пока ещё не поздно.',sections[3].examples),
+        figPair(art[4],'On + событие','В инструкции on arrival значит «по прибытии».')
+      ];
+      card.optionalSections = [sections[2],...(card.optionalSections||[])];
+    } else if (card.id === 'P12') {
+      card.visualRows = [
+        figPair(main,'Точное время','At указывает точку во времени.',card.examples.slice(0,4)),
+        figPair(art[1],'Одновременно','At the same time — устойчивое выражение.'),
+        figPair(art[2],'Праздничный период или день?','At — праздничный период. On — конкретный день.',[['at Easter','в пасхальные дни'],['on Easter Sunday','в пасхальное воскресенье']])
+      ];
+      card.optionalSections = [sections[2],sections[3],...(card.optionalSections||[])];
+    } else if (card.id === 'P14') {
+      card.title = 'FOR или SINCE?';
+      card.visualRows = [figPair(main,'Длительность или начало?','For — длина периода. Since — его начало.',main.captions)];
+      card.visualRows[0].markers = ['КАК ДОЛГО?','С КАКОГО МОМЕНТА?'];
+      card.optionalSections = [{...sections[1],figure:{...art[1],captions:[]}},sections[2],sections[3],...(card.optionalSections||[])];
+    } else if (card.id === 'P16') {
+      card.visualRows = [
+        figPair(main,'Один ужин, три момента','На картинке слева направо:',[
+          ['Wash your hands before dinner.','Вымой руки перед ужином.'],
+          ['We talked during dinner.','Мы разговаривали во время ужина.'],
+          ['She washes the plate after dinner.','Она моет тарелку после ужина.']
+        ])
+      ];
+      card.visualRows[0].markers = ['1 · BEFORE','2 · DURING','3 · AFTER'];
+      card.optionalSections = [sections[1],sections[2],...(card.optionalSections||[])];
+    } else if (card.id === 'P17') {
+      card.title = 'FROM … TO …: с какого по какое время';
+      card.visualRows = [
+        figPair(main,'Время работы','From — начало, to — конец.'),
+        figPair(art[2],'От начала до конца','Так же можно обозначить шаги или границы процесса.')
+      ];
+      card.optionalSections = [sections[1],{...sections[2],examples:sections[2].examples.slice(1)},...(card.optionalSections||[])];
+    }
+  }
+})();

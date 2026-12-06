@@ -178,7 +178,7 @@
       '';
       const phraseLine=section.fixedExpressions?.length?'<p class="rule-fixed-line"><span class="study-fixed-badge">'+(section.fixedExpressions.length===1?'Устойчивое выражение':'Устойчивые выражения')+'</span><span lang="en">'+section.fixedExpressions.map(ruleLinkText).join(' · ')+'</span></p>':'';
       return '<section class="rule-section"><h4>'+esc(section.title)+'</h4>'+phraseLine+
-        (section.figure?'<div class="rule-illustrated-section">'+renderFigure(section.figure)+'<div>'+content+'</div></div>':content)+'</section>';
+        (section.figure?'<div class="rule-illustrated-section">'+renderFigure(section.figure,true)+'<div>'+content+'</div></div>':content)+'</section>';
     }).join('')+'</div>';
   }
   function renderTimeExampleRule(card){
@@ -226,7 +226,18 @@
       '<div class="time-expanded-body">'+(pairedHead?'':head)+originalRow+
       grouping.join('')+(card.extraSections?renderRuleSections(card.extraSections):'')+optionalRuleSections(card)+'</div></article>';
   }
+  function renderVisualRule(card){
+    const rows=card.visualRows.map(({figure,title,text,examples,timelines,markers})=>{
+      const list=timelines?renderRuleTimeline(timelines,examples):'<ul class="rule-example-list visual-rule-examples" aria-label="Примеры">'+
+        examples.map((pair,i)=>'<li>'+(markers?.[i]?'<b class="visual-rule-marker">'+esc(markers[i])+'</b>':'')+exampleText(pair)+'</li>').join('')+'</ul>';
+      return '<div class="visual-rule-row">'+renderFigure({...figure,captions:[]},ruleImageCount>=2)+
+        '<section class="visual-rule-copy"><h4>'+esc(title)+'</h4><p>'+esc(text)+'</p>'+list+'</section></div>';
+    }).join('');
+    return '<article class="rule-card visual-rule" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
+      '<div class="visual-rule-rows">'+rows+'</div>'+optionalRuleSections(card)+'</article>';
+  }
   function renderRule(card){
+    if(card.visualRows?.length)return renderVisualRule(card);
     if(card.timeExampleLayout)return renderTimeExampleRule(card);
     const mediaCount=card.figures.length;
     const layout=mediaCount>1?' rule-with-gallery':mediaCount?'':' no-rule-figures';
@@ -252,7 +263,7 @@
     page={kind:'rules',topic:t.id};
     session=null;selectedTopic=t.id;save();
     ruleImageCount=0;
-    show(breadcrumb(t)+'<div class="practice-heading"><div><h2>Правила и примеры</h2><p class="muted">'+esc(t.title)+' · Карточки: '+t.cards.length+'</p></div>'+button('Начать практику','start:'+t.id,true)+'</div>'+renderStudySketch(t.studySketch)+(t.intro?'<div class="rule-intro">'+renderRuleSections(t.intro)+'</div>':'')+'<div class="rule-list">'+t.cards.map(renderRule).join('')+'</div>'+(t.lessonVocab?'<section class="rule-intro lesson-vocab-section"><h3>Выражения из блока</h3>'+renderRuleSections(t.lessonVocab)+'</section>':'')+'<div class="practice-actions">'+button('Перейти к практике','start:'+t.id,true)+'</div>');
+    show(breadcrumb(t)+'<div class="practice-heading"><div><h2>Правила и примеры</h2><p class="muted">'+esc(t.title)+' · Карточки: '+t.cards.length+'</p></div>'+button('Начать практику','start:'+t.id,true)+'</div>'+renderStudySketch(t.studySketch)+(t.intro?'<div class="rule-intro">'+renderRuleSections(t.intro)+'</div>':'')+'<div class="rule-list">'+t.cards.map(renderRule).join('')+'</div>'+(t.lessonVocab?'<details class="rule-intro rule-more lesson-vocab-section"><summary>Выражения из блока</summary>'+renderRuleSections(t.lessonVocab)+'</details>':'')+'<div class="practice-actions">'+button('Перейти к практике','start:'+t.id,true)+'</div>');
     window.KokoraVocabQuick?.mountRuleLinks(app,t.title);
   }
   function start(t, review) {

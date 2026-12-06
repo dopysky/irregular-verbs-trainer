@@ -43,6 +43,25 @@
       }
     }
   ];
+  const movementRules = [
+    ['Через границу','Into — внутрь. Out of — изнутри наружу.','out of the room','из комнаты'],
+    ['Цель, источник, направление','To — к цели. From — откуда. Towards — в сторону цели.','from the café','от кафе'],
+    ['Вверх или вниз','Up — вверх. Down — вниз.','down the stairs','вниз по лестнице'],
+    ['На поверхность или с неё','Onto — на поверхность. Off — с поверхности.','off the sofa','с дивана'],
+    ['Поперёк или вдоль','Across — с одной стороны на другую. Along — вдоль.','along the river','вдоль реки'],
+    ['Три пути','Through — сквозь. Past — мимо. Around — вокруг.','past the café','мимо кафе'],
+  ];
+  cards.forEach((card,i)=>{
+    const [title,text,english,russian]=movementRules[i];
+    card.visualRows=[{figure:card.figures[0],title,text,examples:[...card.figures[0].captions,[english,russian]]}];
+    card.optionalSections=[...card.sections.slice(1),...(card.extraSections||[])];
+  });
+  const through=cards[5], walk=through.extraSections[2];
+  through.visualRows.push({
+    figure:walk.figure,title:'Through не только про маршрут',
+    text:'Go through — пережить самому. Walk someone through — объяснить другому по шагам.',
+    examples:[through.extraSections[1].examples[0],...walk.figure.captions]
+  });
   const rows=[
     ['choice','Котёнок снаружи и входит в комнату','The kitten walks ___ the room',['into'],['into','out of','past'],'Into показывает движение внутрь',['Out of означает движение наружу','Past означает движение мимо']],
     ['gap','Котёнок выходит из коробки','The kitten climbs ___ the box',['out of'],null,'Out of показывает движение изнутри наружу'],
