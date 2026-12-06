@@ -341,16 +341,6 @@
             "go without a hitch",
             "пройти без заминок"
           ]
-        ],
-        "expressions": [
-          [
-            "on schedule",
-            "по графику"
-          ],
-          [
-            "go without a hitch",
-            "пройти без заминок"
-          ]
         ]
       },
       {
