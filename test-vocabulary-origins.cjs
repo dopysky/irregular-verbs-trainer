@@ -44,7 +44,7 @@ assert(fs.existsSync(form.figure.src));
 assert.match(form.text,/После walk ставим того, кому объясняем/);
 assert.match(form.figure.captions[0][0],/walked me through the form/);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['vocabulary-quick.js?v=19','vocabulary-import.js?v=54.17.3','vocabulary-data.js?v=54.21','prepositions-of-movement-new.js?v=8'])
+ for(const asset of ['vocabulary-quick.js?v=20','vocabulary-import.js?v=54.17.3','vocabulary-data.js?v=54.21','prepositions-of-movement-new.js?v=8'])
   assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 const cable=lesson.exercises.find(q=>q.material.startsWith('Feed the cable'));
 assert.equal(cable.id,'prepositions-of-movement-new-29');

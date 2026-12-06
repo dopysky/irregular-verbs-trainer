@@ -8,7 +8,7 @@ const window={VocabularyImport:importer,KokoraVocabBridge:{verbs:()=>[],folders:
 const box=vm.createContext({window,document:{createElement:()=>({...one}),body:one,getElementById:()=>null}});
 for(const n of ['grammar-cards','new-exercises','topics-data','like-would-like','present-continuous-now','future-will-going-to','there-is-there-are','prepositions-of-movement-new','vocabulary-data','vocabulary-search-extra','lesson-context-extension','lesson-word-links'])
  vm.runInContext(read(n),box);
-vm.runInContext(read('vocabulary-quick').replace('  bindInlineSearch();','  window.testRuleWords={ruleMembership,search};'),box);
+vm.runInContext(read('vocabulary-quick').replace('  bindInlineSearch();','  window.testRuleWords={ruleMembership,search,categoryGuide,recommend};'),box);
 const {topics,entries}=window.KokoraLessonWordLinks,members=window.testRuleWords.ruleMembership;
 assert.equal(Object.keys(topics).length,8);
 for(const [topic,rows] of Object.entries(topics)){
@@ -34,7 +34,7 @@ assert.deepEqual([...members(room).same],['Из уроков']);
 const search=window.testRuleWords.search('at short notice')[0];
 assert(search?.exact&&search.origins.includes('Предлоги времени'));
 for(const name of ['index.html','account.html','sw.js'])
- assert(fs.readFileSync(name,'utf8').includes('lesson-word-links.js?v=3'),name);
+ assert(fs.readFileSync(name,'utf8').includes('lesson-word-links.js?v=4'),name);
 console.log('Eight rule banks, all fixed-expression labels, search origins and course/personal vocabulary membership checked.');
 for(const [query,word] of [['until the end comes out','until the end comes out'],['until then','until then'],['until you get here','until you get here'],['comes out','come out']]){
  const results=window.testRuleWords.search(query);
@@ -42,3 +42,20 @@ for(const [query,word] of [['until the end comes out','until the end comes out']
 }
 folders.my.words.push({word:'comes out',translation:'показаться',personalVocab:true});
 assert.deepEqual([...members(byWord('come out')).same],['Личный словарь']);
+const guide=window.testRuleWords.categoryGuide;
+const connect=byWord('after all');
+assert(connect&&!connect.topicIds.length);
+assert(entries.every(w=>w.categoryGroups?.length),'each featured sense has an editorial category suggestion');
+const opts=[['time',{name:'Время и частота'}],['link',{name:'Служебные слова и связки'}],['phrase',{name:'Готовые фразы'}]];
+assert.equal(guide(connect,[]).fallback,'Связки в речи');
+assert.deepEqual([...guide(connect,opts).matches].map(x=>x.id),['link','phrase']);
+assert.deepEqual([...guide(connect,[...opts,['own',{name:'Связки в речи'}]]).matches].map(x=>x.id),['own','phrase']);
+assert.deepEqual([...guide(byWord('before long'),opts).matches].map(x=>x.id),['time']);
+assert.equal(window.testRuleWords.search('after all')[0].word,'after all');
+assert.equal(window.testRuleWords.search('before long')[0].word,'before long');
+assert(!topics['prepositions-time'].some(([surface])=>['after all','before long'].includes(surface)));
+const time=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-time');
+const training=time.exercises.find(q=>q.material.includes('after all'));
+assert(training&&training.answers.includes('during'));
+assert(training.translation.includes('всё-таки'));
+assert(training.word_hints.some(([ru,en])=>ru==='всё-таки'&&en==='after all'));

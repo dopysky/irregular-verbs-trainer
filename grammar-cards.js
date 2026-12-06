@@ -1184,14 +1184,10 @@ window.GrammarCards = {
       section('During или while?', 'После during называем событие или период: during the call. Если дальше говорим, кто что делал, удобно использовать while: while I was talking.', [
         ['I took notes during the call.', 'Я делала заметки во время звонка.'],
         ['I took notes while she was speaking.', 'Я делала заметки, пока она говорила.']
-      ]),
-      section('Не всегда про конкретное событие', 'Before long значит «вскоре». After all в примере ниже значит «всё-таки», а не «после всего».', [
-        ['Before long, we felt at home.', 'Вскоре мы почувствовали себя как дома.'],
-        ['It didn’t rain after all.', 'Дождя всё-таки не было.']
       ])
     ],
     P17: [
-      section('Обе границы периода', 'From … to … называет и начало, и конец. Это могут быть часы, дни или части года. В расписании часто используют и between … and …, но не смешивают связки.', [
+      section('С какого по какое время?', 'Одна схема для часов и дней.', [
         ['I’m away from Tuesday to Thursday.', 'Меня не будет со вторника по четверг.'],
         ['The library is closed from noon to one.', 'Библиотека закрыта с двенадцати до часа.']
       ]),

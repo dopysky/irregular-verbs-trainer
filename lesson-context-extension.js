@@ -1866,7 +1866,6 @@
     'Фразы, которые лучше запомнить целиком':['at the moment','at first','at last'],
     'Не только время на часах':['at night','at the same time'],
     'Знакомые слова в новых сочетаниях':['by then'],
-    'Не всегда про конкретное событие':['before long','after all'],
     'Границы процесса, а не часы':['from start to finish'],
     'Не в те руки: устойчивое выражение':['fall into the wrong hands'],
     'Go through: самому что-то переживать':['go through a lot','get through'],
@@ -1882,7 +1881,7 @@
     'Не только предметы: no point и no need':['there is no point in','there is no need to']
   };
   const expressionKeys=[
-    'get something out of the way','as soon as possible','feel like doing something','call it a day',
+    'after all','get something out of the way','as soon as possible','feel like doing something','call it a day',
     'lend someone a hand','if you like','put something off','keep an eye on','the lights go out',
     'get through to','deal with','let someone know','run late','stick to a budget','cut back on spending',
     'keep in touch','get into trouble','be on the phone','call back','kill time','make yourself at home',
@@ -1913,6 +1912,15 @@
     }
     return q;
   }
+  // The learner picks the ordinary time preposition. The extra phrase is already translated.
+  extension['prepositions-time'].exercises.push({
+    mode:'choice',ru:'Во время прогулки шёл дождь, но нам всё-таки было весело.',
+    en:'It rained ___ the walk, but we had fun after all',answers:['during'],
+    decoys:{before:'Before — до прогулки. Дождь шёл во время неё.',after:'After — после прогулки. Здесь дождь шёл, пока мы гуляли.'},
+    hints:[['всё-таки','after all','всё-таки']],
+    expressions:[['after all','всё-таки']],
+    explanation:'During the walk — во время прогулки. After all здесь значит «всё-таки» и не обозначает время.'
+  });
   for(const t of window.TRAINING_TOPICS){
     const patch=extension[t.id];if(!patch)continue;
     t.studySketch=sketches[t.id];

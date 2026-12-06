@@ -240,7 +240,30 @@
     return [...groups.values()].sort((a,b)=>b.hit-a.hit||a.rank-b.rank||a.word.length-b.word.length).slice(0,20)
       .map(g=>({word:g.word,exact:g.hit===5,origins:lessonLabels(g.word),options:groupOptions(head(g.word),[...g.options.values()])})).filter(g=>g.options.length);
   }
+  function categoryGuide(w,options){
+    const gloss=plain(w.translation);
+    const groups=w.categoryGroups||ruleEntries.find(row=>canonical(row.word)===canonical(w.word)&&
+      [row.translation,...row.meaningAliases].some(meaning=>plain(meaning)===gloss))?.categoryGroups;
+    if(!groups?.length)return null;
+    const matches=[];
+    for(const names of groups){
+      const ranked=names.map(norm);
+      const scored=options.map(([id,folder])=>({id,name:folder.name,rank:ranked.indexOf(norm(folder.name))}))
+        .filter(row=>row.rank>=0).sort((a,b)=>a.rank-b.rank);
+      const best=scored.find(row=>!matches.some(match=>match.id===row.id));
+      if(best)matches.push(best);
+    }
+    return {matches,fallback:groups[0][0]};
+  }
+  function showCategoryGuide(guide){
+    if(guide?.matches.length)
+      sheet.append(el('p','vquick-rule-status','Рекомендуемые категории: '+guide.matches.map(row=>row.name).join(' · ')));
+    else if(guide)
+      sheet.append(el('p','vquick-rule-status','Например, можно создать категорию «'+guide.fallback+'».'));
+  }
   function recommend(w,context,options){
+    const guide=categoryGuide(w,options);
+    if(guide)return guide.matches.map(row=>row.id);
     const labels=new Map();
     const add=(name,score)=>{const label=norm(name);if(label)labels.set(label,Math.max(labels.get(label)||0,score));};
     const en=norm(w.word).replace(/^(a|an|the) /,''),ru=norm(w.translation);
@@ -360,6 +383,7 @@
     const options=categories().sort((a,b)=>a[1].name.localeCompare(b[1].name,'ru'));
     const byId=new Map(options);
     const suggested=!editing?recommend(w,context,options):[...selected].filter(id=>id!==bridge.root()).slice(0,3);
+    if(!editing&&!suggested.length)showCategoryGuide(categoryGuide(w,options));
     function saveTo(id){
       if(guard&&!guard())return;
       const record=keep(w,id);if(!record)return;
@@ -592,6 +616,7 @@
     if(same.length)sheet.append(el('p','vquick-rule-status','Уже в словаре: '+same.join(' · ')));
     else{
       if(different.length)sheet.append(el('p','vquick-rule-status','Другой перевод уже есть: '+different.join(' · ')));
+      showCategoryGuide(categoryGuide(w,categories()));
       const footer=el('footer','vquick-footer');
       const add=action('＋','Добавить '+w.word+' в словарь','vquick-primary vquick-rule-add');
       const guard=()=>{

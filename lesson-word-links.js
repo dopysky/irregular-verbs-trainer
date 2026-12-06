@@ -34,8 +34,6 @@
       ['by noon','к полудню | не позднее полудня'],
       ['by then','к тому времени | к тому моменту'],
       ['by the time','к тому моменту, когда | к тому времени, как'],
-      ['before long','вскоре | скоро','',true],
-      ['after all','всё-таки | всё же | в конце концов','',true],
       ['from start to finish','от начала до конца | с начала до конца','',true],
       ['arrival','прибытие'], ['reception','стойка регистрации | ресепшен'],
       ['stir','помешивать | мешать','stirring'], ['thicken','густеть | загустевать','thickens'],
@@ -102,24 +100,77 @@
   for(const phrase of window.KOKORA_MOVEMENT_PHRASES||[]){
     if(!movement.some(row=>row[0]===phrase.english))movement.push([phrase.english,phrase.russian,phrase.aliases.join('|'),true]);
   }
+  // These are useful vocabulary, not rules that have to be memorized.
+  const independent=[
+    ['before long','вскоре | скоро','',true],
+    ['after all','всё-таки | всё же | в конце концов','',true]
+  ];
+  // Each ranked group contains equivalent names a learner might give a folder.
+  const categoryProfiles={
+    connective:[['Связки в речи','Служебные слова и связки','Связки'],['Готовые фразы','Разговорные выражения']],
+    time:[['Время и частота','Время и даты','Предлоги времени','Время']],
+    conversation:[['Общение и отношения','Общение','Разговорные выражения'],['Готовые фразы']],
+    phrases:[['Готовые фразы','Разговорные выражения'],['Общение и отношения']],
+    routine:[['Дом и бытовые дела','Дом и быт'],['Действия','Общие действия']],
+    food:[['Еда и готовка','Кулинария']],
+    place:[['Место и направление','Предлоги и расположение','Предлоги'],['Движение и транспорт']],
+    travel:[['Движение и транспорт','Путешествия','Поездки'],['Место и направление']],
+    traffic:[['Выражения движения'],['Движение и транспорт','Движение']],
+    feelings:[['Чувства и эмоции','Восприятие и чувства'],['Готовые фразы']],
+    events:[['События и обстоятельства'],['Готовые фразы']],
+    work:[['Работа и профессии','Работа'],['Действия','Общие действия']],
+    technology:[['Техника и технологии','Технологии','Техника'],['Работа и профессии','Работа']],
+    things:[['Вещи и предметы','Дом и бытовые дела']],
+    clothes:[['Одежда и аксессуары','Одежда']],
+    money:[['Деньги и покупки','Финансы']],
+    description:[['Свойства и описание','Количество и сравнение','Описание']],
+    discussion:[['Для обсуждения','Мысли и решения'],['Общение и отношения','Общение']],
+    learning:[['Учёба и язык','Учёба'],['Работа и профессии','Работа']]
+  };
+  const themed={
+    connective:['after all'],
+    time:['as soon as possible','at the moment','before long'],
+    conversation:['on the phone','let someone know','lend someone a hand','if you like'],
+    phrases:['as good as done','there is no point in','there is no need to'],
+    routine:['repair','shelf','drawer','come off','bend','go out','break out of a routine'],
+    food:['stir','thicken','until the sauce thickens'],
+    clothes:['scarf'],
+    things:['lid','surface'],
+    place:['entrance','room','fence','come out'],
+    travel:['arrival','reception','tunnel','bridge','hurdle','climb','address'],
+    feelings:['feel like doing something','go through a lot','go through a difficult period','get through a difficult period'],
+    events:['get into trouble','get out of trouble','in trouble','fall into the wrong hands','run into a problem','come across','spread through'],
+    work:['at work','print a copy','set up','form','walk someone through a process','read through'],
+    technology:['back up','microphone','setup'],
+    money:['affordable'],
+    description:['crowded','quiet'],
+    discussion:['argue','reconsider',"won't budge"],
+    learning:['take notes','move on to the next question']
+  };
+  const byWord=new Map(Object.entries(themed).flatMap(([group,words])=>words.map(word=>[word,group])));
+  const defaults={
+    'prepositions-place':'place','prepositions-time':'time',comparison:'description',
+    'like-would-like':'conversation','present-continuous-now':'routine','future-will-going-to':'routine',
+    'there-is-there-are':'phrases','prepositions-of-movement-new':'traffic'
+  };
   const idByName=new Map(),entries=[];
   const topics={};
-  for(const [topic,rows] of Object.entries(definitions)){
+  for(const [topic,rows] of [...Object.entries(definitions),[null,independent]]){
     const parts=[];
     for(const [word,senses,variants='',fixed=false,variantsOnly=false] of rows){
       const [translation,...meaningAliases]=senses.split(' | ');
       const ruleKey=word+'\n'+translation;
       if(!idByName.has(ruleKey)){
         idByName.set(ruleKey,entries.length);
-        entries.push({word,translation,meaningAliases,fixed,topicIds:[],forms:[]});
+        entries.push({word,translation,meaningAliases,fixed,topicIds:[],forms:[],categoryGroups:categoryProfiles[byWord.get(word)||defaults[topic]]});
       }
       const id=idByName.get(ruleKey);
-      entries[id].topicIds.push(topic);
+      if(topic)entries[id].topicIds.push(topic);
       const forms=variants.split('|').filter(Boolean);
       entries[id].forms.push(...forms.filter(form=>!entries[id].forms.includes(form)));
       for(const form of new Set([...(variantsOnly?[]:[word]),...forms]))parts.push([form,id]);
     }
-    topics[topic]=parts.sort((a,b)=>b[0].length-a[0].length);
+    if(topic)topics[topic]=parts.sort((a,b)=>b[0].length-a[0].length);
   }
   window.KokoraLessonWordLinks={topics,entries};
 })();

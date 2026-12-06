@@ -8,9 +8,9 @@ const core=require('./topics-core');
 let number=0,withExpressions=0;
 for(const t of window.TRAINING_TOPICS){
  const n=counts.get(t.id),added=t.exercises.slice(n);
- assert.equal(added.length,8,t.id);
+ assert.equal(added.length,t.id==='prepositions-time'?9:8,t.id);
  assert.equal(new Set(t.exercises.map(q=>q.id)).size,t.exercises.length,t.id);
- assert.equal(new Set(added.map(e=>core.normalize(e.material))).size,8,t.id);
+ assert.equal(new Set(added.map(e=>core.normalize(e.material))).size,added.length,t.id);
  assert(added.every(e=>!t.exercises.slice(0,n).some(q=>core.normalize(q.material)===core.normalize(e.material))),t.id);
  assert(t.cards.some(c=>c.optionalSections?.length),t.id);
  const modes=new Set();
@@ -36,10 +36,10 @@ for(const t of window.TRAINING_TOPICS){
  }
  assert.equal(modes.size,3,t.id+' should use all three exercise types');
 }
-assert.equal(number,64);
+assert.equal(number,65);
 assert(withExpressions>=24,withExpressions);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['lesson-context-extension.js?v=2','vocabulary-quick.js?v=19','topics.css?v=54.34'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+ for(const asset of ['lesson-context-extension.js?v=3','vocabulary-quick.js?v=20','topics.css?v=54.34'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 for(const file of ['index.html','account.html']){
  const html=fs.readFileSync(file,'utf8');
  assert(html.indexOf('prepositions-of-movement-new.js')<html.indexOf('lesson-context-extension.js'));
