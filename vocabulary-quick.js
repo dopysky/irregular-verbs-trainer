@@ -350,13 +350,26 @@
     const b=action('','Прослушать '+w.word);b.innerHTML=window.TrainingUI.icon('sound');
     b.onclick=()=>bridge.speak(w.word);return b;
   }
-  function entry(w,showNotes=false){
+  function irregularLabel(w){
+    return window.VerbVocabulary?.irregularDescriptor?.(w,bridge.verbs());
+  }
+  function irregularNote(record){
+    const info=irregularLabel(record);
+    if(!info)return null;
+    const label=el('small','vquick-irregular-note',info.text);label.title=info.forms;return label;
+  }
+  function entry(w,showNotes=false,hint=null){
     const x=el('div','vquick-entry');
-    const title=el('strong','',display(w.word));title.lang='en';x.append(title);
+    const title=el('strong','',display(hint?.displayWord||w.word));title.lang='en';x.append(title);
+    if(hint?.formNote)x.append(el('small','vquick-phrase-form',hint.formNote));
     const phrase=byPhrase.get(canonical(w.word));
-    if(phrase?.past&&head(w.word)!==head(phrase.past))x.append(el('small','vquick-phrase-form','Прошедшее: '+phrase.past));
+    if(!hint&&phrase?.past&&head(w.word)!==head(phrase.past))x.append(el('small','vquick-phrase-form','Прошедшее: '+phrase.past));
     const meanings=w.options||[w];
     const visible=w.options?meanings.slice(0,3):meanings;
+    // A row with mixed noun and verb senses is marked only after the learner picks a sense.
+    if(!hint&&visible.length&&visible.every(irregularLabel)){
+      const label=irregularNote(visible[0]);if(label)x.append(label);
+    }
     if(visible.every(s=>!showNotes||!usefulNote(s))){
       x.append(el('span','',visible.map(labelFor).join(' · ')));
     }else{
@@ -469,6 +482,7 @@
       const pick=action('',label,'vquick-destination');
       const text=el('span','vquick-sense-choice',label);
       if(note){text.append(el('small','vquick-sense-note',note));pick.setAttribute('aria-description',note);}
+      const verbNote=irregularNote(w);if(verbNote)text.append(verbNote);
       pick.append(text);
       const saved=locate(w).length>0;
       if(saved){pick.setAttribute('aria-pressed','true');pick.insertAdjacentHTML('beforeend',checkIcon);}
@@ -560,9 +574,9 @@
     render();
   }
   bindInlineSearch();
-  function mountHint(card,w){
+  function mountHint(card,w,spokenWord){
     card.querySelector('.vquick-hint-actions')?.remove();
-    const tools=el('div','vquick-hint-actions'),speaker=audio(w),add=action('+','Добавить '+w.word+' в личный словарь');
+    const tools=el('div','vquick-hint-actions'),speaker=audio(spokenWord?{...w,word:spokenWord}:w),add=action('+','Добавить '+w.word+' в личный словарь');
     function update(){
       const saved=locate(w).length>0;
       const label=saved?membershipLabel(w)+'. Изменить место хранения':'Добавить '+w.word+' в словарь';
@@ -611,11 +625,11 @@
     }
     return {same:[...new Set(same)],different:[...new Set(different)]};
   }
-  function showRuleEntry(w){
+  function showRuleEntry(w,hint=null){
     const {same,different}=ruleMembership(w);
     shell(w.fixed?'Устойчивое выражение':'Перевод');
     const row=el('div','vquick-rule-entry');
-    row.append(entry(w),audio(w));sheet.append(row);
+    row.append(entry(w,false,hint),audio(hint?{...w,word:hint.displayWord}:w));sheet.append(row);
     if(same.length)sheet.append(el('p','vquick-rule-status','Уже в словаре: '+same.join(' · ')));
     else{
       if(different.length)sheet.append(el('p','vquick-rule-status','Другой перевод уже есть: '+different.join(' · ')));
@@ -624,16 +638,19 @@
       const add=action('＋','Добавить '+w.word+' в словарь','vquick-primary vquick-rule-add');
       const guard=()=>{
         if(!ruleMembership(w).same.length)return true;
-        showRuleEntry(w);return false;
+        showRuleEntry(w,hint);return false;
       };
       add.onclick=()=>{if(guard())openCategories(w,{guard,editing:false});};
       footer.append(add);sheet.append(footer);
     }
   }
-  function mountRuleLinks(container,block){
+  function mountRuleLinks(container,block,{irregularHint}={}){
     for(const button of container.querySelectorAll('button[data-rule-word]')){
       const w=ruleEntries[Number(button.dataset.ruleWord)];if(!w)continue;
-      button.onclick=()=>showRuleEntry({...w,block});
+      button.onclick=()=>{
+        const hint=irregularHint?.(w.word,button.textContent,true);
+        showRuleEntry({...w,block},hint);
+      };
     }
   }
   function mountExerciseVocab(container,phrases,block){

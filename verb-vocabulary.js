@@ -43,6 +43,21 @@
     return {...record,word:verb.inf,translation:verb.ru,ipa:pronunciation?.get(verb.inf)||verb.ipa||''};
   }
   function defaultFolder(state){return Object.keys(state.customFolders||{}).find(id=>state.customFolders[id].sourceBlock==='Общие действия')||Object.keys(state.customFolders||{}).find(id=>state.customFolders[id].sourceBlock==='Действия')||state.myWordsFolder||'my';}
-  const api={apply,resolve,defaultFolder,categoryFor,wordId};
+  function irregularDescriptor(record,verbs){
+    const norm=value=>String(value??'').trim().toLowerCase();
+    const [head]=norm(record?.word).split(/\s+/);
+    const verb=record?.verbNumber?verbs.find(v=>v.n===record.verbNumber):verbs.find(v=>v.inf===head);
+    if(!verb)return null;
+    // Do not mistake fall «осень», rose «роза», etc. for verb senses.
+    const verbSense=String(record.translation??'').split(/[;,|]/).some(s=>{
+      const first=norm(s).match(/^[а-яё-]+/u)?.[0]||'';
+      return /(?:ть(?:ся)?|ти(?:сь)?|чь(?:ся)?)$/u.test(first)&&
+        !/ость$/u.test(first)&&
+        !new Set(['мать','память','кровать','печать','часть','нефть','смерть','честь']).has(first);
+    });
+    if(!record.verbNumber&&!verbSense)return null;
+    return {text:'Неправильный глагол',forms:[verb.inf,verb.past,verb.part].join(' · ')};
+  }
+  const api={apply,resolve,defaultFolder,categoryFor,wordId,irregularDescriptor};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerbVocabulary=api;
 })(typeof window!=='undefined'?window:globalThis);

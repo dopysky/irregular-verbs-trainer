@@ -28,6 +28,8 @@
   }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const { normalize, accepts, task, explanation, choiceExplanation } = window.TrainingAnswers;
+  const irregularHint=window.TrainingAnswers.makeIrregularHints?.(typeof verbs==='undefined'?[]:verbs)||(()=>null);
+  const exerciseLinkOptions={irregularHint};
   const views=t=>t.exercises.flatMap(q=>(q.available_modes||[q.mode]).map(mode=>task(q,mode)));
   const errors = t => views(t).filter(q => state.results[q.id]?.error);
   const completed = t => t.exercises.filter(q => state.results[q.id]?.attempts && !state.results[q.id].error).length;
@@ -287,12 +289,18 @@
         if(target===openButton){close();return;}
         close();
         const [word,english,russian=word,usage]=questionHints(q)[Number(target.dataset.wordHint)];
-        card.querySelector('strong').textContent=english;
-        card.querySelector('span').textContent=russian;
+        const form=irregularHint(english,q.mode==='full'?q.correctSentence:q.material);
+        // Some older hints include the form label in their Russian gloss.
+        const parts=form?String(russian).split(/;\s*/):[russian];
+        const fromGloss=form?parts.filter(p=>/^прошедшая форма /i.test(p)):[];
+        const gloss=form?(parts.filter(p=>!fromGloss.includes(p)&&!/^здесь /i.test(p)).join('; ')||word):russian;
+        const visibleNote=[form?.formNote,usage,...(fromGloss.length?parts.filter(p=>/^здесь /i.test(p)):[])].filter(Boolean).join(' · ');
+        card.querySelector('strong').textContent=form?.displayWord||english;
+        card.querySelector('span').textContent=gloss;
         const note=card.querySelector('.word-hint-note');
-        note.textContent=usage||'';note.hidden=!usage;
-        card.classList.toggle('has-usage-note',!!usage);
-        window.KokoraVocabQuick?.mountHint(card,{word:english,translation:russian,block:s.topic.title});
+        note.textContent=visibleNote;note.hidden=!visibleNote;
+        card.classList.toggle('has-usage-note',!!visibleNote);
+        window.KokoraVocabQuick?.mountHint(card,{word:form?.word||english,translation:form?.baseTranslation||gloss,block:s.topic.title},form?.displayWord);
         target.setAttribute('aria-expanded','true');
         openButton=target;card.hidden=false;s.wordHelp=true;
         window.PageState?.checkpoint();
@@ -333,7 +341,7 @@
     const hintArea=hasHints?'<div class="word-hint-slot"><div id="word-hint-card" class="word-hint-card" hidden><div aria-live="polite"><strong lang="en"></strong><span></span><small class="word-hint-note" hidden></small></div><button type="button" aria-label="Закрыть подсказку">×</button></div></div>':'';
     show(`${breadcrumb(s.topic)}<section class="exercise-panel"><div class="exercise-top"><span>${esc(s.topic.title)}</span><span>${s.index+1} / ${s.queue.length}</span></div><progress value="${s.index}" max="${s.queue.length}" aria-label="Прогресс тренировки"></progress><span class="practice-eyebrow">${esc(q.instruction)}</span>${hintLabel}<h2 class="question${q.mode==='full'&&hasHints?' question-with-hints':''}" lang="${q.mode==='full'?'ru':'en'}">${promptWithHints(q,vocabTopic)}</h2>${q.mode==='full'||q.source.hints_on_prompt?hintArea:''}${q.translation?'<p class="question-translation">'+(hasHints?window.TrainingUI.hintWords(q.translation,questionHints(q)):esc(q.translation))+'</p>':''}${q.mode!=='full'&&!q.source.hints_on_prompt?hintArea:''}<form id="answer-form">${q.options?.length ? `<div class="practice-options">${q.options.map(o=>`<button type="button" data-answer="${esc(o)}" lang="en">${esc(o)}</button>`).join('')}</div>` : textInputs}</form><div id="feedback" aria-live="polite"></div><div class="training-footer"><button type="button" class="exit-training" data-action="home">Закончить тренировку</button><div id="question-actions" class="practice-actions answer-controls">${button('Не знаю','skip')}${!q.options?.length?'<button type="button" class="primary" id="complete-answer" disabled>Готово</button>':''}</div></div></section>`);
     if(hasHints)hintDispose=bindWordHints(q,s);
-    window.KokoraVocabQuick?.mountRuleLinks(app.querySelector('.question'),vocabTopic?.title||s.topic.title);
+    window.KokoraVocabQuick?.mountRuleLinks(app.querySelector('.question'),vocabTopic?.title||s.topic.title,exerciseLinkOptions);
     if(!q.options?.length)inputDispose=window.TrainingUI.bindReady(app.querySelectorAll('[data-answer-part]'),{button:app.querySelector('#complete-answer'),active:()=>session===s&&!s.answered,commit:values=>answer(q.fields?values:values[0])});
     app.querySelector('#answer')?.focus({preventScroll:true});
     if((window.matchMedia?.('(pointer: coarse)').matches||window.matchMedia?.('(max-width: 700px)').matches))window.requestAnimationFrame?.(()=>{
@@ -384,7 +392,7 @@
       if(q.mode!=='forms'&&material){
         const sentence=f.querySelector('.correct-material'),vocabTopic=exerciseVocabularyTopic(s,q);
         sentence.innerHTML=ruleLinkText(material,vocabTopic?.id);
-        window.KokoraVocabQuick?.mountRuleLinks(sentence,vocabTopic?.title||s.topic.title);
+        window.KokoraVocabQuick?.mountRuleLinks(sentence,vocabTopic?.title||s.topic.title,exerciseLinkOptions);
       }
     }
     if(!ok){

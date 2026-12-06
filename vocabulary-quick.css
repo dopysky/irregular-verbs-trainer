@@ -132,3 +132,6 @@
 .vquick-rule-entry>.vquick-icon{flex:none}
 .vquick-rule-status{margin:0;color:var(--sub);font-size:.875rem;overflow-wrap:anywhere}
 .vquick-rule-add{min-inline-size:44px;font-size:1.2rem}
+
+/* A quiet dictionary property, not an exercise instruction. */
+.vquick-irregular-note{display:block;color:var(--sub);font-size:11px!important;line-height:1.35;font-weight:400;margin:2px 0 0}
