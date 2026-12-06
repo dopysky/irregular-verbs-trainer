@@ -1078,3 +1078,59 @@ window.NEW_EXERCISES = [
     return item;
   }));
 })();
+
+/* More contrasting situations for time practice, with stable IDs for progress. */
+(() => {
+  const d={
+    during:'During обозначает событие или период, внутри которого что-то произошло.',
+    while:'While вводит часть предложения, где сказано, кто что делал.',
+    for:'For показывает, как долго продолжалось действие.',
+    since:'Since указывает, с какого момента продолжается действие.',
+    before:'Before означает «раньше этого момента или события».',
+    after:'After означает «после этого момента или события».',
+    by:'By задаёт крайний срок: можно сделать и раньше.',
+    until:'Until показывает, до какого момента продолжается действие или состояние.',
+    in:'In может обозначать промежуток до будущего события или время, за которое получилось что-то сделать.',
+    on:'On используют с конкретной датой, днём или частью этого дня.',
+    at:'At используют с точным временем и в некоторых устойчивых сочетаниях.',
+    'by then':'By then означает «к тому моменту»: результат к сроку.',
+    'until then':'Until then означает «до того момента»: действие продолжается.',
+    'on time':'On time значит «точно по расписанию, без опоздания».',
+    'in time':'In time значит «успеть, пока ещё не поздно».',
+    'too late':'Too late значит «слишком поздно»: купить билеты не успели.'
+  };
+  const rows=[
+    ['P16','during','choice','Пока шло собеседование, мой телефон завибрировал.','My phone buzzed ___ the interview.',['during'],['while','for'],'После пропуска стоит название события (the interview), а не целое предложение с глаголом. Здесь during.'],
+    ['P16','while','choice','Пока Нина разговаривала с курьером, я проверила адрес.','I checked the address ___ Nina was talking to the courier.',['while'],['during','for'],'Nina was talking — кто и что делал. Перед такой частью подходит while, а не during.'],
+    ['P16','during','gap','Во время обновления экран на секунду погас.','The screen went black for a second ___ the update.',['during'],null,'For a second — сколько длилось. During the update — во время какого события.'],
+    ['P14','for','choice','Я ждала на линии целых двадцать минут.','I waited on hold ___ twenty minutes.',['for'],['during','since'],'Двадцать минут — длительность ожидания, поэтому for.'],
+    ['P16','during','choice','Я заснула прямо во время выступления, а не до или после.','I fell asleep ___ the speech.',['during'],['before','after'],'Выступление уже шло в тот момент, когда я заснула.'],
+    ['P16','before','choice','Перед посадкой, пока мы ещё стояли у выхода, я выключила телефон.','I turned off my phone ___ boarding the plane.',['before'],['during','after'],'Я ещё у выхода, посадка для меня не началась. Поэтому before.'],
+    ['P16','after','gap','После звонка, когда мы уже попрощались, я проверила календарь.','I checked my calendar ___ the call.',['after'],null,'Звонок уже закончился, поэтому after.'],
+    ['P15','by','choice','Файлы должны быть загружены к полудню. Можно и раньше.','We need to upload the files ___ noon.',['by'],['until','after'],'Нужен готовый результат не позднее полудня. Это by.'],
+    ['P15','until','gap','Не закрывай вкладку, пока не закончится загрузка.','Keep the tab open ___ the upload finishes.',['until','till'],null,'Вкладка остаётся открытой до события. Поэтому until; разговорное till тоже подходит.'],
+    ['P15','by','choice','Тест начнётся в десять. Проследи, чтобы ноутбук был заряжен к этому времени.','The test starts at ten. Make sure the laptop is charged ___.',['by then'],['until then','after'],'By then отсылает к уже названному сроку: к десяти зарядка должна закончиться.'],
+    ['P15','until','choice','Доставка приедет к трём. Я останусь дома до этого времени.','The delivery is due at three. I’ll stay home ___.',['until then'],['by then','before'],'Остаюсь дома всё время до трёх. Then отсылает к трём, until показывает продолжение.'],
+    ['P14','since','choice','С тех пор как у нас появились велодорожки, я езжу на работу на велосипеде.','I’ve been cycling to work ___ the bike lanes opened.',['since'],['for','during'],'Открытие велодорожек — событие, с которого всё началось. Это since.'],
+    ['P10','in','choice','Я вернусь через три дня.','I’ll be back ___ three days.',['in'],['for','since'],'Через три дня случится возвращение; мы не говорим, что она вернётся на три дня.'],
+    ['P16','during','full','Мы не разговаривали во время записи.','',["We didn’t talk during the recording","We did not talk during the recording","We didn’t speak during the recording","We did not speak during the recording","We didn’t talk while we were recording","We did not talk while we were recording","We didn’t speak while we were recording","We did not speak while we were recording"],null,'После during называется событие. Можно передать ту же мысль через while и сказать «пока мы записывали».',[['записи','recording','запись']]],
+    ['P11','on','gap','В это воскресенье утром мы собираемся на рынок.','We’re going to the market ___ Sunday morning.',['on'],null,'Речь об утре конкретного дня, поэтому on.'],
+    ['P12','at','full','Мы встретимся в полночь.','',["We’ll meet at midnight","We will meet at midnight","We’re meeting at midnight","We are meeting at midnight"],null,'Полночь — конкретное время. В английском at midnight.',[['полночь','midnight','полночь']]],
+    ['P17','from-to','gap','Выставка открыта с четверга по субботу.','The exhibition is open ___ Thursday to Saturday.',['from'],null,'From называет начало интервала, to — конец.',[['Выставка','exhibition','выставка']]],
+    ['P11','in-time','choice','Расписание не важно: главное, что мы успели купить билеты до закрытия кассы.','We got there ___ to buy our tickets.',['in time'],['on time','too late'],'In time — успеть до закрытия кассы. On time было бы про точное соблюдение расписания.']
+  ];
+  window.NEW_EXERCISES.push(...rows.map(([rule_id,practiceFocus,mode,ru,en,answers,decoys,feedback_explanation,word_hints],i)=>{
+    const answer=answers[0],sentence=mode==='full'?answer:en.replace('___',answer);
+    const item={id:'time-mix-'+String(i+1).padStart(2,'0'), section:'Предлоги времени',rule_id,practiceFocus,mode,
+      instruction:mode==='full'?'Переведи предложение на английский':mode==='gap'?'Впиши ответ':'Выбери ответ',
+      material:mode==='full'?ru:en,answer,answers,correct_sentence:sentence,correct_display:sentence,
+      feedback_explanation,word_hints:word_hints||[],explain_skip:true};
+    if(mode==='full')Object.assign(item,{full_translation_prompt:ru,full_translation_answer:answer,full_translation_accepted_answers:answers.slice(1)});
+    else item.translation=ru;
+    if(decoys){
+      item.options=[...decoys];item.options.splice(i%3,0,answer);
+      item.choice_feedback=Object.fromEntries(decoys.map(x=>[x,d[x]]));
+    }
+    return item;
+  }));
+})();

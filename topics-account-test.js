@@ -235,13 +235,17 @@
     show(breadcrumb(t)+'<div class="practice-heading"><div><h2>Правила и примеры</h2><p class="muted">'+esc(t.title)+' · Карточки: '+t.cards.length+'</p></div>'+button('Начать практику','start:'+t.id,true)+'</div>'+renderStudySketch(t.studySketch)+(t.intro?'<div class="rule-intro">'+renderRuleSections(t.intro)+'</div>':'')+'<div class="rule-list">'+t.cards.map(renderRule).join('')+'</div>'+(t.lessonVocab?'<details class="rule-intro rule-more lesson-vocab-section"><summary>Выражения из блока</summary>'+renderRuleSections(t.lessonVocab)+'</details>':'')+'<div class="practice-actions">'+button('Перейти к практике','start:'+t.id,true)+'</div>');
     window.KokoraVocabQuick?.mountRuleLinks(app,t.title);
   }
+  function practiceQueue(t,review=false,size=18){
+    const all=views(t),now=Date.now(),step=learningStep();
+    if(!review&&t.id==='prepositions-time')return scheduler.selectMixedPracticeBatch(all,state.results,state.reviewV1,{now,step,size});
+    if(!review&&t.practiceBatch)return scheduler.selectPracticeBatch(all,state.results,state.reviewV1,Math.min(size,t.practiceBatch));
+    return scheduler.select(all,state.reviewV1,now,review,{balanceModes:true,step});
+  }
   function start(t, review) {
     navigateHash(t.id);
     selectNav(t.id);
-    const all=views(t),queue=!review&&t.practiceBatch
-      ? scheduler.selectPracticeBatch(all,state.results,state.reviewV1,t.practiceBatch)
-      : scheduler.select(all,state.reviewV1,Date.now(),review,{balanceModes:true,step:learningStep()});
-    if(!queue.length)return review?showReview(t.id,t.id!=='all'):t.practiceBatch?showPracticeDone(t):detail(t);
+    const queue=practiceQueue(t,review);
+    if(!queue.length)return review?showReview(t.id,t.id!=='all'):t.practiceBatch||t.id==='prepositions-time'?showPracticeDone(t):detail(t);
     session = { topic:t, queue, index:0, correct:0, answered:false, review:!!review };
     question();
   }
@@ -333,7 +337,7 @@
     const previous = state.results[q.id] || { attempts:0,correct:0 };
     state.results[q.id] = { ...previous,attempts:previous.attempts+1,correct:previous.correct+Number(ok),error:!ok,lastAnswer:Array.isArray(value)?value.join(' / '):value,updatedAt:new Date().toISOString() };
     state.reviewV1[q.id]=scheduler.record(state.reviewV1[q.id],{now:Date.now(),step:learningStep(),ok,hint:s.wordHelp});
-    if(!ok && s.queue.length-s.index-1>=3){const offset=4+Math.floor(Math.random()*3);s.queue.splice(Math.min(s.queue.length,s.index+offset),0,q);}
+    if(!ok && (s.review||s.topic.id!=='prepositions-time') && s.queue.length-s.index-1>=3){const offset=4+Math.floor(Math.random()*3);s.queue.splice(Math.min(s.queue.length,s.index+offset),0,q);}
     if(s.wordHelp)state.results[q.id].wordHelpAttempts=(previous.wordHelpAttempts||0)+1;
     save();
     if(!skipped)window.TrainingSound?.result(ok);
@@ -385,12 +389,15 @@
   }
   function showPracticeDone(t){
     page={kind:'practice-done',topic:t.id};session=null;
-    show(breadcrumb(t)+'<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Все задания решены</h2><p>Новых заданий в этом блоке пока нет. Пройденное доступно в разделе повторения.</p><div class="practice-actions">'+button('Пора повторить','review-start:'+t.id,true)+button('К правилам','topic:'+t.id)+'</div></section>');
+    const time=t.id==='prepositions-time';
+    const title=time?'На сейчас заданий больше нет':'Все задания решены';
+    const note=time?'Ты уже видела все задания этого блока. Следующие повторы откроются после дальнейшей практики.':'Новых заданий в этом блоке пока нет. Пройденное доступно в разделе повторения.';
+    show(breadcrumb(t)+'<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>'+title+'</h2><p>'+note+'</p><div class="practice-actions">'+button('Пора повторить','review-start:'+t.id,true)+button('К правилам','topic:'+t.id)+'</div></section>');
   }
   function summary(){
     page={kind:'result'};
     const s=session;
-    const continuePractice=s.topic.practiceBatch&&!s.review&&scheduler.selectPracticeBatch(views(s.topic),state.results,state.reviewV1,1).length>0;
+    const continuePractice=!s.review&&(s.topic.practiceBatch||s.topic.id==='prepositions-time')&&practiceQueue(s.topic).length>0;
     show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p><div class="practice-actions">${continuePractice?button('Продолжить практику','start:'+s.topic.id,true):''}${button('Пора повторить','review-start:'+(s.topic===legacyPrepositions?(exerciseVocabularyTopic(s,s.queue.at(-1))?.id||defaultTopic.id):s.topic.id),!continuePractice)}${button('К блокам','home')}</div></section>`);
   }
   function navigateHash(id) {

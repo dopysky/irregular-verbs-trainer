@@ -27,5 +27,5 @@ const selected=scheduler.select(all,{},0,false,{balanceModes:true});for(const mo
 assert.equal(new Set(selected.map(q=>q.id)).size,18);
 const states=Object.fromEntries(all.map(q=>[q.id,{due:-1}]));const review=scheduler.select(all,states,0,true,{balanceModes:true});for(const mode of ['choice','gap','full'])assert.equal(review.filter(q=>q.mode===mode).length,6,'review '+mode);
 const account=fs.readFileSync('account.html','utf8'),guest=fs.readFileSync('index.html','utf8');
-for(const asset of ['topics-core.js?v=54.2','topics-data.js?v=54.15','review-schedule.js?v=54.19','present-continuous-now.js?v=14','future-will-going-to.js?v=5','there-is-there-are.js?v=6','prepositions-of-movement-new.js?v=10']){assert(guest.includes(asset),'guest '+asset);assert(account.includes(asset),'account '+asset);}
+for(const asset of ['topics-core.js?v=54.2','topics-data.js?v=54.15','review-schedule.js?v=54.20','present-continuous-now.js?v=14','future-will-going-to.js?v=5','there-is-there-are.js?v=6','prepositions-of-movement-new.js?v=10']){assert(guest.includes(asset),'guest '+asset);assert(account.includes(asset),'account '+asset);}
 console.log(`Display, hints and balanced exercise types checked across ${count} exercise views.`);

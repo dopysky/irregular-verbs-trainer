@@ -69,5 +69,58 @@
     }
     return chosen;
   }
-  const api={record,migrate,due,select,selectPracticeBatch};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ReviewSchedule=api;
+  // Ordinary time practice mixes mostly unseen scenarios with a small number of due reviews.
+  // Never bring a correct answer forward merely to fill the batch.
+  function selectMixedPracticeBatch(items,results,states,{now=Date.now(),step,size=18}={}){
+    const source=q=>q.source?.id||q.id;
+    const known=q=>Boolean(states[q.id]||results[q.id]?.attempts||results[q.id]?.error);
+    const seenSources=new Set(items.filter(known).map(source));
+    const used=new Set(),focusCounts=new Map(),modeCounts=new Map(),chosen=[];
+    const focus=q=>{
+      if(q.source?.practiceFocus)return q.source.practiceFocus;
+      const answer=String(q.answers?.[0]||'').trim().toLowerCase();
+      if(/^(at|in|on|during|while|before|after|by|until|till|for|since)$/.test(answer))return answer==='till'?'until':answer;
+      if(/^from(?:\s*\/\s*to)?$/.test(answer))return 'from-to';
+      if(/^(on time|in time|by then|until then)$/.test(answer))return answer.replace(' then','');
+      if(q.source?.rule_id==='P16')return answer.includes('during ')?'during':answer.includes('while ')?'while':q.source.rule_id;
+      return q.source?.rule_id||'context';
+    };
+    const mode=q=>q.mode==='choice'?'choice':q.mode==='full'?'full':'short';
+    const fresh=items.filter(q=>!known(q)).map(q=>({q,tie:Math.random()})).sort((a,b)=>a.tie-b.tie).map(x=>x.q);
+    const ready=due(items,states,now,step);
+    const freshSources=new Set(fresh.map(source)).size;
+    const maxReview=freshSources?Math.min(Math.floor(size/3),Math.floor(freshSources/2)):size;
+    let reviews=0,newCount=0;
+    const get=pool=>pool.filter(q=>!used.has(source(q)));
+    while(chosen.length<size){
+      let nextNew=get(fresh),nextReview=reviews<maxReview?get(ready):[];
+      if(!nextNew.length&&!nextReview.length)break;
+      const reviewing=nextReview.length>0&&(!nextNew.length||chosen.length%3===2);
+      let pool=reviewing?nextReview:nextNew;
+      if(!reviewing){
+        const newScenarios=pool.filter(q=>!seenSources.has(source(q)));
+        if(newScenarios.length)pool=newScenarios;
+        const reserved=newCount===2?'during':newCount===6?'while':null;
+        if(reserved&&!focusCounts.has(reserved)){
+          const relevant=pool.filter(q=>focus(q)===reserved);
+          const contrasted=relevant.filter(q=>q.source?.practiceFocus===reserved);
+          if(relevant.length)pool=contrasted.length?contrasted:relevant;
+        }
+      }
+      const last=chosen.at(-1),rank=q=>[
+        last&&focus(last)===focus(q)?1:0,focusCounts.get(focus(q))||0,modeCounts.get(mode(q))||0
+      ];
+      const best=pool.reduce((a,b)=>{
+        const ak=rank(a),bk=rank(b);
+        for(let i=0;i<ak.length;i++)if(ak[i]!==bk[i])return bk[i]<ak[i]?b:a;
+        return a;
+      });
+      if(reviewing)reviews++;else newCount++;
+      used.add(source(best));chosen.push(best);
+      focusCounts.set(focus(best),(focusCounts.get(focus(best))||0)+1);
+      modeCounts.set(mode(best),(modeCounts.get(mode(best))||0)+1);
+    }
+    return chosen;
+  }
+  const api={record,migrate,due,select,selectPracticeBatch,selectMixedPracticeBatch};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ReviewSchedule=api;
 })(typeof window!=='undefined'?window:globalThis);
