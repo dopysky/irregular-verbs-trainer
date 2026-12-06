@@ -33,7 +33,7 @@ const modes={};for(const e of topic.exercises.slice(19)){
     if(e.mode!=='full')assert.ok(!e.answers.includes(answer),e.id+': '+answer);
   }
 }
-assert.deepEqual(modes,{choice:10,gap:11,full:9});
+assert.deepEqual(modes,{choice:10,gap:12,full:8});
 const results={},states={};let step=0;
 const batch=()=>scheduler.selectPracticeBatch(all,results,states,topic.practiceBatch);
 const record=(q,ok)=>{results[q.id]={attempts:(results[q.id]?.attempts||0)+1,error:!ok};states[q.id]=scheduler.record(states[q.id],{ok,step:++step});};

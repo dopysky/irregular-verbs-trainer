@@ -142,7 +142,7 @@
     return '<article class="rule-card '+layout+'" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
       '<div class="time-expanded-body">'+head+
       '<div class="time-original-row'+(lead.length?' has-copy':'')+'">'+original+lead.join('')+'</div>'+
-      grouping.join('')+'</div></article>';
+      grouping.join('')+(card.extraSections?renderRuleSections(card.extraSections):'')+'</div></article>';
   }
   function renderRule(card){
     if(card.timeExampleLayout)return renderTimeExampleRule(card);
@@ -264,6 +264,14 @@
     if(!skipped)window.TrainingSound?.result(ok);
     presentAnswer(value,ok);window.PageState?.checkpoint();
   }
+  function appendExerciseExpressions(root,phrases,topic){
+    const box=document.createElement('section');
+    box.className='exercise-expressions';box.setAttribute('aria-label','Выражения из задания');
+    box.innerHTML='<h3>Выражения из задания</h3>'+phrases.map(([word,translation],i)=>
+      '<div class="exercise-expression"><div><strong lang="en">'+esc(word)+'</strong><small>'+esc(translation)+'</small></div><div class="lesson-vocab-actions" data-exercise-vocab="'+i+'"></div></div>').join('');
+    root.appendChild(box);
+    window.KokoraVocabQuick?.mountExerciseVocab(box,phrases,topic);
+  }
   function presentAnswer(value,ok){
     const s=session,q=s.queue[s.index];
     const skipped=s.response?.skipped===true;
@@ -278,10 +286,10 @@
       }
     });
     const actions=app.querySelector('#question-actions');if(actions)actions.hidden=true;
-    const f = app.querySelector('#feedback');
+    const f = app.querySelector('#feedback'),phrases=q.source.study_expressions||[];
     if (ok) {
       f.innerHTML='';window.TrainingUI.showCorrect(app);
-      nextTimer = window.setTimeout(() => { if(session===s && s.answered) next(); }, 650);
+      if(!phrases.length)nextTimer = window.setTimeout(() => { if(session===s && s.answered) next(); }, 650);
     } else {
       const scene=q.source.feedback_image;
       const singleBlank=q.mode!=='full'&&!q.fields&&(q.material.match(/_{2,}/g)||[]).length===1&&q.answers?.[0];
@@ -289,11 +297,14 @@
       const russian=q.source.russian;
       const translation=russian&&!(singleBlank&&q.translation)&&normalize(russian)!==normalize(q.translation)&&normalize(russian)!==normalize(q.material)?russian:'';
       f.innerHTML=window.TrainingUI.reviewCard({material,translation,explanation:skipped&&!q.source.explain_skip?'':(choiceExplanation(q.source,value) || explanation(q)),audio:false,actions:false,neutral:skipped,detailsHTML:scene?`<div class="review-scene">${sceneImage(scene)}</div>`:''});
+    }
+    if(phrases.length)appendExerciseExpressions(f,phrases,s.topic.title);
+    if(!ok||phrases.length){
       actions.innerHTML=window.TrainingUI.reviewActions({audio:false,nextId:'topic-review-next'});actions.hidden=false;
       const advance=app.querySelector('#topic-review-next');
       advance.onclick=next;advance.focus({preventScroll:true});
     }
-    if(!ok)f.scrollIntoView({behavior:'smooth',block:'nearest'});
+    if(!ok||phrases.length)f.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   function next() {
     if (!session?.answered) return;

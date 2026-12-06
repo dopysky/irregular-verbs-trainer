@@ -213,3 +213,13 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 /* Optional short grammar note in a vocabulary hint. */
 .word-hint-card.has-usage-note{width:min(100%,520px);align-items:flex-start}
 .word-hint-card .word-hint-note:not([hidden]){display:block;color:var(--sub);font-size:13px;line-height:1.45;margin-top:5px}
+
+/* These rows appear only after the learner answers, so no expression spoils the task. */
+.exercise-expressions{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--page)}
+#practice .exercise-expressions h3{margin:0 0 7px;font:inherit;font-weight:650;font-size:14px;color:var(--sub)}
+.exercise-expression{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0}
+.exercise-expression+.exercise-expression{border-top:1px solid var(--line)}
+.exercise-expression>div:first-child{min-width:0;overflow-wrap:anywhere}
+.exercise-expression :is(strong,small){display:block}
+.exercise-expression small{font-size:13px;color:var(--sub)}
+.exercise-expression .lesson-vocab-actions{flex:none}

@@ -79,7 +79,10 @@
     if(catalogue)return catalogue;
     const list=[...starter,...(window.VOCABULARY_READY||[]).map(x=>({word:x.english,translation:x.russian,block:window.VocabularyCategories?.mapping?.['vocabulary_'+x.id]||x.block,ipa:x.ipa})),
       ...bridge.verbs().map(x=>({word:x.inf,translation:x.ru,ipa:x.ipa})),
-      ...(window.TRAINING_TOPICS||[]).flatMap(t=>(t.exercises||[]).flatMap(q=>(q.word_hints||[]).map(([label,word,translation=label])=>({word,translation,block:t.title,hintOnly:true}))))];
+      ...(window.TRAINING_TOPICS||[]).flatMap(t=>(t.exercises||[]).flatMap(q=>[
+        ...(q.word_hints||[]).map(([label,word,translation=label])=>({word,translation,block:t.title,hintOnly:true})),
+        ...(q.study_expressions||[]).map(([word,translation])=>({word,translation,block:t.title}))
+      ]))];
     const unique=new Map();
     function add(w,rank=0){
       if(typeof w.word!=='string'||typeof w.translation!=='string'||!head(w.word)||!sense(w.translation))return;
@@ -135,6 +138,7 @@
         }
         for(const e of t.exercises||[]){
           for(const [,en] of e.word_hints||[])mark(en,t.title);
+          for(const [en] of e.study_expressions||[])mark(en,t.title);
           if(e.mode!=='full')infer(e.material,t.title);
           infer(e.correct_sentence||e.correct_display,t.title);
           infer(e.full_translation_answer,t.title);
@@ -539,12 +543,10 @@
     const close=card.querySelector(':scope > button');card.insertBefore(tools,close);
     refreshOpenHint=()=>{if(card.isConnected&&!card.hidden)update();};
   }
-  function mountLessonVocab(container){
+  function mountVocabularyActions(slots,resolve){
     const refresh=[];
-    for(const slot of container.querySelectorAll('[data-lesson-vocab]')){
-      const p=phraseRows.find(item=>item.id===slot.dataset.lessonVocab);
-      if(!p)continue;
-      const w={word:p.english,translation:p.russian,block:p.block};
+    for(const slot of slots){
+      const w=resolve(slot);if(!w)continue;
       const speaker=audio(w),add=action('+','Добавить '+w.word);
       const sync=()=>{
         const saved=locate(w).length>0;
@@ -559,5 +561,17 @@
     }
     refreshOpenHint=()=>{for(const fn of refresh)fn();};
   }
-  window.KokoraVocabQuick={openSearch,openCategories,mountHint,mountLessonVocab,membershipLabel,keyboardOptions,recordKey:key};
+  function mountLessonVocab(container){
+    mountVocabularyActions(container.querySelectorAll('[data-lesson-vocab]'),slot=>{
+      const p=phraseRows.find(item=>item.id===slot.dataset.lessonVocab);
+      return p&&{word:p.english,translation:p.russian,block:p.block};
+    });
+  }
+  function mountExerciseVocab(container,phrases,block){
+    mountVocabularyActions(container.querySelectorAll('[data-exercise-vocab]'),slot=>{
+      const [word,translation]=phrases[Number(slot.dataset.exerciseVocab)]||[];
+      return word&&{word,translation,block};
+    });
+  }
+  window.KokoraVocabQuick={openSearch,openCategories,mountHint,mountLessonVocab,mountExerciseVocab,membershipLabel,keyboardOptions,recordKey:key};
 })();

@@ -1,0 +1,58 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const window={}, ctx={window};
+const load=name=>vm.runInNewContext(fs.readFileSync(name+'.js','utf8'),ctx);
+for(const n of ['vocabulary-data','grammar-cards','new-exercises','topics-data','like-would-like','present-continuous-now','future-will-going-to','there-is-there-are','prepositions-of-movement-new'])load(n);
+const counts=new Map(window.TRAINING_TOPICS.map(t=>[t.id,t.exercises.length]));
+load('lesson-context-extension');
+const core=require('./topics-core');
+let number=0,withExpressions=0;
+for(const t of window.TRAINING_TOPICS){
+ const n=counts.get(t.id),added=t.exercises.slice(n);
+ assert.equal(added.length,8,t.id);
+ assert.equal(new Set(t.exercises.map(q=>q.id)).size,t.exercises.length,t.id);
+ assert.equal(new Set(added.map(e=>core.normalize(e.material))).size,8,t.id);
+ assert(added.every(e=>!t.exercises.slice(0,n).some(q=>core.normalize(q.material)===core.normalize(e.material))),t.id);
+ assert(t.cards.some(c=>c.extraSections?.length),t.id);
+ const modes=new Set();
+ for(const q of added){
+  modes.add(q.mode);number++;
+  const view=core.task(q);
+  assert(q.material&&q.answer&&q.correct_sentence&&q.feedback_explanation,q.id);
+  if(q.mode==='full')assert(q.full_translation_prompt,q.id);
+  else assert.match(q.material,/___/,q.id);
+  for(const a of q.answers)assert.ok(core.accepts(view,a),q.id+': '+a);
+  if(q.mode==='choice'){
+   assert(q.options.length>=3,q.id);
+   assert.equal(q.options.filter(a=>core.accepts(view,a)).length,1,q.id);
+   for(const a of q.options.filter(a=>!core.accepts(view,a)))assert.ok(q.choice_feedback[a],q.id+': '+a);
+  }
+  for(const [text,word,translation] of q.word_hints){
+   assert((q.translation||q.material).includes(text),q.id+': '+text);
+   assert(word&&translation,q.id+': '+text);
+   if(q.mode!=='full')assert(!q.answers.some(a=>core.normalize(a)===core.normalize(word)),q.id+': leaks '+word);
+  }
+  if(q.study_expressions.length)withExpressions++;
+  for(const [word,translation] of q.study_expressions)assert(word.trim()&&translation.trim(),q.id);
+ }
+ assert.equal(modes.size,3,t.id+' should use all three exercise types');
+}
+assert.equal(number,64);
+assert(withExpressions>=24,withExpressions);
+for(const file of ['index.html','account.html','sw.js'])
+ for(const asset of ['lesson-context-extension.js?v=1','vocabulary-quick.js?v=16','topics.css?v=54.31'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+for(const file of ['index.html','account.html']){
+ const html=fs.readFileSync(file,'utf8');
+ assert(html.indexOf('prepositions-of-movement-new.js')<html.indexOf('lesson-context-extension.js'));
+ assert(html.indexOf('lesson-context-extension.js')<html.indexOf('vocabulary-quick.js'));
+}
+const movement=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-of-movement-new');
+const extract=movement.exercises.find(q=>q.material.startsWith('Вытащи зарядку'));
+assert.deepEqual(Array.from(extract.word_hints.find(([x])=>x==='Вытащи')),['Вытащи','pull','тянуть, вытаскивать']);
+console.log(number+' new exercises in all eight blocks, '+withExpressions+' with saveable expressions.');
+
+const processExercise=movement.exercises.find(q=>q.id==='prepositions-of-movement-new-49');
+assert.equal(processExercise.mode,'gap');
+assert.equal(processExercise.material,'Can you walk me ___ the process?');
+assert.deepEqual(Array.from(processExercise.answers),['through']);
+assert.equal(processExercise.study_expressions.length,1);
+assert.equal(movement.exercises[28].instruction,'Выбери только предлог движения');
