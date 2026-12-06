@@ -12,7 +12,7 @@ for(const t of window.TRAINING_TOPICS){
  assert.equal(new Set(t.exercises.map(q=>q.id)).size,t.exercises.length,t.id);
  assert.equal(new Set(added.map(e=>core.normalize(e.material))).size,8,t.id);
  assert(added.every(e=>!t.exercises.slice(0,n).some(q=>core.normalize(q.material)===core.normalize(e.material))),t.id);
- assert(t.cards.some(c=>c.extraSections?.length),t.id);
+ assert(t.cards.some(c=>c.optionalSections?.length),t.id);
  const modes=new Set();
  for(const q of added){
   modes.add(q.mode);number++;
@@ -39,7 +39,7 @@ for(const t of window.TRAINING_TOPICS){
 assert.equal(number,64);
 assert(withExpressions>=24,withExpressions);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['lesson-context-extension.js?v=1','vocabulary-quick.js?v=16','topics.css?v=54.31'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+ for(const asset of ['lesson-context-extension.js?v=2','vocabulary-quick.js?v=17','topics.css?v=54.32'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 for(const file of ['index.html','account.html']){
  const html=fs.readFileSync(file,'utf8');
  assert(html.indexOf('prepositions-of-movement-new.js')<html.indexOf('lesson-context-extension.js'));
@@ -63,3 +63,15 @@ assert.equal(letter.mode,'gap');
 assert.equal(letter.answers[0],'into');
 assert.equal(letter.study_expressions[0][0],'fall into the wrong hands');
 assert(letter.word_hints.some(([ru,en])=>ru==='не в те руки'&&en==='the wrong hands'));
+for(const t of window.TRAINING_TOPICS){
+  assert(t.studySketch.length>=2&&t.studySketch.length<=3,t.id+' concise visual guide');
+  assert(t.cards.some(c=>c.optionalSections?.length),t.id+' extra notes remain available');
+}
+const inCard=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-time').cards.find(c=>c.id==='P10');
+assert.equal(inCard.note,undefined,'no legacy repeated note');
+assert.equal(inCard.figures.length,3,'original art stays');
+assert.deepEqual(Array.from(inCard.sections.find(s=>s.timelines).timelines,x=>x.span),['30 мин','30 мин']);
+assert.deepEqual(Array.from(inCard.sections.find(s=>s.title==='Готовая фраза').fixedExpressions),['in no time']);
+assert(!inCard.sections.flatMap(s=>s.examples||[]).some(([en])=>en.includes('back on your feet')),'no second idiom in this example');
+assert(window.KokoraFixedExpressions.has('fall into the wrong hands'));
+assert(!window.KokoraFixedExpressions.has('at the door'),'a plain phrase is not marked fixed');

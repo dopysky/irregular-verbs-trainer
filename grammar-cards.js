@@ -1094,17 +1094,28 @@ window.GrammarCards = {
   const section = (title, text, examples) => ({title, text, examples});
   const timeExamples = {
     P10: [
-      section('Внутри периода', 'In подходит, когда речь о месяце, году, сезоне или обычной части дня, а не об одном конкретном дне. Но «ночью» обычно at night.', [
-        ['We usually go away in September.', 'Мы обычно уезжаем в сентябре.'],
-        ['I answer emails in the evening.', 'Я отвечаю на письма вечером.']
+      section('Внутри периода', 'Месяц, сезон или часть дня. Для конкретного дня выбираем on. «Ночью» обычно at night.', [
+        ['in September', 'в сентябре'],
+        ['in the evening', 'вечером']
       ]),
-      section('Через сколько или за сколько?', 'С will be ready in … отсчитываем время до результата. С finished in … измеряем, сколько заняла работа. Смотри на весь смысл фразы.', [
-        ['The soup will be ready in half an hour.', 'Суп будет готов через полчаса.'],
-        ['She finished the puzzle in half an hour.', 'Она собрала пазл за полчаса.']
-      ]),
-      section('Устойчивое выражение', 'In no time — «очень быстро», а не буквально «за ноль минут».', [
-        ['You’ll be back on your feet in no time.', 'Ты очень скоро поправишься.']
-      ])
+      {
+        title:'Через сколько или за сколько?',
+        text:'Смотри на действие: ждём результата или измеряем, сколько заняла работа?',
+        examples:[
+          ['The soup will be ready in half an hour.', 'Суп будет готов через полчаса.'],
+          ['She finished the puzzle in half an hour.', 'Она собрала пазл за полчаса.']
+        ],
+        timelines:[
+          {label:'Через сколько?',from:'Сейчас',span:'30 мин',to:'Суп готов'},
+          {label:'За сколько?',from:'Начала',span:'30 мин',to:'Закончила'}
+        ]
+      },
+      {
+        ...section('Готовая фраза', 'In no time значит «очень быстро». Запоминаем фразу целиком, не переводим «за ноль минут».', [
+          ['I’ll be there in no time.', 'Я очень скоро буду на месте.']
+        ]),
+        fixedExpressions:['in no time']
+      }
     ],
     P11: [
       section('Конкретный день, даже без даты', 'Используй on, если день назван прямо или его определяет событие. Когда указываем часть дня, сравни: in the morning вообще, но on Monday morning — в конкретное утро.', [
@@ -1193,11 +1204,12 @@ window.GrammarCards = {
   };
   for (const card of window.GrammarCards.blocks.time) {
     if (timeExamples[card.id]) card.sections = [
-      {title:'Когда используем', text:card.rule},
+      {title:'Когда используем', text:card.id==='P10'?'In ставим с периодом или промежутком времени.':card.rule},
       ...timeExamples[card.id]
     ];
     // Existing notes are folded into the examples to avoid showing them twice.
-    if (card.id === 'P11' || card.id === 'P12') delete card.note;
+    if (['P10','P11','P12'].includes(card.id)) delete card.note;
+    if(card.id==='P10')card.sections[1].fixedExpressions=['at night'];
   }
 })();
 

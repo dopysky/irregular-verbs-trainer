@@ -223,3 +223,36 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 .exercise-expression :is(strong,small){display:block}
 .exercise-expression small{font-size:13px;color:var(--sub)}
 .exercise-expression .lesson-vocab-actions{flex:none}
+
+/* The first pass is visual: brief comparisons, with optional text below. */
+.lesson-sketch{margin:0 0 16px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#practice .lesson-sketch h3{margin:0 0 9px;color:var(--sub);font:inherit;font-weight:650;font-size:14px}
+.lesson-sketch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:8px}
+.lesson-sketch-cell{display:grid;gap:3px;min-width:0;padding:9px 11px;background:var(--page);border:1px solid var(--line);border-radius:11px;overflow-wrap:anywhere}
+.lesson-sketch-cell strong{color:var(--accent);font-size:16px;line-height:1.35}
+.lesson-sketch-cell span{color:var(--sub);font-size:13px;line-height:1.35}
+.rule-timeline-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.rule-timeline{margin:0;padding:11px;background:var(--surface);border:1px solid var(--line);border-radius:11px;min-width:0}
+.rule-timeline>strong{font-size:14px;color:var(--accent)}
+.rule-timeline-track{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;margin:9px 0;font-size:12px}
+.rule-timeline-track>span:last-child{text-align:right}
+.rule-timeline-span{padding:3px 6px;border-radius:20px;border:1px solid var(--line);background:var(--page);font-weight:650;text-align:center;white-space:nowrap;position:relative}
+.rule-timeline-track>span:first-child,.rule-timeline-track>span:last-child{min-width:0;overflow-wrap:anywhere}
+.rule-timeline figcaption{overflow-wrap:anywhere}
+.rule-timeline figcaption span,.rule-timeline figcaption small{display:block}
+.rule-timeline figcaption span{font-size:14px;line-height:1.35}
+.rule-timeline figcaption small{margin-top:3px;font-size:13px;color:var(--sub);line-height:1.35}
+.rule-more{margin-top:10px;padding:8px 11px;border:1px solid var(--line);border-radius:12px;background:var(--page);min-width:0}
+.rule-more summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:650;line-height:1.4;padding:2px 0}
+.rule-more[open]>.rule-sections{margin-top:8px}
+.rule-section .rule-fixed-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;margin:0 0 8px}
+.rule-fixed-line>span[lang]{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+#practice .study-fixed-badge{display:inline-block;width:fit-content;margin:0;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--sub);font-size:11px;font-weight:650;line-height:1.25}
+.exercise-expression .study-fixed-badge,.lesson-vocab-item .study-fixed-badge{margin:3px 0}
+@media(max-width:700px){.rule-timeline-pair{grid-template-columns:minmax(0,1fr)}}
+.rule-timeline-track{background:linear-gradient(var(--line),var(--line)) center / 100% 1px no-repeat}
+.rule-timeline-track>span:first-child,.rule-timeline-track>span:last-child{background:var(--surface)}
+.rule-timeline-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.rule-timeline-track>span:first-child{justify-self:start;padding-inline-end:4px}
+.rule-timeline-track>span:last-child{justify-self:end;padding-inline-start:4px}
+@media(min-width:1000px){.time-expanded-rule[data-rule="P10"] .time-caption-text .rule-sections{grid-template-columns:minmax(0,.82fr) minmax(0,1.36fr) minmax(0,.82fr)}}

@@ -132,7 +132,7 @@
         eachSections(t.intro);
         for(const card of t.cards||[]){
           eachExamples(card.examples);
-          eachSections(card.sections);eachSections(card.extraSections);
+          eachSections(card.sections);eachSections(card.extraSections);eachSections(card.optionalSections);
           for(const sec of card.extraSections||[])eachExamples(sec.figure?.captions);
           for(const figure of card.figures||[])eachExamples(figure.captions);
         }

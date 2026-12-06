@@ -1849,6 +1849,52 @@
   }
 };
 
+  // Short, visual first-pass guides. More nuanced rules and examples stay in the cards.
+  const sketches={
+    'prepositions-place':[['in','внутри'],['on','на поверхности'],['at','в точке или у ориентира']],
+    'prepositions-time':[['in','период: месяц, сезон'],['on','день или дата'],['at','точное время']],
+    comparison:[['shorter than','сравниваем два'],['the shortest','выделяем одного из группы'],['as short as','одинаковая степень']],
+    'like-would-like':[['like + -ing','нравится занятие вообще'],['would like + to','конкретное желание']],
+    'present-continuous-now':[['am / is / are + -ing','в процессе сейчас'],['was / were + -ing','в процессе тогда']],
+    'future-will-going-to':[['will','решение сейчас или обещание'],['be going to','план уже есть или есть видимый признак']],
+    'there-is-there-are':[['there is','один предмет или не считаем'],['there are','несколько предметов']],
+    'prepositions-of-movement-new':[['into','снаружи внутрь'],['through','сквозь, внутри пути'],['across','от края до края, поперёк']]
+  };
+  // Only deliberately chosen whole expressions are marked; a productive grammar pattern is not an idiom.
+  const labels={
+    'On time и in time — не одно и то же':['on time','in time'],
+    'Фразы, которые лучше запомнить целиком':['at the moment','at first','at last'],
+    'Не только время на часах':['at night','at the same time'],
+    'Знакомые слова в новых сочетаниях':['by then'],
+    'Не всегда про конкретное событие':['before long','after all'],
+    'Границы процесса, а не часы':['from start to finish'],
+    'Не в те руки: устойчивое выражение':['fall into the wrong hands'],
+    'Go through: самому что-то переживать':['go through a lot','get through'],
+    'Walk someone through: объяснить человеку по шагам':['walk someone through'],
+    'Come across: случайно наткнуться':['come across'],
+    'Into и out of: попасть в ситуацию и выйти из неё':['get into trouble','get out of trouble'],
+    'As … as: не только «такой же»':['as soon as possible'],
+    'Feel like: хочется сейчас':['feel like doing something'],
+    'Предлагаем помощь или оставляем выбор':['if you like','lend someone a hand'],
+    'Место, занятие или ситуация':['in trouble','at work'],
+    'Не всё, что с on, — поверхность':['on the phone'],
+    'Сочетания, в которых буквальный перевод мешает':['on schedule','at short notice','from time to time'],
+    'Не только предметы: no point и no need':['there is no point in','there is no need to']
+  };
+  const expressionKeys=[
+    'get something out of the way','as soon as possible','feel like doing something','call it a day',
+    'lend someone a hand','if you like','put something off','keep an eye on','the lights go out',
+    'get through to','deal with','let someone know','run late','stick to a budget','cut back on spending',
+    'keep in touch','get into trouble','be on the phone','call back','kill time','make yourself at home',
+    'on schedule','go without a hitch','stay put','at short notice','from time to time','there is no point in',
+    'there is no need to','sort it out','a way out','come across something','walk up to','go over a plan',
+    'fall into the wrong hands','walk someone through a process',...(window.KOKORA_MOVEMENT_PHRASES||[]).map(x=>x.english)
+  ];
+  window.KokoraFixedExpressions=new Set(expressionKeys.map(x=>x.toLowerCase()));
+  function label(section){
+    const fixed=section.fixedExpressions||labels[section.title];
+    return fixed?{...section,fixedExpressions:fixed}:section;
+  }
   function build(t, item, i) {
     const {mode,ru,en,answers,decoys,explanation,hints=[],expressions=[]}=item;
     const full=mode==='full',answer=answers[0],sentence=full?answer:en.replace('___',answer);
@@ -1869,9 +1915,14 @@
   }
   for(const t of window.TRAINING_TOPICS){
     const patch=extension[t.id];if(!patch)continue;
+    t.studySketch=sketches[t.id];
+    for(const card of t.cards){
+      if(card.sections)card.sections=card.sections.map(label);
+      if(card.extraSections)card.extraSections=card.extraSections.map(label);
+    }
     for(const {cardId,...section} of patch.rules){
       const card=t.cards.find(c=>c.id===cardId);
-      if(card)card.extraSections=[...(card.extraSections||[]),section];
+      if(card)card.optionalSections=[...(card.optionalSections||[]),label(section)];
     }
     t.exercises.push(...patch.exercises.map((q,i)=>build(t,q,i)));
   }
