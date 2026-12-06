@@ -74,6 +74,8 @@
     ['bookshelf','книжная полка','Дом и вещи'],['on the shelf','на полке','Дом и вещи'],
     ['look after','присматривать за','Повседневное'],['take care','береги себя','Повседневное']
   ].map(([word,translation,block])=>({word,translation,block}));
+  const ruleEntries=window.KokoraLessonWordLinks?.entries||[];
+  const ruleTopics=new Map((window.TRAINING_TOPICS||[]).map(t=>[t.id,t.title]));
   let catalogue,queryIndex;
   function bank(){
     if(catalogue)return catalogue;
@@ -93,6 +95,7 @@
     // Prefer checked course text/metadata to automatically selected equivalents.
     for(const word of window.KOKORA_SEARCH_EXTRA||[])add(word);
     for(const word of list)add(word);
+    for(const entry of ruleEntries)add({...entry,block:ruleTopics.get(entry.topicIds[0])});
     (window.KOKORA_FREQUENCY_RU||[]).forEach(([word,values],rank)=>{
       for(const [translation] of edited[word]||[])add({word,translation,external:true},rank+1);
       for(const translation of values)add({word,translation,external:true},rank+1);
@@ -124,6 +127,7 @@
         }
       }
       for(const v of bridge.verbs())mark(v.inf,'Неправильные глаголы');
+      for(const entry of ruleEntries)for(const id of entry.topicIds)mark(entry.word,ruleTopics.get(id));
       for(const t of window.TRAINING_TOPICS||[]){
         for(const term of t.words||[])mark(term,t.title);
         for(const p of phraseRows)if(p.topicId===t.id)mark(p.english,t.title);
@@ -347,7 +351,7 @@
     if(meanings.length>visible.length)x.append(el('small','vquick-sense-note','Ещё значений: '+(meanings.length-visible.length)));
     return x;
   }
-  function openCategories(w,{context,reveal,editing=locate(w).length>0}={}){
+  function openCategories(w,{context,reveal,guard,editing=locate(w).length>0}={}){
     shell(editing?'Где хранится слово':'Куда добавить слово?');
     sheet.classList.add('vquick-picker');
     sheet.append(entry(w,!!w.showSenseNote));
@@ -356,6 +360,7 @@
     const byId=new Map(options);
     const suggested=!editing?recommend(w,context,options):[...selected].filter(id=>id!==bridge.root()).slice(0,3);
     function saveTo(id){
+      if(guard&&!guard())return;
       const record=keep(w,id);if(!record)return;
       if(reveal)returnFocus=null;
       sheet.close();
@@ -392,7 +397,7 @@
       const feedback=el('p','vquick-note');feedback.setAttribute('role','status');feedback.hidden=true;
       name.oninput=()=>{done.disabled=!name.value.trim();feedback.hidden=true;};
       form.onsubmit=e=>{
-        e.preventDefault();const id=newCategory(name.value);
+        e.preventDefault();if(guard&&!guard())return;const id=newCategory(name.value);
         if(id)saveTo(id);
         else{feedback.textContent='Выбери другое название категории.';feedback.hidden=false;name.focus();}
       };
@@ -561,11 +566,45 @@
     }
     refreshOpenHint=()=>{for(const fn of refresh)fn();};
   }
-  function mountLessonVocab(container){
-    mountVocabularyActions(container.querySelectorAll('[data-lesson-vocab]'),slot=>{
-      const p=phraseRows.find(item=>item.id===slot.dataset.lessonVocab);
-      return p&&{word:p.english,translation:p.russian,block:p.block};
-    });
+  function ruleMembership(w){
+    const base=canonical(w.word),phrase=byPhrase.get(base);
+    const meanings=[w.translation,...w.meaningAliases,...(phrase?.ruAliases||[]),phrase?.russian].filter(Boolean).map(plain);
+    const editedMeaning=preferred.get(base);
+    const comparable=ru=>plain(editedMeaning?.get(plain(ru))?.label||ru);
+    const wanted=new Set(meanings.map(comparable));
+    const sameSense=ru=>wanted.has(comparable(ru))||String(ru).split(/\s*;\s*/).some(part=>wanted.has(comparable(part)));
+    const same=[],different=[];
+    for(const [id,f] of destinations()){
+      const matches=(f.words||[]).filter(record=>record.word&&record.translation&&canonical(record.word)===base&&
+        (owned(record,f)||!window.VocabularyImport.isExcluded(record)));
+      if(matches.some(record=>sameSense(record.translation)))same.push(folderName(id,f));
+      else if(matches.length)different.push(folderName(id,f));
+    }
+    return {same:[...new Set(same)],different:[...new Set(different)]};
+  }
+  function showRuleEntry(w){
+    const {same,different}=ruleMembership(w);
+    shell(w.fixed?'Устойчивое выражение':'Перевод');
+    const row=el('div','vquick-rule-entry');
+    row.append(entry(w),audio(w));sheet.append(row);
+    if(same.length)sheet.append(el('p','vquick-rule-status','Уже в словаре: '+same.join(' · ')));
+    else{
+      if(different.length)sheet.append(el('p','vquick-rule-status','Другой перевод уже есть: '+different.join(' · ')));
+      const footer=el('footer','vquick-footer');
+      const add=action('＋','Добавить '+w.word+' в словарь','vquick-primary vquick-rule-add');
+      const guard=()=>{
+        if(!ruleMembership(w).same.length)return true;
+        showRuleEntry(w);return false;
+      };
+      add.onclick=()=>{if(guard())openCategories(w,{guard,editing:false});};
+      footer.append(add);sheet.append(footer);
+    }
+  }
+  function mountRuleLinks(container,block){
+    for(const button of container.querySelectorAll('button[data-rule-word]')){
+      const w=ruleEntries[Number(button.dataset.ruleWord)];if(!w)continue;
+      button.onclick=()=>showRuleEntry({...w,block});
+    }
   }
   function mountExerciseVocab(container,phrases,block){
     mountVocabularyActions(container.querySelectorAll('[data-exercise-vocab]'),slot=>{
@@ -573,5 +612,5 @@
       return word&&{word,translation,block};
     });
   }
-  window.KokoraVocabQuick={openSearch,openCategories,mountHint,mountLessonVocab,mountExerciseVocab,membershipLabel,keyboardOptions,recordKey:key};
+  window.KokoraVocabQuick={openSearch,openCategories,mountHint,mountRuleLinks,mountExerciseVocab,membershipLabel,keyboardOptions,recordKey:key};
 })();

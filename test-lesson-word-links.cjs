@@ -1,0 +1,38 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=name=>fs.readFileSync(name+'.js','utf8');
+const importer=require('./vocabulary-import');
+const state={customFolders:{my:{name:'Мои слова',words:[]}},myWordsFolder:'my'};
+const folders=state.customFolders;
+const one={dataset:{},addEventListener(){},setAttribute(){},appendChild(){}};
+const window={VocabularyImport:importer,KokoraVocabBridge:{verbs:()=>[],folders:()=>folders,destinations:()=>Object.entries(folders),root:()=>'my'}};
+const box=vm.createContext({window,document:{createElement:()=>({...one}),body:one,getElementById:()=>null}});
+for(const n of ['grammar-cards','new-exercises','topics-data','like-would-like','present-continuous-now','future-will-going-to','there-is-there-are','prepositions-of-movement-new','vocabulary-data','vocabulary-search-extra','lesson-context-extension','lesson-word-links'])
+ vm.runInContext(read(n),box);
+vm.runInContext(read('vocabulary-quick').replace('  bindInlineSearch();','  window.testRuleWords={ruleMembership,search};'),box);
+const {topics,entries}=window.KokoraLessonWordLinks,members=window.testRuleWords.ruleMembership;
+assert.equal(Object.keys(topics).length,8);
+for(const [topic,rows] of Object.entries(topics)){
+ const t=window.TRAINING_TOPICS.find(t=>t.id===topic);
+ const forms=new Map(rows);
+ for(const c of t.cards)for(const s of [...(c.sections||[]),...(c.extraSections||[]),...(c.optionalSections||[])])
+  for(const label of s.fixedExpressions||[])assert(forms.has(label),topic+': '+label);
+}
+const byWord=word=>entries.find(w=>w.word===word);
+const room=entries.find(w=>w.word==='room');
+assert(topics['there-is-there-are'].some(([surface])=>surface==='room for'));
+assert(!topics['there-is-there-are'].some(([surface])=>surface==='room'));
+importer.apply(state,[],window.KOKORA_MOVEMENT_PHRASES);
+assert.deepEqual([...members(byWord('walk someone through a process')).same],['Выражения движения']);
+for(const row of window.KOKORA_MOVEMENT_PHRASES)assert(byWord(row.english),row.english);
+folders.my.words.push({word:'IN NO TIME',translation:'в два счета',personalVocab:true});
+assert.deepEqual([...members(byWord('in no time')).same],['Личный словарь']);
+folders.house={name:'Дом',words:[{word:'room',translation:'комната'}]};
+assert.equal(members(room).same.length,0);
+assert.deepEqual([...members(room).different],['Дом']);
+folders.other={name:'Из уроков',words:[{word:'room',translation:'комната; свободное место'}]};
+assert.deepEqual([...members(room).same],['Из уроков']);
+const search=window.testRuleWords.search('at short notice')[0];
+assert(search?.exact&&search.origins.includes('Предлоги времени'));
+for(const name of ['index.html','account.html','sw.js'])
+ assert(fs.readFileSync(name,'utf8').includes('lesson-word-links.js?v=1'),name);
+console.log('Eight rule banks, all fixed-expression labels, search origins and course/personal vocabulary membership checked.');

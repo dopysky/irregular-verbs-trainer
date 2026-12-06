@@ -127,3 +127,8 @@
 /* Lesson names are metadata, not dictionary categories or additional meanings. */
 .vquick-entry .vquick-origins,.vquick-entry .vquick-phrase-form{display:block;color:var(--sub);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 .vquick-entry .vquick-origins{margin-top:4px}
+
+.vquick-rule-entry{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.vquick-rule-entry>.vquick-icon{flex:none}
+.vquick-rule-status{margin:0;color:var(--sub);font-size:.875rem;overflow-wrap:anywhere}
+.vquick-rule-add{min-inline-size:44px;font-size:1.2rem}

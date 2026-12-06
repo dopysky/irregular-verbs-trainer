@@ -39,7 +39,7 @@ for(const t of window.TRAINING_TOPICS){
 assert.equal(number,64);
 assert(withExpressions>=24,withExpressions);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['lesson-context-extension.js?v=2','vocabulary-quick.js?v=17','topics.css?v=54.32'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+ for(const asset of ['lesson-context-extension.js?v=2','vocabulary-quick.js?v=18','topics.css?v=54.33'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 for(const file of ['index.html','account.html']){
  const html=fs.readFileSync(file,'utf8');
  assert(html.indexOf('prepositions-of-movement-new.js')<html.indexOf('lesson-context-extension.js'));

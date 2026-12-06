@@ -1136,7 +1136,7 @@ window.GrammarCards = {
     P12: [
       section('Не только время на часах', 'At употребляют и с устойчивыми обозначениями времени: at night — ночью вообще, at lunchtime — во время обеденного перерыва, at the same time — одновременно.', [
         ['The bakery is quiet at night.', 'Ночью в пекарне тихо.'],
-        ['The two lifts arrived at the same time.', 'Оба лифта приехали одновременно.']
+        ['The pig and the frog jumped at the same time.', 'Хрюшка и лягушка прыгнули одновременно.']
       ]),
       section('Праздничный период или конкретный день?', 'At Christmas и at Easter говорят о праздничном периоде. Если важен сам конкретный день, употребляем on: on Christmas Day, on Easter Sunday. На выходных: at the weekend в британском английском, on the weekend в американском.', [
         ['We often visit our grandparents at Easter.', 'На Пасху мы часто навещаем бабушку и дедушку.'],
@@ -1221,7 +1221,7 @@ window.GrammarCards = {
   const illustration = {
     P11:{3:fig('on-in-time','Девушка успевает сесть в последний автобус.', 'We got there in time to catch the last bus.', 'Мы добрались туда и успели на последний автобус.')},
     P12:{
-      1:fig('at-same-time','Хрюшка и лягушка видят, как одновременно открылись двери обоих лифтов.', 'The two lifts arrived at the same time.', 'Оба лифта приехали одновременно.'),
+      1:fig('jumped-at-the-same-time','Хрюшка и лягушка одновременно подпрыгнули над лужей; обе в воздухе.', 'The pig and the frog jumped at the same time.', 'Хрюшка и лягушка прыгнули одновременно.'),
       2:fig('at-easter','Девушка и парень обедают за пасхальным столом. На календаре воскресенье.', 'They invited us for lunch on Easter Sunday.', 'Они пригласили нас на обед в пасхальное воскресенье.')
     },
     P14:{1:fig('since-then','Котёнок и коровка у закрытого магазина с пустыми полками.', 'The shop closed in May and has been empty since then.', 'Магазин закрылся в мае и с тех пор пустует.')},

@@ -28,5 +28,10 @@ for(const q of additions){
  }
  for(const [ru,en] of q.word_hints){assert((q.translation||q.material).includes(ru),q.id+': '+ru);if(q.mode!=='full')assert(!q.answers.includes(en),q.id+': '+en);}
 }
-for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.14','new-exercises.js?v=54.17','topics.css?v=54.32'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.15','new-exercises.js?v=54.17','topics.css?v=54.33'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 console.log('All 7 time rules are covered; '+ruleExamples.size+' distinct examples and '+additions.length+' exercises validated.');
+
+const synchrony=window.GrammarCards.blocks.time.find(c=>c.id==='P12').timeSectionFigures[1];
+assert.match(synchrony.src,/jumped-at-the-same-time\.webp$/);
+assert(fs.existsSync(synchrony.src));
+assert.deepEqual(Array.from(synchrony.captions[0]),['The pig and the frog jumped at the same time.','Хрюшка и лягушка прыгнули одновременно.']);

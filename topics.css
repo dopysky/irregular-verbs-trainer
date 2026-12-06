@@ -196,13 +196,13 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
  .time-expanded-rule[data-rule="P10"] .time-original-row.has-copy .time-original-figures,.time-expanded-rule[data-rule="P10"] .time-caption-text .rule-sections,.time-expanded-rule[data-rule="P16"] .time-caption-text .rule-sections{grid-template-columns:minmax(0,1fr)}
 }
 
-.lesson-vocab-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.lesson-vocab-item{min-width:0}
 .lesson-vocab-item>div:first-child{min-width:0;overflow-wrap:anywhere}
 .lesson-vocab-actions{display:flex;gap:4px;align-items:center}
 .lesson-vocab-list .lesson-vocab-translation{font-size:14px;color:var(--sub)}
 .lesson-vocab-example{margin-top:7px}
 .lesson-vocab-example span{font-size:15px}
-@media(max-width:380px){.lesson-vocab-item{gap:4px}.lesson-vocab-actions{gap:2px}}
+@media(max-width:380px){.lesson-vocab-actions{gap:2px}}
 .rule-followups{margin-top:14px}
 .rule-illustrated-section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:14px}
 .rule-illustrated-section .grammar-scene{aspect-ratio:3/2;object-fit:contain}
@@ -256,3 +256,8 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 .rule-timeline-track>span:first-child{justify-self:start;padding-inline-end:4px}
 .rule-timeline-track>span:last-child{justify-self:end;padding-inline-start:4px}
 @media(min-width:1000px){.time-expanded-rule[data-rule="P10"] .time-caption-text .rule-sections{grid-template-columns:minmax(0,.82fr) minmax(0,1.36fr) minmax(0,.82fr)}}
+
+/* Quiet inline vocabulary controls keep the reading flow of the example. */
+#practice button.rule-word-link{appearance:none;display:inline;min-height:0;margin:0;padding:0;border:0;border-radius:2px;background:none;color:inherit;font:inherit;text-align:inherit;-webkit-tap-highlight-color:transparent;text-decoration:underline;text-decoration-color:var(--sub);text-decoration-style:dotted;text-underline-offset:.2em;cursor:pointer}
+#practice button.rule-word-link:hover{text-decoration-style:solid}
+#practice button.rule-word-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}

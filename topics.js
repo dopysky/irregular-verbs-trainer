@@ -85,8 +85,30 @@
     show(`<div class="practice-breadcrumb">${button('К блокам','home')}</div><section class="exercise-panel"><h2>Пора повторить</h2><p>${esc(t.title)} · ${taskCount(ready.length)} готово к повторению</p>${ready.length?button('Начать повторение','review-start:'+t.id,true):'<p>Пока нечего повторять.</p>'+nearest}<div class="practice-actions">${topics.map(x=>button(esc(x.title),'review-screen:'+x.id)).join('')}${button('Все темы','review-screen:all')}</div></section>`);
   }
   function verbOverview() { page={kind:'verbs'};selectedTopic='verbs';save();show('<div class="practice-breadcrumb">'+button('К блокам','home')+'</div><section class="panel"><h2>Неправильные глаголы</h2><p class="muted">Выбери группу слов для изучения и тренировки.</p><div id="verb-blocks" class="block-grid"></div></section>');window.legacyTrainer.renderGroups?.(); }
+  const ruleMatchers=new Map();
+  function ruleLinkText(value){
+    const text=String(value??''),topic=page?.topic;
+    if(!ruleMatchers.has(topic)){
+      const rows=window.KokoraLessonWordLinks?.topics[topic]||[];
+      const simplify=s=>s.toLowerCase().replace(/’/g,"'");
+      const parts=new Map(rows.map(([form,id])=>[simplify(form),id]));
+      const alternatives=[...parts.keys()].map(form=>form.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['’]"));
+      ruleMatchers.set(topic,alternatives.length?{
+        parts,simplify,pattern:new RegExp("(?<![a-z’'-])(?:"+alternatives.join('|')+")(?![a-z’'-])",'gi')
+      }:null);
+    }
+    const matchers=ruleMatchers.get(topic);
+    if(!matchers)return esc(text);
+    let at=0,html='';
+    for(const m of text.matchAll(matchers.pattern)){
+      html+=esc(text.slice(at,m.index))+'<button type="button" class="rule-word-link" lang="en" aria-haspopup="dialog" data-rule-word="'+
+        matchers.parts.get(matchers.simplify(m[0]))+'">'+esc(m[0])+'</button>';
+      at=m.index+m[0].length;
+    }
+    return html+esc(text.slice(at));
+  }
   const exampleText = ([english,translation]) =>
-    `<span lang="en">${esc(english)}</span><small>${esc(translation)}</small>`;
+    `<span lang="en">${ruleLinkText(english)}</span><small>${esc(translation)}</small>`;
   const sceneImage = ({src,alt}) =>
     `<img class="grammar-scene" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
   function renderFigure(figure){
@@ -97,7 +119,7 @@
   }
   function emphasizedExample([english,translation],focus){
     const index=english.indexOf(focus);
-    const words=index<0?esc(english):esc(english.slice(0,index))+'<strong>'+esc(focus)+'</strong>'+esc(english.slice(index+focus.length));
+    const words=index<0?ruleLinkText(english):ruleLinkText(english.slice(0,index))+'<strong>'+ruleLinkText(focus)+'</strong>'+ruleLinkText(english.slice(index+focus.length));
     return '<span lang="en">'+words+'</span><small>'+esc(translation)+'</small>';
   }
   const isFixed=word=>window.KokoraFixedExpressions?.has(word.trim().toLowerCase());
@@ -125,11 +147,11 @@
       const content=(section.formula?'<div class="rule-formula">'+esc(section.formula)+'</div>':'')+
       (section.text?'<p>'+esc(section.text)+'</p>':'')+
       (section.timelines?.length?renderRuleTimeline(section.timelines,section.examples):section.examples?.length?'<ul class="rule-example-list" aria-label="Примеры">'+section.examples.map(pair=>'<li>'+exampleText(pair)+'</li>').join('')+'</ul>':'')+
-      (section.vocabulary?.length?'<ul class="rule-example-list lesson-vocab-list" aria-label="Выражения">'+section.vocabulary.map(p=>'<li class="lesson-vocab-item"><div><strong lang="en">'+esc(p.english)+'</strong>'+fixedBadge(p.english)+'<span class="lesson-vocab-translation">'+esc(p.russian)+'</span>'+(p.note?'<small>'+esc(p.note)+'</small>':'')+'<div class="lesson-vocab-example">'+exampleText([p.example,p.exampleRu])+'</div></div><div class="lesson-vocab-actions" data-lesson-vocab="'+esc(p.id)+'"></div></li>').join('')+'</ul>':'')+
+      (section.vocabulary?.length?'<ul class="rule-example-list lesson-vocab-list" aria-label="Выражения">'+section.vocabulary.map(p=>'<li class="lesson-vocab-item"><div><strong lang="en">'+ruleLinkText(p.english)+'</strong>'+fixedBadge(p.english)+'<span class="lesson-vocab-translation">'+esc(p.russian)+'</span>'+(p.note?'<small>'+esc(p.note)+'</small>':'')+'<div class="lesson-vocab-example">'+exampleText([p.example,p.exampleRu])+'</div></div></li>').join('')+'</ul>':'')+
       (section.chips?'<div class="rule-form-chips">'+section.chips.map(([subject,form])=>'<div><span>'+esc(subject)+'</span><strong>'+esc(form)+'</strong></div>').join('')+'</div>':'')+
       (section.pairs?'<div class="rule-pairs">'+section.pairs.map(pair=>'<div class="rule-pair"><div class="rule-pair-examples"><div><b>Состояние</b>'+emphasizedExample(pair.left,pair.focus[0])+'</div><div><b>Действие</b>'+emphasizedExample(pair.right,pair.focus[1])+'</div></div><p>'+esc(pair.note)+'</p></div>').join('')+'</div>':'')+
       '';
-      const phraseLine=section.fixedExpressions?.length?'<p class="rule-fixed-line"><span class="study-fixed-badge">'+(section.fixedExpressions.length===1?'Устойчивое выражение':'Устойчивые выражения')+'</span><span lang="en">'+section.fixedExpressions.map(esc).join(' · ')+'</span></p>':'';
+      const phraseLine=section.fixedExpressions?.length?'<p class="rule-fixed-line"><span class="study-fixed-badge">'+(section.fixedExpressions.length===1?'Устойчивое выражение':'Устойчивые выражения')+'</span><span lang="en">'+section.fixedExpressions.map(ruleLinkText).join(' · ')+'</span></p>':'';
       return '<section class="rule-section"><h4>'+esc(section.title)+'</h4>'+phraseLine+
         (section.figure?'<div class="rule-illustrated-section">'+renderFigure(section.figure)+'<div>'+content+'</div></div>':content)+'</section>';
     }).join('')+'</div>';
@@ -185,7 +207,7 @@
     page={kind:'rules',topic:t.id};
     session=null;selectedTopic=t.id;save();
     show(breadcrumb(t)+'<div class="practice-heading"><div><h2>Правила и примеры</h2><p class="muted">'+esc(t.title)+' · Карточки: '+t.cards.length+'</p></div>'+button('Начать практику','start:'+t.id,true)+'</div>'+renderStudySketch(t.studySketch)+(t.intro?'<div class="rule-intro">'+renderRuleSections(t.intro)+'</div>':'')+'<div class="rule-list">'+t.cards.map(renderRule).join('')+'</div>'+(t.lessonVocab?'<section class="rule-intro lesson-vocab-section"><h3>Выражения из блока</h3>'+renderRuleSections(t.lessonVocab)+'</section>':'')+'<div class="practice-actions">'+button('Перейти к практике','start:'+t.id,true)+'</div>');
-    window.KokoraVocabQuick?.mountLessonVocab(app);
+    window.KokoraVocabQuick?.mountRuleLinks(app,t.title);
   }
   function start(t, review) {
     navigateHash(t.id);
