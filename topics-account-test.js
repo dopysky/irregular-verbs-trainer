@@ -182,6 +182,16 @@
     const lead=available[1]?[]:grouping.splice(0,1);
     const head=renderRuleSections([all[0]]);
     const layout='time-expanded-rule'+(isDinner?' dinner-rule':'');
+    if(card.quickRule){
+      const summary=card.quickRule.map(({key,question,hint,example})=>'<figure class="deadline-mini deadline-mini-'+esc(key)+'">'+
+        '<figcaption><strong lang="en">'+esc(key.toUpperCase())+'</strong> <b>'+esc(question)+'</b></figcaption>'+
+        '<div class="deadline-mini-track" aria-hidden="true"><div class="deadline-mini-rail"></div><span>6:00</span></div>'+
+        '<p class="deadline-mini-hint">'+esc(hint)+'</p><div class="deadline-mini-example">'+exampleText(example)+'</div></figure>').join('');
+      return '<article class="rule-card '+layout+'" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
+        '<div class="deadline-mini-pair">'+summary+'</div><details class="rule-more deadline-more"><summary>Ещё примеры</summary>'+
+        '<div class="time-expanded-body">'+head+'<div class="time-original-row'+(lead.length?' has-copy':'')+'">'+original+lead.join('')+'</div>'+
+        grouping.join('')+renderRuleSections(card.optionalSections||[])+'</div></details></article>';
+    }
     return '<article class="rule-card '+layout+'" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
       '<div class="time-expanded-body">'+head+
       '<div class="time-original-row'+(lead.length?' has-copy':'')+'">'+original+lead.join('')+'</div>'+

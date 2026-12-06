@@ -1223,7 +1223,14 @@ window.GrammarCards = {
     // Existing notes are folded into the examples to avoid showing them twice.
     if (['P10','P11','P12'].includes(card.id)) delete card.note;
     if(card.id==='P10')card.sections[1].fixedExpressions=['at night'];
-    if(card.id==='P15')card.optionalSections=untilMore;
+    if(card.id==='P15'){
+      card.title='BY или UNTIL?';
+      card.quickRule=[
+        {key:'by',question:'Когда должно быть готово?',hint:'Можно закончить раньше',example:['Finish by six.','Закончи к шести.']},
+        {key:'until',question:'До какого момента продолжаем?',hint:'Работаем всё это время',example:['Keep working until six.','Продолжай работать до шести.']}
+      ];
+      card.optionalSections=untilMore;
+    }
   }
 })();
 

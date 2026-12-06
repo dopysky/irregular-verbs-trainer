@@ -261,3 +261,17 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 #practice button.rule-word-link{appearance:none;display:inline;min-height:0;margin:0;padding:0;border:0;border-radius:2px;background:none;color:inherit;font:inherit;text-align:inherit;-webkit-tap-highlight-color:transparent;text-decoration:underline;text-decoration-color:var(--sub);text-decoration-style:dotted;text-underline-offset:.2em;cursor:pointer}
 #practice button.rule-word-link:hover{text-decoration-style:solid}
 #practice button.rule-word-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.deadline-mini-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px}
+.deadline-mini{margin:0;padding:13px 15px;min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--page)}
+.deadline-mini figcaption{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15px;line-height:1.35}
+.deadline-mini figcaption strong{color:var(--accent);font-size:14px}
+.deadline-mini-track{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:650}
+.deadline-mini-rail{position:relative;min-width:0;flex:1;margin-inline-end:3px;border-top:2px dashed var(--sub)}
+.deadline-mini-rail::after{content:"";position:absolute;inset:auto -3px auto auto;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.deadline-mini-until .deadline-mini-rail{border-top:4px solid var(--accent)}
+.deadline-mini-until .deadline-mini-rail::after{top:-6px}
+.deadline-mini .deadline-mini-hint{margin:0 0 7px;color:var(--sub);font-size:13px;line-height:1.3}
+.deadline-mini-example span,.deadline-mini-example small{display:block;font-size:15px;line-height:1.35}
+.deadline-mini-example small{color:var(--sub);font-size:14px;margin-top:3px}
+.deadline-more[open]>.time-expanded-body{margin-top:13px}

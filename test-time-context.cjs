@@ -28,7 +28,7 @@ for(const q of additions){
  }
  for(const [ru,en] of q.word_hints){assert((q.translation||q.material).includes(ru),q.id+': '+ru);if(q.mode!=='full')assert(!q.answers.includes(en),q.id+': '+en);}
 }
-for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.16','new-exercises.js?v=54.17','topics.css?v=54.33'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.17','new-exercises.js?v=54.17','topics.css?v=54.34'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 console.log('All 7 time rules are covered; '+ruleExamples.size+' distinct examples and '+additions.length+' exercises validated.');
 
 const synchrony=window.GrammarCards.blocks.time.find(c=>c.id==='P12').timeSectionFigures[1];
@@ -48,3 +48,6 @@ assert(untilDetails.some(([en,ru])=>en==='until then'&&ru.includes('до тех 
 const byThen=untilCard.sections.find(s=>s.title==='By noon или by then?');
 assert.match(byThen.examples[0][0],/by noon/);
 assert.match(byThen.examples[1][0],/at noon\. Send it by then/);
+assert.equal(untilCard.quickRule.map(x=>x.key).join(','),'by,until');
+assert.equal(untilCard.quickRule[0].example.join(' / '),'Finish by six. / Закончи к шести.');
+assert.equal(untilCard.quickRule[1].example.join(' / '),'Keep working until six. / Продолжай работать до шести.');
