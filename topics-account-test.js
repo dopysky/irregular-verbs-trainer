@@ -109,14 +109,39 @@
   }
   const exampleText = ([english,translation]) =>
     `<span lang="en">${ruleLinkText(english)}</span><small>${esc(translation)}</small>`;
-  const sceneImage = ({src,alt}) =>
-    `<img class="grammar-scene" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
-  function renderFigure(figure){
-    const captions=figure.captions;
-    return `<figure class="grammar-figure"><div class="scene-frame">${sceneImage(figure)}</div>${captions.length
+  let ruleImageCount=0;
+  function sceneImage({src,alt},rules=false,defer=false){
+    const [image,width,height]=window.KokoraRuleMedia?.[src]||[src,0,0];
+    const priority=rules?++ruleImageCount:0;
+    const size=width&&height?' width="'+width+'" height="'+height+'"':'';
+    const fallback=rules?' data-rule-image="'+esc(image)+'"'+(image!==src?' data-original-image="'+esc(src)+'"':''):'';
+    return '<img class="grammar-scene" src="'+esc(image)+'" alt="'+esc(alt)+'"'+size+fallback+
+      (rules&&!defer?' loading="eager" fetchpriority="'+(priority<=2?'high':'low')+'"':' loading="lazy"')+' decoding="async">';
+  }
+  function renderFigure(figure,defer=false){
+    const captions=figure.captions||[];
+    return `<figure class="grammar-figure"><div class="scene-frame">${sceneImage(figure,true,defer===true)}<button type="button" class="scene-retry" hidden>Повторить загрузку</button></div>${captions.length
       ? `<figcaption class="scene-captions" style="--caption-count:${captions.length}">${captions.map(c=>`<div>${exampleText(c)}</div>`).join('')}</figcaption>`
       : ''}</figure>`;
   }
+  // Recover a failed optimized image without reloading the lesson or affecting progress.
+  app.addEventListener('error',event=>{
+    const img=event.target;
+    if(!img.matches?.('[data-rule-image]'))return;
+    if(img.dataset.originalImage&&!img.dataset.originalTried){
+      img.dataset.originalTried='1';img.src=img.dataset.originalImage;return;
+    }
+    const retry=img.parentElement?.querySelector('.scene-retry');
+    if(retry){img.hidden=true;retry.hidden=false;retry.setAttribute('aria-label','Повторить загрузку: '+img.alt);}
+  },true);
+  app.addEventListener('click',event=>{
+    const retry=event.target.closest?.('.scene-retry');if(!retry)return;
+    const img=retry.parentElement.querySelector('[data-rule-image]');if(!img)return;
+    delete img.dataset.originalTried;
+    retry.hidden=true;img.hidden=false;
+    const base=img.dataset.ruleImage;
+    img.src=base+'?retry='+Date.now();
+  });
   function emphasizedExample([english,translation],focus){
     const index=english.indexOf(focus);
     const words=index<0?ruleLinkText(english):ruleLinkText(english.slice(0,index))+'<strong>'+ruleLinkText(focus)+'</strong>'+ruleLinkText(english.slice(index+focus.length));
@@ -156,55 +181,23 @@
         (section.figure?'<div class="rule-illustrated-section">'+renderFigure(section.figure)+'<div>'+content+'</div></div>':content)+'</section>';
     }).join('')+'</div>';
   }
-  let rulesLayoutFrame=0,lastRulesWidth=-1,rulesWidthObserver;
-  function fitRuleRows(){
-    if(!app.querySelector('.rule-list')||rulesLayoutFrame)return;
-    rulesLayoutFrame=requestAnimationFrame(()=>{
-      rulesLayoutFrame=0;
-      const rows=[...app.querySelectorAll('.rule-card-body,.time-original-row.has-copy,.time-caption-row,.rule-illustrated-section')].filter(row=>!row.classList.contains('keep-rule-pair'));
-      // Measure natural side-by-side sizes, before applying the one-column fallback.
-      rows.forEach(row=>row.classList.remove('rule-stack'));
-      const stacked=rows.filter(row=>{
-        if(!row.offsetWidth)return false;
-        const [left,right]=[...row.children].map(node=>node.getBoundingClientRect()).filter(box=>box.width&&box.height);
-        if(!left||!right||Math.abs(left.top-right.top)>2||left.right>right.left+2)return false;
-        return Math.abs(left.height-right.height)>Math.min(104,Math.max(58,Math.max(left.height,right.height)*.26));
-      });
-      stacked.forEach(row=>row.classList.add('rule-stack'));
-    });
-  }
-  function watchRuleRows(){
-    if(lastRulesWidth<0){
-      lastRulesWidth=app.clientWidth;
-      app.addEventListener('load',event=>{if(event.target.matches?.('.grammar-scene'))fitRuleRows();},true);
-      app.addEventListener('toggle',event=>{if(event.target.open)fitRuleRows();},true);
-      if(window.ResizeObserver){
-        rulesWidthObserver=new ResizeObserver(()=>{
-          const width=app.clientWidth;
-          if(width!==lastRulesWidth){lastRulesWidth=width;fitRuleRows();}
-        });
-        rulesWidthObserver.observe(app);
-      }else window.addEventListener('resize',fitRuleRows);
-      document.fonts?.ready.then(fitRuleRows);
-    }
-    fitRuleRows();
-  }
   function renderTimeExampleRule(card){
     const isDinner=card.id==='P16', isOn=card.id==='P11', all=card.sections;
     const available=card.timeSectionFigures;
     // Keep one coherent main row and give each extra scene its own example.
     // On phones the same figure and explanation stay together in reading order.
-    const mainFigures=card.figures.map(renderFigure).join('');
-    const dinner=isDinner?'<div class="dinner-frames">'+window.GrammarCards.dinnerFeedback.map(renderFigure).join('')+'</div>':'';
+    const mainFigures=card.figures.map(figure=>renderFigure(figure,isDinner)).join('');
+    const dinner=isDinner?'<div class="dinner-frames">'+window.GrammarCards.dinnerFeedback.map(figure=>renderFigure(figure,true)).join('')+'</div>':'';
     const grouping=[];
     let i=isOn?2:1;
     while(i<all.length){
       const figure=available[i];
       if(figure){
         const part=all[i];
-        const shown=isOn?part:{...part,examples:part.examples.filter(([en])=>en!==figure.captions[0][0])};
-        const media=isOn?{...figure,captions:[]}:figure;
-        const row='time-caption-row'+(isOn?' time-on-pair':'')+(isOn&&i===4?' time-arrival-pair keep-rule-pair':'');
+        const examples=[...(part.examples||[])];
+        for(const pair of figure.captions||[])if(!examples.some(([en])=>en===pair[0]))examples.push(pair);
+        const shown={...part,examples},media={...figure,captions:[]};
+        const row='time-caption-row lesson-pair'+(isOn?' time-on-pair':'')+(isOn&&i===4?' time-arrival-pair':'');
         grouping.push('<div class="'+row+'">'+renderFigure(media)+renderRuleSections([shown])+'</div>');
         ++i;
       }else{
@@ -213,9 +206,11 @@
         grouping.push('<div class="time-caption-text">'+renderRuleSections(parts)+'</div>');
       }
     }
-    const original='<div class="rule-figures time-original-figures">'+mainFigures+'</div>'+dinner;
+    const original=isDinner?'<div class="time-media-group"><div class="rule-figures time-original-figures">'+mainFigures+'</div>'+dinner+'</div>':'<div class="rule-figures time-original-figures">'+mainFigures+'</div>';
     const lead=isOn?[renderRuleSections([all[1]])]:available[1]?[]:grouping.splice(0,1);
     const head=renderRuleSections([all[0]]);
+    const pairedHead=!lead.length&&available[1]&&!isDinner?head:'';
+    const originalRow='<div class="time-original-row'+(lead.length||pairedHead?' has-copy':'')+'">'+original+lead.join('')+pairedHead+'</div>';
     const layout='time-expanded-rule'+(isDinner?' dinner-rule':'');
     if(card.quickRule){
       const summary=card.quickRule.map(({key,question,hint,example})=>'<figure class="deadline-mini deadline-mini-'+esc(key)+'">'+
@@ -224,26 +219,31 @@
         '<p class="deadline-mini-hint">'+esc(hint)+'</p><div class="deadline-mini-example">'+exampleText(example)+'</div></figure>').join('');
       return '<article class="rule-card '+layout+'" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
         '<div class="deadline-mini-pair">'+summary+'</div><details class="rule-more deadline-more"><summary>Ещё примеры</summary>'+
-        '<div class="time-expanded-body">'+head+'<div class="time-original-row'+(lead.length?' has-copy':'')+'">'+original+lead.join('')+'</div>'+
+        '<div class="time-expanded-body">'+(pairedHead?'':head)+originalRow+
         grouping.join('')+renderRuleSections(card.optionalSections||[])+'</div></details></article>';
     }
     return '<article class="rule-card '+layout+'" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
-      '<div class="time-expanded-body">'+head+
-      '<div class="time-original-row'+(lead.length?' has-copy':'')+'">'+original+lead.join('')+'</div>'+
+      '<div class="time-expanded-body">'+(pairedHead?'':head)+originalRow+
       grouping.join('')+(card.extraSections?renderRuleSections(card.extraSections):'')+optionalRuleSections(card)+'</div></article>';
   }
   function renderRule(card){
     if(card.timeExampleLayout)return renderTimeExampleRule(card);
-    const layout=card.id==='P16'?' dinner-rule':card.figures.length>1?' rule-with-gallery':'';
-    const dinner=card.id==='P16'?'<div class="dinner-frames">'+window.GrammarCards.dinnerFeedback.map(renderFigure).join('')+'</div>':'';
-    return `<article class="rule-card${layout}${card.figures.length?'':' no-rule-figures'}" data-rule="${esc(card.id)}">
+    const mediaCount=card.figures.length;
+    const layout=mediaCount>1?' rule-with-gallery':mediaCount?'':' no-rule-figures';
+    const rail=mediaCount>=4?' rule-gallery-rail':'';
+    const figures=mediaCount?`<div class="rule-figures${rail}"${rail?' tabindex="0" role="region" aria-label="Иллюстрации и примеры"':''}>${card.figures.map(renderFigure).join('')}</div>`:'';
+    const split=mediaCount===1&&card.sections?.length>1;
+    const intro=split?card.sections.slice(0,1):card.sections;
+    const row=mediaCount===1?' lesson-pair':'';
+    const introCopy=intro?renderRuleSections(intro):`<p>${esc(card.rule)}</p>`;
+    return `<article class="rule-card${layout}" data-rule="${esc(card.id)}">
       <h3>${esc(card.title)}</h3>
-      <div class="rule-card-body">
-        <div class="rule-figures">${card.figures.map(renderFigure).join('')}</div>${dinner}
-        <div class="rule-copy">
-          ${card.sections ? renderRuleSections(card.sections) : `<p>${esc(card.rule)}</p>`}${card.note?`<p class="rule-card-note">${esc(card.note)}</p>`:''}
-        </div>
+      <div class="rule-card-body${row}">
+        ${figures}
+        ${rail?'<p class="gallery-rail-hint">Листай, чтобы увидеть все примеры</p>':''}
+        <div class="rule-copy${intro?'':' plain-rule'}">${introCopy}${!split&&card.note?`<p class="rule-card-note">${esc(card.note)}</p>`:''}</div>
       </div>
+      ${split?'<div class="rule-followups lesson-supplement">'+renderRuleSections(card.sections.slice(1))+(card.note?`<p class="rule-card-note">${esc(card.note)}</p>`:'')+'</div>':''}
       ${card.extraSections?'<div class="rule-followups">'+renderRuleSections(card.extraSections)+'</div>':''}
       ${optionalRuleSections(card)}
     </article>`;
@@ -251,9 +251,9 @@
   function detail(t) {
     page={kind:'rules',topic:t.id};
     session=null;selectedTopic=t.id;save();
+    ruleImageCount=0;
     show(breadcrumb(t)+'<div class="practice-heading"><div><h2>Правила и примеры</h2><p class="muted">'+esc(t.title)+' · Карточки: '+t.cards.length+'</p></div>'+button('Начать практику','start:'+t.id,true)+'</div>'+renderStudySketch(t.studySketch)+(t.intro?'<div class="rule-intro">'+renderRuleSections(t.intro)+'</div>':'')+'<div class="rule-list">'+t.cards.map(renderRule).join('')+'</div>'+(t.lessonVocab?'<section class="rule-intro lesson-vocab-section"><h3>Выражения из блока</h3>'+renderRuleSections(t.lessonVocab)+'</section>':'')+'<div class="practice-actions">'+button('Перейти к практике','start:'+t.id,true)+'</div>');
     window.KokoraVocabQuick?.mountRuleLinks(app,t.title);
-    watchRuleRows();
   }
   function start(t, review) {
     navigateHash(t.id);

@@ -271,76 +271,58 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 .deadline-mini-example small{color:var(--sub);font-size:14px;margin-top:3px}
 .deadline-more[open]>.time-expanded-body{margin-top:13px}
 
-/* Grammar pages share a reading width and spacing, independent of exercises. */
+/* One editorial grid for lesson rules. It does not change as images load. */
 #practice:has(> .rule-list){--rule-space:clamp(10px,1.3vw,16px);max-width:1080px;container:lesson / inline-size}
 #practice:has(> .rule-list)>.practice-breadcrumb{margin-bottom:16px}
 #practice:has(> .rule-list)>.practice-heading{margin-bottom:18px}
 #practice>.rule-list{gap:var(--rule-space,16px)}
 #practice .rule-card{padding:clamp(13px,1.9vw,22px)}
-#practice .rule-card>h3{margin-bottom:var(--rule-space,16px);overflow-wrap:anywhere}
+#practice .rule-card>h3{margin:0 0 var(--rule-space,16px);text-align:left;overflow-wrap:anywhere}
 .rule-card :is(.rule-card-body,.rule-figures,.time-expanded-body,.time-original-row,.time-caption-row,.rule-illustrated-section,.rule-sections){gap:var(--rule-space,16px)}
 .rule-card .rule-section{padding:clamp(12px,1.45vw,16px)}
 .rule-card :is(.scene-captions,.rule-example-list) small{overflow-wrap:anywhere}
-
-/* Actual available width, not device type, decides when to align media and copy. */
-.rule-card-body,.time-original-row.has-copy,.time-caption-row,.rule-illustrated-section{grid-template-columns:minmax(0,1fr)}
-.rule-with-gallery .rule-figures,.rule-with-gallery .rule-figures:has(> :nth-child(3)),
-.time-expanded-rule[data-rule="P10"] .time-original-row.has-copy .time-original-figures{
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr))
+#practice .rule-card :is(.rule-card-body,.time-original-row,.time-caption-row,.rule-illustrated-section){grid-template-columns:minmax(0,1fr)}
+#practice .time-original-row .time-original-figures{width:100%;max-width:none;margin-inline:0}
+#practice .rule-card .scene-frame{aspect-ratio:3/2;position:relative;background:var(--page)}
+#practice .rule-card .scene-frame>.grammar-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;aspect-ratio:auto;transform:none}
+#practice .scene-frame>.grammar-scene[hidden],#practice .scene-frame>.scene-retry[hidden]{display:none}
+#practice .scene-frame>.scene-retry:not([hidden]){position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;padding:6px 12px}
+#practice .rule-card .dinner-frames{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rule-space)}
+#practice .dinner-frames .scene-frame{aspect-ratio:488/1014}
+@container lesson (max-width:719px){
+  #practice .rule-card .dinner-frames{display:grid}
+  #practice .dinner-rule .time-original-figures{display:none}
 }
-.time-expanded-body>.time-caption-text>.rule-sections,
-.time-expanded-rule[data-rule="P16"] .time-caption-text>.rule-sections,
-.time-expanded-body>.rule-sections:not(:first-child),
-.rule-with-gallery .rule-copy>.rule-sections{
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));align-items:start
-}
-.rule-figures .grammar-scene,.time-caption-row .grammar-scene,.rule-illustrated-section .grammar-scene{
-  width:100%;height:auto;aspect-ratio:auto 3/2;object-fit:contain
-}
+@container lesson (min-width:720px){#practice .dinner-rule .time-original-figures{display:grid}}
 
-/* The dinner artwork, its bilingual captions and its two notes use the same edges. */
-#practice .time-expanded-rule[data-rule="P16"]>:is(h3,.time-expanded-body){width:min(100%,800px);margin-inline:auto}
-.time-expanded-rule[data-rule="P16"] .time-original-row.has-copy .time-original-figures{width:100%;max-width:none;margin-inline:0}
-
+.rule-card .plain-rule{padding:clamp(12px,1.45vw,16px);border:1px solid var(--line);border-radius:14px;background:var(--page)}
+.rule-card .plain-rule p:last-child{margin-bottom:0}
+#practice .rule-supplement-note{margin-top:8px}
+#practice .rule-with-gallery .rule-figures,
+#practice .time-expanded-rule[data-rule=P10] .time-original-figures{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+#practice .rule-card .rule-gallery-rail{
+  display:grid;grid-auto-flow:column;grid-auto-columns:min(68cqw,240px);grid-template-columns:none;overflow-x:auto;
+  scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:5px
+}
+#practice .rule-gallery-rail>.grammar-figure{display:grid;grid-template-rows:auto 1fr;scroll-snap-align:start}
+.gallery-rail-hint{margin:0;color:var(--sub);font-size:13px}
 @container lesson (min-width:720px){
-  .rule-card:not(.rule-with-gallery,.no-rule-figures) .rule-card-body,
-  .time-original-row.has-copy,.time-caption-row,.rule-illustrated-section{
-    grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)
-  }
-  /* A long compare table belongs under both columns, not in a narrow side rail. */
-  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-copy,
-  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-copy>.rule-sections{display:contents}
-  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4))>.rule-figures{grid-row:span 2}
-  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-section:has(.rule-pairs){grid-column:1/-1}
-  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-pair:last-child:nth-child(odd){grid-column:1/-1}
-}
-
-/* Center a short last row of an illustration gallery rather than leave a blank slot. */
-.rule-with-gallery .rule-figures:has(> :nth-child(4)){display:flex;flex-wrap:wrap;justify-content:center}
-.rule-with-gallery .rule-figures:has(> :nth-child(4))>.grammar-figure{flex:0 1 100%}
-@container lesson (min-width:550px){
-  .rule-with-gallery .rule-figures:has(> :nth-child(4))>.grammar-figure{flex-basis:calc((100% - var(--rule-space)) / 2)}
-}
-@container lesson (min-width:850px){
-  .rule-with-gallery .rule-figures:has(> :nth-child(4))>.grammar-figure{flex-basis:calc((100% - 2 * var(--rule-space)) / 3)}
-  .time-expanded-rule[data-rule="P10"] .time-caption-text>.rule-sections:has(> :nth-child(3):last-child){
-    grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,.85fr)
-  }
-}
-
-/* If a side-by-side row has a large empty area, stack its content instead. */
-#practice .rule-stack{grid-template-columns:minmax(0,1fr)}
-#practice .rule-stack>:is(.grammar-figure,.rule-figures,.rule-copy,.rule-sections,.time-caption-text){
-  width:min(100%,740px);margin-inline:auto
-}
-#practice .rule-illustrated-section.rule-stack>:last-child{width:min(100%,740px);margin-inline:auto}
-@container lesson (min-width:720px){
-  [data-rule="P11"] .time-original-row.has-copy:not(.rule-stack),.time-on-pair:not(.rule-stack){
+  #practice .rule-card :is(.lesson-pair,.time-original-row.has-copy,.rule-illustrated-section){
     grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr)
   }
-  .time-on-pair:not(.rule-stack)>.rule-sections{align-self:stretch}
-  .time-on-pair:not(.rule-stack)>.rule-sections>.rule-section{
-    display:flex;flex-direction:column;justify-content:center
+  #practice .time-expanded-rule[data-rule=P10] .time-original-row{grid-template-columns:minmax(0,1fr)}
+  #practice .time-expanded-rule[data-rule=P16] .time-original-row{grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr)}
+  #practice .time-expanded-rule[data-rule=P16] .time-caption-text>.rule-sections{grid-template-columns:minmax(0,1fr)}
+  .lesson-pair,.time-original-row.has-copy{align-items:stretch}
+  .lesson-pair>.rule-copy>.rule-sections{height:100%}
+  .time-caption-text>.rule-sections,.lesson-supplement>.rule-sections,.rule-with-gallery .rule-copy>.rule-sections{
+    grid-template-columns:repeat(2,minmax(0,1fr))
   }
+  :is(.time-caption-text,.lesson-supplement,.rule-with-gallery .rule-copy)>.rule-sections>.rule-section:last-child:nth-child(odd),
+  .lesson-supplement>.rule-sections>.rule-section:has(.rule-pairs){grid-column:1/-1}
+  .lesson-supplement .rule-pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container lesson (min-width:970px){
+  #practice .rule-card .rule-gallery-rail{grid-auto-columns:1fr;overflow:visible;padding-bottom:0}
+  .gallery-rail-hint{display:none}
 }

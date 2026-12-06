@@ -1,0 +1,333 @@
+/* Encoded sizes reserve each grammar illustration before download. */
+window.KokoraRuleMedia = {
+  "assets/grammar/comparison/different-heights.webp": [
+    "assets/grammar/comparison/different-heights.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/comparison/felt-boxes.webp": [
+    "assets/grammar/comparison/felt-boxes.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/comparison/little-less-least.png": [
+    "assets/grammar-optimized/comparison/little-less-least.webp",
+    960,
+    640
+  ],
+  "assets/grammar/comparison/many-more-most.png": [
+    "assets/grammar-optimized/comparison/many-more-most.webp",
+    960,
+    640
+  ],
+  "assets/grammar/comparison/much-more-most.png": [
+    "assets/grammar-optimized/comparison/much-more-most.webp",
+    960,
+    640
+  ],
+  "assets/grammar/comparison/rain-to-storm.webp": [
+    "assets/grammar-optimized/comparison/rain-to-storm.webp",
+    960,
+    640
+  ],
+  "assets/grammar/comparison/skirts-and-jackets.webp": [
+    "assets/grammar/comparison/skirts-and-jackets.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/comparison/three-apples.webp": [
+    "assets/grammar/comparison/three-apples.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/comparison/three-bridges.webp": [
+    "assets/grammar-optimized/comparison/three-bridges.webp",
+    960,
+    640
+  ],
+  "assets/grammar/comparison/three-cakes.webp": [
+    "assets/grammar/comparison/three-cakes.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/comparison/three-coats.webp": [
+    "assets/grammar/comparison/three-coats.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/comparison/three-smiles.webp": [
+    "assets/grammar/comparison/three-smiles.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/comparison/two-brothers.webp": [
+    "assets/grammar/comparison/two-brothers.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/future-will-going-to/r01-v01.png": [
+    "assets/grammar-optimized/future-will-going-to/r01-v01.webp",
+    960,
+    640
+  ],
+  "assets/grammar/future-will-going-to/r02-v06.png": [
+    "assets/grammar-optimized/future-will-going-to/r02-v06.webp",
+    960,
+    640
+  ],
+  "assets/grammar/future-will-going-to/r03-v01.png": [
+    "assets/grammar-optimized/future-will-going-to/r03-v01.webp",
+    960,
+    640
+  ],
+  "assets/grammar/future-will-going-to/r04-v02.png": [
+    "assets/grammar-optimized/future-will-going-to/r04-v02.webp",
+    960,
+    640
+  ],
+  "assets/grammar/like-would-like/r01-v01.png": [
+    "assets/grammar-optimized/like-would-like/r01-v01.webp",
+    960,
+    640
+  ],
+  "assets/grammar/like-would-like/r02-v01.png": [
+    "assets/grammar-optimized/like-would-like/r02-v01.webp",
+    960,
+    640
+  ],
+  "assets/grammar/like-would-like/r03-v03.png": [
+    "assets/grammar-optimized/like-would-like/r03-v03.webp",
+    960,
+    640
+  ],
+  "assets/grammar/like-would-like/r04-v02.png": [
+    "assets/grammar-optimized/like-would-like/r04-v02.webp",
+    960,
+    640
+  ],
+  "assets/grammar/place/among-the-trees.webp": [
+    "assets/grammar/place/among-the-trees.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/place/at-the-entrance.webp": [
+    "assets/grammar/place/at-the-entrance.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/place/car-and-bus.webp": [
+    "assets/grammar/place/car-and-bus.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/place/fluffy-town-behind-opposite.png": [
+    "assets/grammar-optimized/place/fluffy-town-behind-opposite.webp",
+    960,
+    640
+  ],
+  "assets/grammar/place/horse-over-hurdle.webp": [
+    "assets/grammar/place/horse-over-hurdle.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/place/inside-outside.webp": [
+    "assets/grammar/place/inside-outside.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/place/into-the-room.webp": [
+    "assets/grammar/place/into-the-room.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/place/near-chair-cat.webp": [
+    "assets/grammar/place/near-chair-cat.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/place/on-couch.webp": [
+    "assets/grammar/place/on-couch.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/place/under-below-above-over.png": [
+    "assets/grammar-optimized/place/under-below-above-over.webp",
+    960,
+    640
+  ],
+  "assets/grammar/prepositions-of-movement-new/r01.png": [
+    "assets/grammar-optimized/prepositions-of-movement-new/r01.webp",
+    960,
+    640
+  ],
+  "assets/grammar/prepositions-of-movement-new/r02.png": [
+    "assets/grammar-optimized/prepositions-of-movement-new/r02.webp",
+    960,
+    640
+  ],
+  "assets/grammar/prepositions-of-movement-new/r03.png": [
+    "assets/grammar-optimized/prepositions-of-movement-new/r03.webp",
+    960,
+    640
+  ],
+  "assets/grammar/prepositions-of-movement-new/r04.png": [
+    "assets/grammar-optimized/prepositions-of-movement-new/r04.webp",
+    960,
+    640
+  ],
+  "assets/grammar/prepositions-of-movement-new/r05.png": [
+    "assets/grammar-optimized/prepositions-of-movement-new/r05.webp",
+    960,
+    640
+  ],
+  "assets/grammar/prepositions-of-movement-new/r06.png": [
+    "assets/grammar-optimized/prepositions-of-movement-new/r06.webp",
+    960,
+    640
+  ],
+  "assets/grammar/prepositions-of-movement-new/walk-through-a-form.webp": [
+    "assets/grammar-optimized/prepositions-of-movement-new/walk-through-a-form.webp",
+    960,
+    640
+  ],
+  "assets/grammar/present-continuous-now/r01-v02.png": [
+    "assets/grammar-optimized/present-continuous-now/r01-v02.webp",
+    960,
+    640
+  ],
+  "assets/grammar/present-continuous-now/r02-v03.png": [
+    "assets/grammar-optimized/present-continuous-now/r02-v03.webp",
+    960,
+    640
+  ],
+  "assets/grammar/present-continuous-now/r03-v03.png": [
+    "assets/grammar-optimized/present-continuous-now/r03-v03.webp",
+    960,
+    640
+  ],
+  "assets/grammar/present-continuous-now/r04-v03.png": [
+    "assets/grammar-optimized/present-continuous-now/r04-v03.webp",
+    960,
+    640
+  ],
+  "assets/grammar/there-is-there-are/01.png": [
+    "assets/grammar-optimized/there-is-there-are/01.webp",
+    960,
+    640
+  ],
+  "assets/grammar/there-is-there-are/02.png": [
+    "assets/grammar-optimized/there-is-there-are/02.webp",
+    960,
+    640
+  ],
+  "assets/grammar/there-is-there-are/03.png": [
+    "assets/grammar-optimized/there-is-there-are/03.webp",
+    960,
+    640
+  ],
+  "assets/grammar/there-is-there-are/04.png": [
+    "assets/grammar-optimized/there-is-there-are/04.webp",
+    960,
+    640
+  ],
+  "assets/grammar/there-is-there-are/05.png": [
+    "assets/grammar-optimized/there-is-there-are/05.webp",
+    960,
+    640
+  ],
+  "assets/grammar/time/after-dinner.webp": [
+    "assets/grammar/time/after-dinner.webp",
+    488,
+    1014
+  ],
+  "assets/grammar/time/at-time.webp": [
+    "assets/grammar-optimized/time/at-time.webp",
+    960,
+    640
+  ],
+  "assets/grammar/time/before-dinner.webp": [
+    "assets/grammar/time/before-dinner.webp",
+    488,
+    1014
+  ],
+  "assets/grammar/time/bookshop-hours.webp": [
+    "assets/grammar/time/bookshop-hours.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/time/by-until.webp": [
+    "assets/grammar/time/by-until.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/time/calendar.webp": [
+    "assets/grammar/time/calendar.webp",
+    1250,
+    833
+  ],
+  "assets/grammar/time/dayparts.webp": [
+    "assets/grammar/time/dayparts.webp",
+    1250,
+    833
+  ],
+  "assets/grammar/time/dinner-triptych.webp": [
+    "assets/grammar/time/dinner-triptych.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/time/during-dinner.webp": [
+    "assets/grammar/time/during-dinner.webp",
+    488,
+    1014
+  ],
+  "assets/grammar/time/fluffy-extra/at-easter.webp": [
+    "assets/grammar-optimized/time/fluffy-extra/at-easter.webp",
+    960,
+    640
+  ],
+  "assets/grammar/time/fluffy-extra/by-noon.webp": [
+    "assets/grammar/time/fluffy-extra/by-noon.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/time/fluffy-extra/jumped-at-the-same-time.webp": [
+    "assets/grammar/time/fluffy-extra/jumped-at-the-same-time.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/time/fluffy-extra/on-arrival-ticket.webp": [
+    "assets/grammar/time/fluffy-extra/on-arrival-ticket.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/time/fluffy-extra/on-in-time.webp": [
+    "assets/grammar-optimized/time/fluffy-extra/on-in-time.webp",
+    960,
+    640
+  ],
+  "assets/grammar/time/fluffy-extra/since-then.webp": [
+    "assets/grammar-optimized/time/fluffy-extra/since-then.webp",
+    960,
+    640
+  ],
+  "assets/grammar/time/fluffy-extra/start-to-finish.webp": [
+    "assets/grammar-optimized/time/fluffy-extra/start-to-finish.webp",
+    960,
+    640
+  ],
+  "assets/grammar/time/for-since.webp": [
+    "assets/grammar/time/for-since.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/time/on-days.webp": [
+    "assets/grammar/time/on-days.webp",
+    1200,
+    800
+  ],
+  "assets/grammar/time/timer.webp": [
+    "assets/grammar/time/timer.webp",
+    1250,
+    833
+  ]
+};
