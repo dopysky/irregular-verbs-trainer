@@ -28,7 +28,7 @@ for(const q of additions){
  }
  for(const [ru,en] of q.word_hints){assert((q.translation||q.material).includes(ru),q.id+': '+ru);if(q.mode!=='full')assert(!q.answers.includes(en),q.id+': '+en);}
 }
-for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.20','new-exercises.js?v=54.17','topics.css?v=54.38'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.21','new-exercises.js?v=54.17','topics.css?v=54.39'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 console.log('All 7 time rules are covered; '+ruleExamples.size+' distinct examples and '+additions.length+' exercises validated.');
 
 const synchrony=window.GrammarCards.blocks.time.find(c=>c.id==='P12').timeSectionFigures[1];
@@ -40,7 +40,7 @@ const untilCard=topic.cards.find(c=>c.id==='P15');
 const untilSimple=untilCard.sections.find(s=>s.title.startsWith('Until:'));
 assert.equal(untilSimple.examples.length,2,'show only the two key use cases');
 assert.equal(untilSimple.examples[0].join(' / '),'until six / до шести');
-assert.equal(untilSimple.examples[1].join(' / '),'until the end comes out / пока конец не покажется');
+assert.equal(untilSimple.examples[1].join(' / '),'until you see the cable / пока не увидишь кабель');
 assert(untilSimple.text.length<70,'one short lead-in');
 const untilDetails=untilCard.optionalSections.flatMap(s=>s.examples);
 assert(untilDetails.some(([en,ru])=>en==='until you get here'&&ru==='пока ты не придёшь'));

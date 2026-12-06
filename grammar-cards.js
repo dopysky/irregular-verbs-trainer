@@ -1168,7 +1168,7 @@ window.GrammarCards = {
       ]),
       section('Until: до времени или до события', 'До какого момента продолжается действие?', [
         ['until six', 'до шести'],
-        ['until the end comes out', 'пока конец не покажется']
+        ['until you see the cable', 'пока не увидишь кабель']
       ]),
       section('By noon или by then?', 'Срок тот же. В первом примере мы его называем. Во втором он уже понятен из предыдущей фразы.', [
         ['Send it by noon.', 'Отправь это к полудню.'],
@@ -1202,7 +1202,7 @@ window.GrammarCards = {
       ['comes out', 'показывается; выходит наружу'],
       ['until you get here', 'пока ты не придёшь'],
       ['I’ll wait until you get here.', 'Я подожду, пока ты не придёшь.'],
-      ['Feed the cable through the hole until the end comes out on the other side.', 'Протягивай кабель сквозь отверстие, пока его конец не покажется с другой стороны.'],
+      ['Push the cable through the hole until you can see it on the other side.', 'Проталкивай кабель сквозь отверстие, пока не увидишь его с другой стороны.'],
       ['Keep stirring until the sauce thickens.', 'Продолжай мешать, пока соус не загустеет.']
     ]),
     section('До уже известного момента', 'Если момент уже назван, можно сослаться на него словом then.', [
@@ -1272,23 +1272,30 @@ window.GrammarCards = {
       card.optionalSections = [sections[3],...(card.optionalSections||[])];
     } else if (card.id === 'P11') {
       card.visualRows = [
-        figPair(main,'День или дата','On ставим с датой, днём недели и частью конкретного дня.',[['on Tuesday','во вторник'],['on Monday morning','в понедельник утром']]),
+        figPair({...main,captions:[['on Tuesday','во вторник']]},'День или дата','On ставим с датой, днём недели и частью конкретного дня.',[['on Tuesday','во вторник'],['on Monday morning','в понедельник утром']]),
         figPair(art[3],'По расписанию или успеть?','On time — без опоздания. In time — пока ещё не поздно.',sections[3].examples),
         figPair(art[4],'On + событие','В инструкции on arrival значит «по прибытии».')
       ];
       card.optionalSections = [sections[2],...(card.optionalSections||[])];
     } else if (card.id === 'P12') {
       card.visualRows = [
-        figPair(main,'Точное время','At указывает точку во времени.',card.examples.slice(0,4)),
+        figPair({...main,captions:[['at 7 o’clock','в семь часов']]},'Точное время','At указывает точку во времени.',card.examples.slice(0,4)),
         figPair(art[1],'Одновременно','At the same time — устойчивое выражение.'),
         figPair(art[2],'Праздничный период или день?','At — праздничный период. On — конкретный день.',[['at Easter','в пасхальные дни'],['on Easter Sunday','в пасхальное воскресенье']])
       ];
       card.optionalSections = [sections[2],sections[3],...(card.optionalSections||[])];
     } else if (card.id === 'P14') {
       card.title = 'FOR или SINCE?';
-      card.visualRows = [figPair(main,'Длительность или начало?','For — длина периода. Since — его начало.',main.captions)];
+      card.visualRows = [figPair({...main,captions:[['We’ve been here for two weeks.','Мы здесь уже две недели.']]},'Длительность или начало?','For — длина периода. Since — его начало.',main.captions)];
       card.visualRows[0].markers = ['КАК ДОЛГО?','С КАКОГО МОМЕНТА?'];
+      card.visualRows.push(figPair(art[1], 'Since then = «с тех пор»', 'Then отсылает к моменту, который уже назвали.'));
       card.optionalSections = [{...sections[1],figure:{...art[1],captions:[]}},sections[2],sections[3],...(card.optionalSections||[])];
+    } else if (card.id === 'P15') {
+      card.visualRows = [
+        {...figPair(main,'К сроку или всё время до?', 'Сравни действие и результат.', []),deadline:card.quickRule},
+        {...figPair(art[1], 'By noon или by then?', 'By noon называет срок. By then отсылает к сроку, который уже назвали.', sections[3].examples),
+          markers:['НАЗЫВАЕМ СРОК','СРОК УЖЕ НАЗВАН']}
+      ];
     } else if (card.id === 'P16') {
       card.visualRows = [
         figPair(main,'Один ужин, три момента','На картинке слева направо:',[

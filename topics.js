@@ -162,10 +162,17 @@
     return '<section class="lesson-sketch" aria-label="Схема правила"><h3>Коротко: как выбрать</h3><div class="lesson-sketch-grid">'+
       sketch.map(([pattern,when])=>'<div class="lesson-sketch-cell"><strong lang="en">'+esc(pattern)+'</strong><span>'+esc(when)+'</span></div>').join('')+'</div></section>';
   }
-  function optionalRuleSections(card){
-    if(!card.optionalSections?.length)return '';
-    const caption=card.optionalSections.some(s=>s.fixedExpressions?.length)?'Ещё примеры и выражения':'Ещё примеры';
-    return '<details class="rule-more"><summary>'+caption+'</summary>'+renderRuleSections(card.optionalSections)+'</details>';
+  function compactExamples(examples,markers){
+    if(!examples?.length)return '';
+    return '<ul class="rule-example-list visual-rule-examples" aria-label="Примеры">'+
+      examples.map((pair,i)=>'<li>'+(markers?.[i]?'<b class="visual-rule-marker">'+esc(markers[i])+'</b>':'')+exampleText(pair)+'</li>').join('')+'</ul>';
+  }
+  function visibleRuleNotes(card){
+    if(!card.visibleNotes?.length)return '';
+    return '<div class="rule-mini-notes">'+card.visibleNotes.map(({title,text,examples,markers,fixedExpressions})=>
+      '<section class="rule-mini-note"><h4>'+esc(title)+'</h4><p>'+esc(text)+'</p>'+
+      (fixedExpressions?.length?'<span class="study-fixed-badge">Устойчивые выражения</span>':'')+
+      compactExamples(examples,markers)+'</section>').join('')+'</div>';
   }
   function renderRuleSections(sections){
     return '<div class="rule-sections">'+sections.map(section=>{
@@ -181,64 +188,26 @@
         (section.figure?'<div class="rule-illustrated-section">'+renderFigure(section.figure,true)+'<div>'+content+'</div></div>':content)+'</section>';
     }).join('')+'</div>';
   }
-  function renderTimeExampleRule(card){
-    const isDinner=card.id==='P16', isOn=card.id==='P11', all=card.sections;
-    const available=card.timeSectionFigures;
-    // Keep one coherent main row and give each extra scene its own example.
-    // On phones the same figure and explanation stay together in reading order.
-    const mainFigures=card.figures.map(figure=>renderFigure(figure,isDinner)).join('');
-    const dinner=isDinner?'<div class="dinner-frames">'+window.GrammarCards.dinnerFeedback.map(figure=>renderFigure(figure,true)).join('')+'</div>':'';
-    const grouping=[];
-    let i=isOn?2:1;
-    while(i<all.length){
-      const figure=available[i];
-      if(figure){
-        const part=all[i];
-        const examples=[...(part.examples||[])];
-        for(const pair of figure.captions||[])if(!examples.some(([en])=>en===pair[0]))examples.push(pair);
-        const shown={...part,examples},media={...figure,captions:[]};
-        const row='time-caption-row lesson-pair'+(isOn?' time-on-pair':'')+(isOn&&i===4?' time-arrival-pair':'');
-        grouping.push('<div class="'+row+'">'+renderFigure(media)+renderRuleSections([shown])+'</div>');
-        ++i;
-      }else{
-        const parts=[all[i++]];
-        while(i<all.length&&!available[i])parts.push(all[i++]);
-        grouping.push('<div class="time-caption-text">'+renderRuleSections(parts)+'</div>');
-      }
-    }
-    const original=isDinner?'<div class="time-media-group"><div class="rule-figures time-original-figures">'+mainFigures+'</div>'+dinner+'</div>':'<div class="rule-figures time-original-figures">'+mainFigures+'</div>';
-    const lead=isOn?[renderRuleSections([all[1]])]:available[1]?[]:grouping.splice(0,1);
-    const head=renderRuleSections([all[0]]);
-    const pairedHead=!lead.length&&available[1]&&!isDinner?head:'';
-    const originalRow='<div class="time-original-row'+(lead.length||pairedHead?' has-copy':'')+'">'+original+lead.join('')+pairedHead+'</div>';
-    const layout='time-expanded-rule'+(isDinner?' dinner-rule':'');
-    if(card.quickRule){
-      const summary=card.quickRule.map(({key,question,hint,example})=>'<figure class="deadline-mini deadline-mini-'+esc(key)+'">'+
-        '<figcaption><strong lang="en">'+esc(key.toUpperCase())+'</strong> <b>'+esc(question)+'</b></figcaption>'+
-        '<div class="deadline-mini-track" aria-hidden="true"><div class="deadline-mini-rail"></div><span>6:00</span></div>'+
-        '<p class="deadline-mini-hint">'+esc(hint)+'</p><div class="deadline-mini-example">'+exampleText(example)+'</div></figure>').join('');
-      return '<article class="rule-card '+layout+'" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
-        '<div class="deadline-mini-pair">'+summary+'</div><details class="rule-more deadline-more"><summary>Ещё примеры</summary>'+
-        '<div class="time-expanded-body">'+(pairedHead?'':head)+originalRow+
-        grouping.join('')+renderRuleSections(card.optionalSections||[])+'</div></details></article>';
-    }
-    return '<article class="rule-card '+layout+'" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
-      '<div class="time-expanded-body">'+(pairedHead?'':head)+originalRow+
-      grouping.join('')+(card.extraSections?renderRuleSections(card.extraSections):'')+optionalRuleSections(card)+'</div></article>';
+  function renderDeadline(quickRule){
+    return '<div class="deadline-mini-pair">'+quickRule.map(({key,question,hint,example})=>'<figure class="deadline-mini deadline-mini-'+esc(key)+'">'+
+      '<figcaption><strong lang="en">'+esc(key.toUpperCase())+'</strong> <b>'+esc(question)+'</b></figcaption>'+
+      '<div class="deadline-mini-track" aria-hidden="true"><div class="deadline-mini-rail"></div><span>6:00</span></div>'+
+      '<p class="deadline-mini-hint">'+esc(hint)+'</p><div class="deadline-mini-example">'+exampleText(example)+'</div></figure>').join('')+'</div>';
   }
   function renderVisualRule(card){
-    const rows=card.visualRows.map(({figure,title,text,examples,timelines,markers})=>{
-      const list=timelines?renderRuleTimeline(timelines,examples):'<ul class="rule-example-list visual-rule-examples" aria-label="Примеры">'+
-        examples.map((pair,i)=>'<li>'+(markers?.[i]?'<b class="visual-rule-marker">'+esc(markers[i])+'</b>':'')+exampleText(pair)+'</li>').join('')+'</ul>';
-      return '<div class="visual-rule-row">'+renderFigure({...figure,captions:[]},ruleImageCount>=2)+
+    const rows=card.visualRows.map(({figure,title,text,examples,timelines,markers,deadline})=>{
+      const captionKeys=new Set((figure.captions||[]).map(([en])=>en));
+      const keep=(examples||[]).map((pair,i)=>({pair,i})).filter(({pair})=>!captionKeys.has(pair[0]));
+      const list=deadline?renderDeadline(deadline):timelines?renderRuleTimeline(timelines,examples):
+        compactExamples(keep.map(x=>x.pair),keep.map(x=>markers?.[x.i]));
+      return '<div class="visual-rule-row">'+renderFigure(figure,ruleImageCount>=2)+
         '<section class="visual-rule-copy"><h4>'+esc(title)+'</h4><p>'+esc(text)+'</p>'+list+'</section></div>';
     }).join('');
     return '<article class="rule-card visual-rule" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
-      '<div class="visual-rule-rows">'+rows+'</div>'+optionalRuleSections(card)+'</article>';
+      '<div class="visual-rule-rows">'+rows+'</div>'+visibleRuleNotes(card)+'</article>';
   }
   function renderRule(card){
     if(card.visualRows?.length)return renderVisualRule(card);
-    if(card.timeExampleLayout)return renderTimeExampleRule(card);
     const mediaCount=card.figures.length;
     const layout=mediaCount>1?' rule-with-gallery':mediaCount?'':' no-rule-figures';
     const rail=mediaCount>=4?' rule-gallery-rail':'';
@@ -256,7 +225,7 @@
       </div>
       ${split?'<div class="rule-followups lesson-supplement">'+renderRuleSections(card.sections.slice(1))+(card.note?`<p class="rule-card-note">${esc(card.note)}</p>`:'')+'</div>':''}
       ${card.extraSections?'<div class="rule-followups">'+renderRuleSections(card.extraSections)+'</div>':''}
-      ${optionalRuleSections(card)}
+      ${visibleRuleNotes(card)}
     </article>`;
   }
   function detail(t) {

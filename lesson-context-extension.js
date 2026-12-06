@@ -1935,3 +1935,110 @@
     t.exercises.push(...patch.exercises.map((q,i)=>build(t,q,i)));
   }
 })();
+
+/* A further meaning is a visible mini-rule, not a drawer of extra examples.
+   Keep the source sections available to vocabulary indexing and exercises. */
+(() => {
+  const note=(title,text,examples,markers)=>({title,text,examples,markers});
+  const short={
+    P03:'At work — занятие; in the office — место. In trouble значит «в беде».',
+    P09:'On — не только поверхность: on the tram — в трамвае, on the phone — говорить по телефону.',
+    C06:'Less — меньшая степень при сравнении. The least — самая низкая степень в группе.',
+    C07:'Чем …, тем …: the + сравнительная форма в обеих частях.',
+    C08:'В этих выражениях as … as не сравнивает два предмета.',
+    'LWL-R01':'Feel like + -ing — хочется что-то сделать сейчас. Можно назвать и то, чего хочется.',
+    'LWL-R02':'Без you действие моё. С you после like действие уже твоё.',
+    'LWL-R03':'Would you like me to …? предлагает помощь. If you like оставляет выбор.',
+    'PCN-R01':'Continuous бывает и про временный период, изменение или раздражающий повтор с always.',
+    'PCN-R02':'Долгое действие — фон (was / were + -ing). Короткое событие на этом фоне — обычно Past Simple.',
+    'FW-R01':'Won’t может означать «кто-то не хочет» или «что-то никак не получается».',
+    'FW-R02':'После to место? Туда идём. После going to действие? Его собираемся сделать.',
+    'FW-R04':'Замечаем признаки сейчас — часто going to. Говорим, что думаем о будущем, — часто will.',
+    'THERE-R02':'No point in + -ing — смысла нет. No need to + действие — делать не обязательно.',
+    'THERE-R04':'Room — либо свободное место (не считаем), либо комната (считаем).'
+  };
+  const time={
+    P10:[note('In no time','Устойчивое выражение: «очень быстро», не буквально «за ноль минут».',[['I’ll be there in no time.','Я очень скоро буду на месте.']])],
+    P11:[note('Когда on не нужен','Перед next, last, this и every обычно не ставим on.',[['every Monday','каждый понедельник'],['next Tuesday','в следующий вторник']])],
+    P12:[
+      note('Другие сочетания с at','Эти устойчивые выражения удобнее запомнить целиком.',[['at the moment','сейчас'],['at first','поначалу'],['at last','наконец-то']]),
+      note('At the weekend или on the weekend?','Оба варианта значат «на выходных». At чаще в британском английском, on — в американском.',[['at the weekend','на выходных'],['on the weekend','на выходных']])
+    ],
+    P14:[
+      note('Since + событие','Началом периода может быть событие, а не только дата.',[['We’ve known each other since we started school.','Мы знакомы с тех пор, как пошли в школу.']]),
+      note('For: даже если всё уже закончилось','For показывает, как долго длилось действие, а не продолжается ли оно сейчас.',[['I worked there for a year, then I left.','Я проработала там год, а потом ушла.']]),
+      note('Since = «раз уж»','Здесь since называет причину, а не время.',[['Since you’re already here, let’s get started.','Раз уж ты здесь, давай начнём.']])
+    ],
+    P15:[
+      note('By the time или until + событие','By the time — результат к событию. Until — действие продолжается до события.',[
+        ['Have the room ready by the time the guests arrive.','Подготовь комнату к приходу гостей.'],
+        ['Keep the door open until the guests arrive.','Держи дверь открытой, пока гости не придут.']
+      ],['ГОТОВО К ПРИХОДУ','ПРОДОЛЖАЕМ ДО ПРИХОДА']),
+      note('Как сказать «пока не»','Если ждём, что событие произойдёт, после until не нужны not и will.',[
+        ['I’ll wait until you get here.','Я подожду, пока ты не придёшь.']
+      ]),
+      note('Until then: момент уже назван','Then отсылает к известному моменту. Until по-прежнему означает «до».',[
+        ['The shop opens at nine. I’ll wait until then.','Магазин открывается в девять. Я подожду до этого времени.']
+      ]),
+      note('Not … until: только в этот момент','Действие не произошло раньше указанного момента.',[['We didn’t hear back until Wednesday.','Мы получили ответ только в среду.']])
+    ],
+    P16:[note('During или while?','During + событие. While + кто и что делает.',[
+      ['during the call','во время звонка'],['while she was speaking','пока она говорила']
+    ],['НАЗЫВАЕМ СОБЫТИЕ','НАЗЫВАЕМ ДЕЙСТВИЕ'])],
+    P17:[note('Не только часы','From … to … так же соединяет дни или этапы.',[
+      ['from Tuesday to Thursday','со вторника по четверг'],['from planning to launch','от планирования до запуска']
+    ])]
+  };
+  const movement={
+    'PM-R01':[
+      note('In или into?','In — уже внутри. Into — движение внутрь.',[['The kitten is in the room.','Котёнок уже в комнате.']]),
+      note('Войти или выйти из ситуации','Into и out of так же работают в переносном смысле.',[['get into trouble','попасть в беду'],['get out of trouble','выбраться из неприятностей']]),
+      note('Попасть не в те руки','Устойчивое выражение. Fell — прошедшая форма fall.',[['The letter fell into the wrong hands.','Письмо попало не в те руки.']])
+    ],
+    'PM-R02':[
+      note('От кого и кому','From — отправитель. To — получатель.',[['This message is from Mia to Leo.','Это сообщение от Мии для Лео.']]),
+      note('Домой: без to','Go home — «идти домой».',[['I’m going home.','Я иду домой.']])
+    ],
+    'PM-R03':[note('Цены тоже идут вверх и вниз','Up — показатель растёт. Down — снижается.',[['Rent goes up every year.','Аренда дорожает каждый год.'],['The temperature went down after sunset.','После заката температура снизилась.']])],
+    'PM-R04':[note('On или onto?','On — уже на поверхности. Onto — движение на неё.',[['The kitten is on the sofa.','Котёнок уже на диване.']])],
+    'PM-R05':[
+      note('Пересечь сверху','Over — через препятствие сверху.',[['She climbed over the fence.','Она перелезла через забор.']]),
+      note('Come across','Устойчивое выражение: «случайно наткнуться».',[['I came across an old photo.','Я случайно наткнулась на старую фотографию.']])
+    ],
+    'PM-R06':[note('Around или past?','Around — вокруг. Past — мимо.',[['He walked around the tree.','Он обошёл дерево.'],['She walked past the café.','Она прошла мимо кафе.']])]
+  };
+  for (const t of window.TRAINING_TOPICS) for (const card of t.cards) {
+    if (time[card.id]) card.visibleNotes=time[card.id];
+    else if (movement[card.id]) card.visibleNotes=movement[card.id];
+    else if(short[card.id]) card.visibleNotes=(card.optionalSections||[]).map((s,i)=>({
+      ...s,text:short[card.id],markers:card.id==='PCN-R01'?['ВРЕМЕННО','МЕНЯЕТСЯ','РАЗДРАЖАЕТ']:undefined
+    }));
+  }
+})();
+
+/* Equivalent clock notation for the specific exercises whose prompt names a time.
+   Keep the rest of the answer exact: a different hour or preposition is still wrong. */
+(() => {
+  const hour=(n,word)=>[word,String(n),n+':00',word+" o’clock",n+" o’clock"];
+  const ranges=(a,b)=>a.flatMap(start=>b.map(end=>`I work from ${start} to ${end}.`));
+  const starts=(n,word)=>['The lesson','The class'].flatMap(subject=>hour(n,word).map(time=>subject+' starts at '+time+'.'));
+  const until=(prefixes,n,word)=>prefixes.flatMap(prefix=>
+    ['until','till'].flatMap(prep=>hour(n,word).map(time=>prefix+' '+prep+' '+time+'.')));
+  const alternatives={
+    'P12-2':starts(7,'seven'),
+    'prepositions-2':starts(9,'nine'),
+    'prepositions-time-3':hour(6,'six').map(time=>'She gets up at '+time+'.'),
+    'prepositions-time-29':until(['Wait here'],6,'six'),
+    'prepositions-time-31':until(['The library is open'],8,'eight'),
+    'prepositions-time-35':['5 pm','5 p.m.','5:00 pm','5:00 p.m.','five p.m.','five pm','five in the evening','5 in the evening','17:00']
+      .map(time=>'The museum closes at '+time+'.'),
+    'P17-2':ranges(hour(10,'ten'),hour(6,'six')),
+    'new-time-07':until(['The shop is open','The store is open',"The shop’s open","The store’s open"],6,'six')
+  };
+  const time=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-time');
+  for(const q of time?.exercises||[]){
+    if(alternatives[q.id])q.full_translation_accepted_answers=Array.from(new Set([
+      ...(q.full_translation_accepted_answers||q.accepted_alternatives||[]),...alternatives[q.id]
+    ]));
+  }
+})();
