@@ -1,4 +1,4 @@
-/* Lexemes intentionally chosen from the displayed grammar rules, not inferred from arbitrary text. */
+/* Curated vocabulary from rules and exercises, linked only when it is already visible. */
 (() => {
   const definitions = {
     'prepositions-place': [
@@ -38,7 +38,33 @@
       ['from start to finish','от начала до конца | с начала до конца','',true],
       ['arrival','прибытие'], ['reception','стойка регистрации | ресепшен'],
       ['stir','помешивать | мешать','stirring'], ['thicken','густеть | загустевать','thickens'],
-      ['take notes','делать заметки | записывать','took notes']
+      ['take notes','делать заметки | записывать','took notes'],
+      ['be due','ожидаться по расписанию | быть назначенным на определённое время','is due|are due|was due'],
+      ['be born','родиться','was born|were born'],
+      ['delivery','доставка'],
+      ['buzz','вибрировать | завибрировать','buzzed'],
+      ['interview','собеседование'],
+      ['courier','курьер'],
+      ['go black','погаснуть | стать чёрным','went black'],
+      ['update','обновление'],
+      ['on hold','на линии в ожидании ответа','',true],
+      ['speech','выступление | речь'],
+      ['board the plane','садиться в самолёт | начать посадку в самолёт','boarding the plane'],
+      ['turn off','выключать | выключить','turned off'],
+      ['upload','загрузить в интернет | загрузка файла'],
+      ['tab','вкладка'],
+      ['make sure','проследить | убедиться','making sure',true],
+      ['charged','заряжен | заряженный'],
+      ['bike lane','велодорожка','bike lanes'],
+      ['get there','добраться | приехать туда','got there'],
+      ['prototype','прототип'],
+      ['van','фургон'],
+      ['recognise','узнавать | узнать','recognize'],
+      ['kettle','чайник'],
+      ['be valid','действовать | быть действительным','is valid'],
+      ['paperwork','документы | бумаги'],
+      ['public holiday','официальный праздничный день','public holidays'],
+      ['say goodbye','попрощаться | сказать «до свидания»','said goodbye']
     ],
     comparison: [
       ['as soon as possible','как можно скорее | как можно быстрее','',true],

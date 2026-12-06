@@ -28,7 +28,7 @@ for(const q of additions){
  }
  for(const [ru,en] of q.word_hints){assert((q.translation||q.material).includes(ru),q.id+': '+ru);if(q.mode!=='full')assert(!q.answers.includes(en),q.id+': '+en);}
 }
-for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.21','new-exercises.js?v=54.18','topics.css?v=54.42'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.22','new-exercises.js?v=54.19','topics.css?v=54.42'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 console.log('All 7 time rules are covered; '+ruleExamples.size+' distinct examples and '+additions.length+' exercises validated.');
 
 const synchrony=window.GrammarCards.blocks.time.find(c=>c.id==='P12').timeSectionFigures[1];
@@ -82,3 +82,12 @@ for(const a of ['We have a music lesson on Tuesdays','We have music lessons ever
 for(const a of ['We have the music lesson on Tuesday','We have a music lesson on every Tuesday','We have a music lesson in Tuesdays'])assert(!core.accepts(musicFull,a),a);
 assert.match(core.explanation(musicFull),/Music lesson тоже правильно/);
 assert(core.accepts(core.task(music),'on'));
+for(const [id,ru] of [['prepositions-3','родился'],['prepositions-time-36','родилась']]){
+ const question=topic.exercises.find(q=>q.id===id);
+ assert(question.word_hints.some(([word,translation])=>word===ru&&translation==='was born'),id);
+ assert(core.task(question,'full').material.includes(ru));
+ assert(core.accepts(core.task(question),'in'));
+}
+const waitForDelivery=topic.exercises.find(q=>q.id==='time-mix-11');
+assert.equal(core.task(waitForDelivery).material,'The delivery is due at three. I’ll stay home ___');
+assert(core.accepts(core.task(waitForDelivery),'until then'));

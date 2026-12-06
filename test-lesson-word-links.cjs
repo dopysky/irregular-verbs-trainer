@@ -34,7 +34,7 @@ assert.deepEqual([...members(room).same],['Из уроков']);
 const search=window.testRuleWords.search('at short notice')[0];
 assert(search?.exact&&search.origins.includes('Предлоги времени'));
 for(const name of ['index.html','account.html','sw.js'])
- assert(fs.readFileSync(name,'utf8').includes('lesson-word-links.js?v=5'),name);
+ assert(fs.readFileSync(name,'utf8').includes('lesson-word-links.js?v=6'),name);
 console.log('Eight rule banks, all fixed-expression labels, search origins and course/personal vocabulary membership checked.');
 for(const [query,word] of [['until the end comes out','until the end comes out'],['until you can see it','until you can see it'],['until then','until then'],['until you get here','until you get here'],['comes out','come out']]){
  const results=window.testRuleWords.search(query);
@@ -59,3 +59,7 @@ const training=time.exercises.find(q=>q.material.includes('after all'));
 assert(training&&training.answers.includes('during'));
 assert(training.translation.includes('всё-таки'));
 assert(training.word_hints.some(([ru,en])=>ru==='всё-таки'&&en==='after all'));
+const dueLink=new Map(topics['prepositions-time']).get('is due');
+assert.equal(entries[dueLink].word,'be due');
+assert.match(entries[dueLink].translation,/ожидаться по расписанию/);
+assert(new Map(topics['prepositions-time']).has('was born'));
