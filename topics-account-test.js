@@ -110,7 +110,39 @@
       (section.pairs?'<div class="rule-pairs">'+section.pairs.map(pair=>'<div class="rule-pair"><div class="rule-pair-examples"><div><b>Состояние</b>'+emphasizedExample(pair.left,pair.focus[0])+'</div><div><b>Действие</b>'+emphasizedExample(pair.right,pair.focus[1])+'</div></div><p>'+esc(pair.note)+'</p></div>').join('')+'</div>':'')+
       '</section>').join('')+'</div>';
   }
+  function renderTimeExampleRule(card){
+    const isDinner=card.id==='P16', all=card.sections;
+    const available=card.timeSectionFigures;
+    // Keep one coherent main row and give each extra scene its own example.
+    // On phones the same figure and explanation stay together in reading order.
+    const mainFigures=card.figures.map(renderFigure).join('');
+    const dinner=isDinner?'<div class="dinner-frames">'+window.GrammarCards.dinnerFeedback.map(renderFigure).join('')+'</div>':'';
+    const grouping=[];
+    let i=1;
+    while(i<all.length){
+      const figure=available[i];
+      if(figure){
+        const part=all[i];
+        const shown={...part,examples:part.examples.filter(([en])=>en!==figure.captions[0][0])};
+        grouping.push('<div class="time-caption-row">'+renderFigure(figure)+renderRuleSections([shown])+'</div>');
+        ++i;
+      }else{
+        const parts=[all[i++]];
+        while(i<all.length&&!available[i])parts.push(all[i++]);
+        grouping.push('<div class="time-caption-text">'+renderRuleSections(parts)+'</div>');
+      }
+    }
+    const original='<div class="rule-figures time-original-figures">'+mainFigures+'</div>'+dinner;
+    const lead=available[1]?[]:grouping.splice(0,1);
+    const head=renderRuleSections([all[0]]);
+    const layout='time-expanded-rule'+(isDinner?' dinner-rule':'');
+    return '<article class="rule-card '+layout+'" data-rule="'+esc(card.id)+'"><h3>'+esc(card.title)+'</h3>'+
+      '<div class="time-expanded-body">'+head+
+      '<div class="time-original-row'+(lead.length?' has-copy':'')+'">'+original+lead.join('')+'</div>'+
+      grouping.join('')+'</div></article>';
+  }
   function renderRule(card){
+    if(card.timeExampleLayout)return renderTimeExampleRule(card);
     const layout=card.id==='P16'?' dinner-rule':card.figures.length>1?' rule-with-gallery':'';
     const dinner=card.id==='P16'?'<div class="dinner-frames">'+window.GrammarCards.dinnerFeedback.map(renderFigure).join('')+'</div>':'';
     return `<article class="rule-card${layout}${card.figures.length?'':' no-rule-figures'}" data-rule="${esc(card.id)}">

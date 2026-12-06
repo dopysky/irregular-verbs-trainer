@@ -1195,3 +1195,24 @@ window.GrammarCards = {
     if (card.id === 'P11' || card.id === 'P12') delete card.note;
   }
 })();
+
+/* Fluffy illustrations for the time-rule expansion. Original rule art stays unchanged. */
+(() => {
+  const fig = (id, alt, en, ru) => ({
+    src:'assets/grammar/time/fluffy-extra/'+id+'.webp',alt,captions:[[en,ru]]
+  });
+  const illustration = {
+    P11:{3:fig('on-in-time','Девушка успевает сесть в последний автобус.', 'We got there in time to catch the last bus.', 'Мы добрались туда и успели на последний автобус.')},
+    P12:{
+      1:fig('at-same-time','Хрюшка и лягушка видят, как одновременно открылись двери обоих лифтов.', 'The two lifts arrived at the same time.', 'Оба лифта приехали одновременно.'),
+      2:fig('at-easter','Девушка и парень обедают за пасхальным столом. На календаре воскресенье.', 'They invited us for lunch on Easter Sunday.', 'Они пригласили нас на обед в пасхальное воскресенье.')
+    },
+    P14:{1:fig('since-then','Котёнок и коровка у закрытого магазина с пустыми полками.', 'The shop closed in May and has been empty since then.', 'Магазин закрылся в мае и с тех пор пустует.')},
+    P15:{1:fig('by-noon','Парень оставляет ключ на стойке регистрации. Часы показывают 11:45.', 'Leave your keys at reception by noon.', 'Оставь ключи на стойке регистрации не позднее полудня.')},
+    P17:{2:fig('start-to-finish','Девушка дочитывает последнюю страницу отчёта.', 'I read the report from start to finish.', 'Я прочитала отчёт от начала до конца.')}
+  };
+  for (const card of window.GrammarCards.blocks.time) {
+    card.timeExampleLayout=true;
+    card.timeSectionFigures=illustration[card.id]||{};
+  }
+})();

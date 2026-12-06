@@ -174,3 +174,24 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 .rule-example-list span,.rule-example-list small{display:block;overflow-wrap:anywhere}
 .rule-example-list span{font-size:16px;line-height:1.4}
 .rule-example-list small{font-size:14px;line-height:1.4;color:var(--sub);margin-top:3px}
+
+/* Keep the time explanations and their scenes in short rows, not two unequal full-height columns. */
+.time-expanded-body{display:grid;gap:12px;min-width:0}
+.time-expanded-body>.rule-sections>.rule-section p:last-child{margin-bottom:0}
+.time-original-row,.time-caption-row{display:grid;gap:14px;min-width:0;align-items:start}
+.time-original-row.has-copy,.time-caption-row{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+.time-original-row:not(.has-copy) .time-original-figures{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.time-original-row:not(.has-copy) .time-original-figures:has(> :only-child){max-width:min(100%,610px);width:100%;margin-inline:auto}
+.time-original-row.has-copy .time-original-figures:has(> :nth-child(2)){grid-template-columns:1fr}
+.time-expanded-rule[data-rule="P10"] .time-original-row.has-copy,.time-expanded-rule[data-rule="P16"] .time-original-row.has-copy{grid-template-columns:1fr}
+.time-expanded-rule[data-rule="P10"] .time-original-row.has-copy .time-original-figures{grid-template-columns:repeat(3,minmax(0,1fr))}
+.time-expanded-rule[data-rule="P16"] .time-original-row.has-copy .time-original-figures{max-width:min(100%,760px);width:100%;margin-inline:auto}
+.time-expanded-rule[data-rule="P10"] .time-caption-text .rule-sections,.time-expanded-rule[data-rule="P16"] .time-caption-text .rule-sections{grid-template-columns:repeat(3,minmax(0,1fr))}
+.time-caption-row .grammar-scene{aspect-ratio:3/2;object-fit:contain;background:var(--page)}
+.time-caption-row>.rule-sections{align-self:stretch}
+.time-caption-row>.rule-sections>.rule-section{height:100%}
+.time-caption-row .scene-captions{margin-top:5px}
+@media(max-width:700px){
+ .time-original-row.has-copy,.time-caption-row{grid-template-columns:minmax(0,1fr)}
+ .time-expanded-rule[data-rule="P10"] .time-original-row.has-copy .time-original-figures,.time-expanded-rule[data-rule="P10"] .time-caption-text .rule-sections,.time-expanded-rule[data-rule="P16"] .time-caption-text .rule-sections{grid-template-columns:minmax(0,1fr)}
+}
