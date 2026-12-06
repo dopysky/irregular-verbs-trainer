@@ -440,3 +440,121 @@ Object.assign(window.KokoraRuleNoteArt,{
   'PM-R04:0':{src:'assets/grammar/place/on-couch.webp',alt:'Жёлтая курочка уже сидит на синем диване.',captions:[['The chick is on the sofa.','Курочка сидит на диване.']],description:'Курочка уже на диване, поэтому on. Onto показывает движение на поверхность.'},
   'PM-R05:0':{src:'assets/grammar/place/horse-over-hurdle.webp',alt:'Лошадь перепрыгивает через перекладину.',captions:[['The horse is jumping over the hurdle.','Лошадь перепрыгивает через препятствие.']],description:'Лошадь пересекает препятствие сверху, поэтому over.'}
 });
+
+/* Approved artwork for movement mini-rules. */
+Object.assign(window.KokoraRuleNoteArt,{
+  "PM-R01:1": {
+    "src": "assets/grammar/note-scenes/movement-01-get-into-trouble.webp",
+    "alt": "Хрюшка опрокинула горшок с краской и сидит у синей лужи.",
+    "captions": [
+      [
+        "The pig got into trouble.",
+        "Хрюшка попала в неприятности."
+      ]
+    ],
+    "description": "Хрюшка попала в неприятную ситуацию. Здесь into не про движение внутрь. Обратное выражение: get out of trouble."
+  },
+  "PM-R01:2": {
+    "src": "assets/grammar/note-scenes/movement-02-wrong-hands.webp",
+    "alt": "Письмо с адресом Мии оказалось у хрюшки возле стойки.",
+    "captions": [
+      [
+        "The letter fell into the wrong hands.",
+        "Письмо попало не в те руки."
+      ]
+    ],
+    "description": "Письмо получила не та, кому оно адресовано. Fell здесь не означает, что оно упало."
+  },
+  "PM-R02:0": {
+    "src": "assets/grammar/note-scenes/movement-03-from-mia-to-leo.webp",
+    "alt": "Мия передаёт Лео подписанную открытку.",
+    "captions": [
+      [
+        "This message is from Mia to Leo.",
+        "Это сообщение от Мии для Лео."
+      ]
+    ],
+    "description": "From показывает, от кого сообщение; to — кому оно адресовано."
+  },
+  "PM-R02:1": {
+    "src": "assets/grammar/note-scenes/movement-04-go-home.webp",
+    "alt": "Парень с ключами идёт к открытой двери своего дома.",
+    "captions": [
+      [
+        "I’m going home.",
+        "Я иду домой."
+      ]
+    ],
+    "description": "Когда home означает «домой», перед ним не ставим to."
+  },
+  "PM-R03:0": {
+    "src": "assets/grammar/note-scenes/movement-05-rent-goes-up.webp",
+    "alt": "На трёх квитанциях видно, как растёт арендная плата.",
+    "captions": [
+      [
+        "Rent goes up every year.",
+        "Аренда дорожает каждый год."
+      ]
+    ],
+    "description": "Здесь вверх идёт не предмет, а цена. Go up — расти, go down — снижаться."
+  },
+  "PM-R05:1": {
+    "src": "assets/grammar/note-scenes/movement-06-come-across-photo.webp",
+    "alt": "Девушка неожиданно замечает старую фотографию в открытом ящике.",
+    "captions": [
+      [
+        "I came across an old photo.",
+        "Я случайно наткнулась на старую фотографию."
+      ]
+    ],
+    "description": "Она не искала фотографию, а нашла случайно. Здесь come across — устойчивое выражение."
+  },
+  "PM-R06:0": {
+    "src": "assets/grammar/note-scenes/movement-07-around-tree.webp",
+    "alt": "Парень идёт по дорожке, которая изгибается вокруг дерева.",
+    "captions": [
+      [
+        "He walked around the tree.",
+        "Он обошёл дерево."
+      ]
+    ],
+    "description": "Дорожка огибает дерево, поэтому around. Past значило бы «пройти мимо»."
+  }
+});
+Object.assign(window.KokoraRuleMedia,{
+  "assets/grammar/note-scenes/movement-01-get-into-trouble.webp": [
+    "assets/grammar/note-scenes/movement-01-get-into-trouble.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/movement-02-wrong-hands.webp": [
+    "assets/grammar/note-scenes/movement-02-wrong-hands.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/movement-03-from-mia-to-leo.webp": [
+    "assets/grammar/note-scenes/movement-03-from-mia-to-leo.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/movement-04-go-home.webp": [
+    "assets/grammar/note-scenes/movement-04-go-home.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/movement-05-rent-goes-up.webp": [
+    "assets/grammar/note-scenes/movement-05-rent-goes-up.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/movement-06-come-across-photo.webp": [
+    "assets/grammar/note-scenes/movement-06-come-across-photo.webp",
+    960,
+    640
+  ],
+  "assets/grammar/note-scenes/movement-07-around-tree.webp": [
+    "assets/grammar/note-scenes/movement-07-around-tree.webp",
+    960,
+    640
+  ]
+});

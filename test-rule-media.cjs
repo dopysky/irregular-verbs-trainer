@@ -22,10 +22,10 @@ const sw=fs.readFileSync('sw.js','utf8');
 assert.match(sw,/r\.destination==='image'/);
 for(const [file,script] of [['index.html','topics.js'],['account.html','topics-account-test.js']]){
  const s=fs.readFileSync(file,'utf8');
- assert(s.indexOf('rule-media.js?v=3')>0&&s.indexOf('rule-media.js?v=3')<s.indexOf(script+'?v=54.49'),file);
+ assert(s.indexOf('rule-media.js?v=4')>0&&s.indexOf('rule-media.js?v=4')<s.indexOf(script+'?v=54.49'),file);
 }
 console.log(all.size+' scenes have dimensions; '+optimized+' optimized; '+old+' → '+newSize+' bytes.');
-const requiredArt=['P14:0','P14:1','P14:2','P15:1','P15:2','P15:3','PM-R01:0','PM-R04:0','PM-R05:0'];
+const requiredArt=['P14:0','P14:1','P14:2','P15:1','P15:2','P15:3','PM-R01:0','PM-R04:0','PM-R05:0','PM-R01:1','PM-R01:2','PM-R02:0','PM-R02:1','PM-R03:0','PM-R05:1','PM-R06:0'];
 for(const key of requiredArt)assert(window.KokoraRuleNoteArt[key],key);
 for(const [key,figure] of Object.entries(window.KokoraRuleNoteArt)){
  const [card,index]=key.split(':');
