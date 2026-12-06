@@ -78,16 +78,16 @@
   function home() { session=null;cancelNext();window.legacyTrainer.open('home'); }
   function showEmptyErrors(t) { page={kind:'empty',topic:t.id};show(breadcrumb(t)+'<section class="exercise-panel"><h2>Ошибок пока нет</h2><p>После неверного ответа задание сохранится для повторения.</p>'+button('Начать тренировку','start:'+t.id,true)+'</section>'); }
   function reviewTopic(id){return id==='all'?{id:'all',title:'Все темы',exercises:topics.flatMap(t=>t.exercises)}:findTopic(id);}
-  function showReview(id='all'){
+  function showReview(id='all',localOnly=false){
     const t=reviewTopic(id)||reviewTopic('all'),all=views(t),ready=scheduler.due(all,state.reviewV1,Date.now(),learningStep());
-    page={kind:'review',topic:t.id};session=null;
+    page={kind:'review',topic:t.id,localOnly};session=null;
     const nearest='<p>Продолжай заниматься, и задания появятся здесь для повторения.</p>';
-    show(`<div class="practice-breadcrumb">${button('К блокам','home')}</div><section class="exercise-panel"><h2>Пора повторить</h2><p>${esc(t.title)} · ${taskCount(ready.length)} готово к повторению</p>${ready.length?button('Начать повторение','review-start:'+t.id,true):'<p>Пока нечего повторять.</p>'+nearest}<div class="practice-actions">${topics.map(x=>button(esc(x.title),'review-screen:'+x.id)).join('')}${button('Все темы','review-screen:all')}</div></section>`);
+    show(`<div class="practice-breadcrumb">${button('К блокам','home')}</div><section class="exercise-panel"><h2>Пора повторить</h2><p>${esc(t.title)} · ${taskCount(ready.length)} готово к повторению</p>${ready.length?button('Начать повторение','review-start:'+t.id,true):'<p>Пока нечего повторять.</p>'+nearest}<div class="practice-actions">${localOnly?button('К правилам','topic:'+t.id):topics.map(x=>button(esc(x.title),'review-screen:'+x.id)).join('')+button('Все темы','review-screen:all')}</div></section>`);
   }
   function verbOverview() { page={kind:'verbs'};selectedTopic='verbs';save();show('<div class="practice-breadcrumb">'+button('К блокам','home')+'</div><section class="panel"><h2>Неправильные глаголы</h2><p class="muted">Выбери группу слов для изучения и тренировки.</p><div id="verb-blocks" class="block-grid"></div></section>');window.legacyTrainer.renderGroups?.(); }
   const ruleMatchers=new Map();
-  function ruleLinkText(value){
-    const text=String(value??''),topic=page?.topic;
+  function ruleLinkText(value,topic=page?.topic){
+    const text=String(value??'');
     if(!ruleMatchers.has(topic)){
       const rows=window.KokoraLessonWordLinks?.topics[topic]||[];
       const simplify=s=>s.toLowerCase().replace(/’/g,"'");
@@ -241,13 +241,17 @@
     const all=views(t),queue=!review&&t.practiceBatch
       ? scheduler.selectPracticeBatch(all,state.results,state.reviewV1,t.practiceBatch)
       : scheduler.select(all,state.reviewV1,Date.now(),review,{balanceModes:true,step:learningStep()});
-    if(!queue.length)return review?showReview(t.id):t.practiceBatch?showPracticeDone(t):detail(t);
+    if(!queue.length)return review?showReview(t.id,t.id!=='all'):t.practiceBatch?showPracticeDone(t):detail(t);
     session = { topic:t, queue, index:0, correct:0, answered:false, review:!!review };
     question();
   }
-  function promptWithHints(q){
-    const hints=(q.mode==='full'||q.source.hints_on_prompt) && q.source.word_hints;
-    return window.TrainingUI.hintWords(q.material,hints||[]);
+  function exerciseVocabularyTopic(s,q){
+    return findTopic(s.topic.id)||topics.find(t=>t.exercises.includes(q.source));
+  }
+  function promptWithHints(q,topic){
+    if(q.mode==='full'||q.source.hints_on_prompt)return window.TrainingUI.hintWords(q.material,q.source.word_hints||[]);
+    // Link only complete phrases already printed in the English prompt, never fill a blank.
+    return ruleLinkText(q.material,topic?.id);
   }
   function bindWordHints(q,s){
     const card=app.querySelector('#word-hint-card');
@@ -305,13 +309,14 @@
   }
   function question() {
     page={kind:'question'};
-    const s = session, q = s.queue[s.index]; s.answered = false;delete s.response;s.wordHelp=false;
+    const s = session, q = s.queue[s.index], vocabTopic=exerciseVocabularyTopic(s,q); s.answered = false;delete s.response;s.wordHelp=false;
     const fields = q.fields || [q.mode==='full'?'Твой перевод':'Твой ответ'];
     const textInputs = fields.map((label,i)=>`<label class="answer-label" for="answer${i||''}">${esc(label)}</label>${q.mode==='full'?`<textarea id="answer${i||''}" rows="1" data-answer-part class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напиши на английском…" required></textarea>`:`<input id="answer${i||''}" data-answer-part class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напиши на английском…" required>`}`).join('');
     const hasHints=(q.mode==='full'||q.source.hints_on_prompt||(['gap','choice'].includes(q.mode)&&q.translation)) && q.source.word_hints?.length;
     const hintArea=hasHints?'<div class="word-hint-slot"><div id="word-hint-card" class="word-hint-card" hidden><div aria-live="polite"><strong lang="en"></strong><span></span><small class="word-hint-note" hidden></small></div><button type="button" aria-label="Закрыть подсказку">×</button></div></div>':'';
-    show(`${breadcrumb(s.topic)}<section class="exercise-panel"><div class="exercise-top"><span>${esc(s.topic.title)}</span><span>${s.index+1} / ${s.queue.length}</span></div><progress value="${s.index}" max="${s.queue.length}" aria-label="Прогресс тренировки"></progress><span class="practice-eyebrow">${esc(q.instruction)}</span><h2 class="question${q.mode==='full'&&hasHints?' question-with-hints':''}" lang="${q.mode==='full'?'ru':'en'}">${promptWithHints(q)}</h2>${q.mode==='full'||q.source.hints_on_prompt?hintArea:''}${q.translation?'<p class="question-translation">'+(hasHints?window.TrainingUI.hintWords(q.translation,q.source.word_hints):esc(q.translation))+'</p>':''}${q.mode!=='full'&&!q.source.hints_on_prompt?hintArea:''}<form id="answer-form">${q.options?.length ? `<div class="practice-options">${q.options.map(o=>`<button type="button" data-answer="${esc(o)}" lang="en">${esc(o)}</button>`).join('')}</div>` : textInputs}</form><div id="feedback" aria-live="polite"></div><div class="training-footer"><button type="button" class="exit-training" data-action="home">Закончить тренировку</button><div id="question-actions" class="practice-actions answer-controls">${button('Не знаю','skip')}${!q.options?.length?'<button type="button" class="primary" id="complete-answer" disabled>Готово</button>':''}</div></div></section>`);
+    show(`${breadcrumb(s.topic)}<section class="exercise-panel"><div class="exercise-top"><span>${esc(s.topic.title)}</span><span>${s.index+1} / ${s.queue.length}</span></div><progress value="${s.index}" max="${s.queue.length}" aria-label="Прогресс тренировки"></progress><span class="practice-eyebrow">${esc(q.instruction)}</span><h2 class="question${q.mode==='full'&&hasHints?' question-with-hints':''}" lang="${q.mode==='full'?'ru':'en'}">${promptWithHints(q,vocabTopic)}</h2>${q.mode==='full'||q.source.hints_on_prompt?hintArea:''}${q.translation?'<p class="question-translation">'+(hasHints?window.TrainingUI.hintWords(q.translation,q.source.word_hints):esc(q.translation))+'</p>':''}${q.mode!=='full'&&!q.source.hints_on_prompt?hintArea:''}<form id="answer-form">${q.options?.length ? `<div class="practice-options">${q.options.map(o=>`<button type="button" data-answer="${esc(o)}" lang="en">${esc(o)}</button>`).join('')}</div>` : textInputs}</form><div id="feedback" aria-live="polite"></div><div class="training-footer"><button type="button" class="exit-training" data-action="home">Закончить тренировку</button><div id="question-actions" class="practice-actions answer-controls">${button('Не знаю','skip')}${!q.options?.length?'<button type="button" class="primary" id="complete-answer" disabled>Готово</button>':''}</div></div></section>`);
     if(hasHints)hintDispose=bindWordHints(q,s);
+    window.KokoraVocabQuick?.mountRuleLinks(app.querySelector('.question'),vocabTopic?.title||s.topic.title);
     if(!q.options?.length)inputDispose=window.TrainingUI.bindReady(app.querySelectorAll('[data-answer-part]'),{button:app.querySelector('#complete-answer'),active:()=>session===s&&!s.answered,commit:values=>answer(q.fields?values:values[0])});
     app.querySelector('#answer')?.focus({preventScroll:true});
     if((window.matchMedia?.('(pointer: coarse)').matches||window.matchMedia?.('(max-width: 700px)').matches))window.requestAnimationFrame?.(()=>{
@@ -334,14 +339,6 @@
     if(!skipped)window.TrainingSound?.result(ok);
     presentAnswer(value,ok);window.PageState?.checkpoint();
   }
-  function appendExerciseExpressions(root,phrases,topic){
-    const box=document.createElement('section');
-    box.className='exercise-expressions';box.setAttribute('aria-label','Выражения из задания');
-    box.innerHTML='<h3>Выражения из задания</h3>'+phrases.map(([word,translation],i)=>
-      '<div class="exercise-expression"><div><strong lang="en">'+esc(word)+'</strong>'+fixedBadge(word)+'<small>'+esc(translation)+'</small></div><div class="lesson-vocab-actions" data-exercise-vocab="'+i+'"></div></div>').join('');
-    root.appendChild(box);
-    window.KokoraVocabQuick?.mountExerciseVocab(box,phrases,topic);
-  }
   function presentAnswer(value,ok){
     const s=session,q=s.queue[s.index];
     const skipped=s.response?.skipped===true;
@@ -356,10 +353,10 @@
       }
     });
     const actions=app.querySelector('#question-actions');if(actions)actions.hidden=true;
-    const f = app.querySelector('#feedback'),phrases=q.source.study_expressions||[];
+    const f = app.querySelector('#feedback');
     if (ok) {
       f.innerHTML='';window.TrainingUI.showCorrect(app);
-      if(!phrases.length)nextTimer = window.setTimeout(() => { if(session===s && s.answered) next(); }, 650);
+      nextTimer = window.setTimeout(() => { if(session===s && s.answered) next(); }, 650);
     } else {
       const scene=q.source.feedback_image;
       const singleBlank=q.mode!=='full'&&!q.fields&&(q.material.match(/_{2,}/g)||[]).length===1&&q.answers?.[0];
@@ -367,14 +364,18 @@
       const russian=q.source.russian;
       const translation=russian&&!(singleBlank&&q.translation)&&normalize(russian)!==normalize(q.translation)&&normalize(russian)!==normalize(q.material)?russian:'';
       f.innerHTML=window.TrainingUI.reviewCard({material,translation,explanation:skipped&&!q.source.explain_skip?'':(choiceExplanation(q.source,value) || explanation(q)),audio:false,actions:false,neutral:skipped,detailsHTML:scene?`<div class="review-scene">${sceneImage(scene)}</div>`:''});
+      if(q.mode!=='forms'&&material){
+        const sentence=f.querySelector('.correct-material'),vocabTopic=exerciseVocabularyTopic(s,q);
+        sentence.innerHTML=ruleLinkText(material,vocabTopic?.id);
+        window.KokoraVocabQuick?.mountRuleLinks(sentence,vocabTopic?.title||s.topic.title);
+      }
     }
-    if(phrases.length)appendExerciseExpressions(f,phrases,s.topic.title);
-    if(!ok||phrases.length){
+    if(!ok){
       actions.innerHTML=window.TrainingUI.reviewActions({audio:false,nextId:'topic-review-next'});actions.hidden=false;
       const advance=app.querySelector('#topic-review-next');
       advance.onclick=next;advance.focus({preventScroll:true});
     }
-    if(!ok||phrases.length)f.scrollIntoView({behavior:'smooth',block:'nearest'});
+    if(!ok)f.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   function next() {
     if (!session?.answered) return;
@@ -384,13 +385,13 @@
   }
   function showPracticeDone(t){
     page={kind:'practice-done',topic:t.id};session=null;
-    show(breadcrumb(t)+'<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Все задания решены</h2><p>Новых заданий в этом блоке пока нет. Пройденное доступно в разделе повторения.</p><div class="practice-actions">'+button('Пора повторить','review-screen:'+t.id,true)+button('К правилам','topic:'+t.id)+'</div></section>');
+    show(breadcrumb(t)+'<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Все задания решены</h2><p>Новых заданий в этом блоке пока нет. Пройденное доступно в разделе повторения.</p><div class="practice-actions">'+button('Пора повторить','review-start:'+t.id,true)+button('К правилам','topic:'+t.id)+'</div></section>');
   }
   function summary(){
     page={kind:'result'};
     const s=session;
     const continuePractice=s.topic.practiceBatch&&!s.review&&scheduler.selectPracticeBatch(views(s.topic),state.results,state.reviewV1,1).length>0;
-    show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p><div class="practice-actions">${continuePractice?button('Продолжить практику','start:'+s.topic.id,true):''}${button('Пора повторить','review-screen:'+s.topic.id,!continuePractice)}${button('К блокам','home')}</div></section>`);
+    show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p><div class="practice-actions">${continuePractice?button('Продолжить практику','start:'+s.topic.id,true):''}${button('Пора повторить','review-start:'+(s.topic===legacyPrepositions?(exerciseVocabularyTopic(s,s.queue.at(-1))?.id||defaultTopic.id):s.topic.id),!continuePractice)}${button('К блокам','home')}</div></section>`);
   }
   function navigateHash(id) {
     const hash = id==='all'?'':`#${id}`;
@@ -465,7 +466,7 @@
     if(data.page.kind==='verbs'){verbOverview();return true;}
     const id=data.session?.topic||data.page.topic;
     const t=id==='prepositions'?(data.session?legacyPrepositions:defaultTopic):reviewTopic(id);if(!t)return false;
-    if(data.page.kind==='review'){showReview(id);return true;}
+    if(data.page.kind==='review'){showReview(id,!!data.page.localOnly);return true;}
     if(data.page.kind==='rules'){detail(t);return true;}
     if(data.page.kind==='practice-done'){showPracticeDone(t);return true;}
     if(data.page.kind==='empty'){showEmptyErrors(t);return true;}

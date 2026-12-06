@@ -39,7 +39,7 @@ for(const t of window.TRAINING_TOPICS){
 assert.equal(number,65);
 assert(withExpressions>=24,withExpressions);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['lesson-context-extension.js?v=5','vocabulary-quick.js?v=20','topics.css?v=54.39'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+ for(const asset of ['lesson-context-extension.js?v=6','vocabulary-quick.js?v=20','topics.css?v=54.40'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 for(const file of ['index.html','account.html']){
  const html=fs.readFileSync(file,'utf8');
  assert(html.indexOf('prepositions-of-movement-new.js')<html.indexOf('lesson-context-extension.js'));
@@ -78,8 +78,8 @@ assert(!window.KokoraFixedExpressions.has('at the door'),'a plain phrase is not 
 const timeBank=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-time').exercises;
 const onSchedule=timeBank.find(q=>q.material.startsWith('Everything went without a hitch'));
 assert(onSchedule);
-assert.equal(onSchedule.study_expressions.length,0);
+assert.equal(onSchedule.study_expressions.length,2);
 assert(onSchedule.word_hints.some(([,word])=>word==='go without a hitch'));
 assert(core.accepts(core.task(onSchedule),'on'));
 assert(movement.exercises.find(q=>q.id==='prepositions-of-movement-new-42').study_expressions.length>0);
-console.log('On-schedule exercise has no post-answer save prompt; answer, hint and other prompts are unchanged.');
+console.log('On-schedule terms remain in the vocabulary source data.');

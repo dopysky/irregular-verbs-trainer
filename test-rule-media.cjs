@@ -22,6 +22,6 @@ const sw=fs.readFileSync('sw.js','utf8');
 assert.match(sw,/r\.destination==='image'/);
 for(const [file,script] of [['index.html','topics.js'],['account.html','topics-account-test.js']]){
  const s=fs.readFileSync(file,'utf8');
- assert(s.indexOf('rule-media.js?v=1')>0&&s.indexOf('rule-media.js?v=1')<s.indexOf(script+'?v=54.45'),file);
+ assert(s.indexOf('rule-media.js?v=1')>0&&s.indexOf('rule-media.js?v=1')<s.indexOf(script+'?v=54.46'),file);
 }
 console.log(all.size+' scenes have dimensions; '+optimized+' optimized; '+old+' → '+newSize+' bytes.');
