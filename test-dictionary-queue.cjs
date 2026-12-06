@@ -11,11 +11,18 @@ for(const file of ['app.js','app-account-test.js']){
  assert(c.acceptsWordMeaning({translation:'взволнованный; испытывающий тревогу'},'взволнованный'));
  const deck=c.window.VOCABULARY_READY;
  const preposition=word=>{const card=deck.find(w=>w.english===word&&w.block==='Предлоги и расположение');return {sourceCardId:card.id,word,translation:card.russian}};
- const positives={at:['в','у','на','У.','в, у','у / в','в; у'],by:['к','до','не позднее'],until:['до','пока не'],since:['с','со'],on:['на','в'],near:['около','возле','рядом с'],through:['через','сквозь'],behind:['позади','за']};
+ const positives={at:['в','у','на','У.','в, у','у / в','в; у'],by:['к','до','не позднее'],until:['до','пока не','до определенного момента','до тех пор, пока','до указанного времени'],since:['с','со','с определенного момента','начиная с'],on:['на','в'],near:['около','возле','рядом с'],through:['через','сквозь'],behind:['позади','за']};
  for(const [w,answers] of Object.entries(positives))for(const a of answers)assert(c.acceptsWordMeaning(preposition(w),a),file+' should accept '+a+' for '+w);
- for(const [w,a] of [['at','в, под'],['at','у дома'],['at','место или время по контексту'],['at',''],['at','в,'],['by','мимо'],['until','после'],['on','под']])assert(!c.acceptsWordMeaning(preposition(w),a),file+' should reject '+a+' for '+w);
+ for(const [w,a] of [['at','в, под'],['at','у дома'],['at','место или время по контексту'],['at',''],['at','в,'],['by','мимо'],['until','после'],['until','не позднее'],['since','до определенного момента'],['on','под']])assert(!c.acceptsWordMeaning(preposition(w),a),file+' should reject '+a+' for '+w);
  assert(!c.acceptsWordMeaning({...preposition('at'),translation:'рядом'},'у'),'keeps an edited definition');
  assert(!c.acceptsWordMeaning({word:'at',translation:'рядом'},'у'),'does not change a personal word by spelling alone');
+ for(const [word,translation,answer] of [
+  ['since','с — начальный момент','с'],['since','с - начальный момент','со'],['since','с','с определенного момента'],
+  ['until','до','до определенного момента'],['until','до – продолжение до момента','до определённого момента'],
+  ['at','в; у — место или время по контексту','у'],['at','в; у','в, у']
+ ])assert(c.acceptsWordMeaning({word,translation,personalVocab:true},answer),file+' saved '+word+' / '+answer);
+ assert(!c.acceptsWordMeaning({word:'since',translation:'потому что'},'с'),'the causal and temporal senses remain distinct');
+ assert(c.acceptsWordMeaning({word:'example',translation:'образец; пример'},'пример, образец'));
  for(const [id,v] of Object.entries(c.window.KokoraRussianAnswerVariants)){
    const card=deck.find(w=>w.id===id);
    assert.equal(card.english,v.word); assert.equal(card.russian,v.translation);

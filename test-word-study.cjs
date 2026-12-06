@@ -15,6 +15,9 @@ stats.w0.level=3;
 stats.w0.nextReviewStep=0;assert.ok(batch().includes('w0'),'due learned word is reviewed');
 assert.ok(batch().length<=10,'reviews stay within ten');
 assert.equal(stats.w0.level,3,'planning does not mutate old progress');
+const partlyKnown=Object.fromEntries(words.slice(0,7).map(w=>[w.id,{level:3,attempts:6,nextReviewStep:100}]));
+assert.deepEqual(Array.from(c.planWordBatch(words,partlyKnown,0),w=>w.id),words.slice(7,17).map(w=>w.id),'fill past a partially completed group');
+assert.equal(c.planWordBatch(words.slice(0,3),{},0).length,3,'a small category does not borrow other words');
 const s={state:{customFolders:{f:{name:'Тест'}},customStats:{}},selectedFolder:'f',selectedGroup:1,session:null,verbs:[],Number,Set,Map,Math,
   visibleFolderWords:()=>words,folderPercent:()=>0,save(){},show(){},renderQFolder(){s.session.answered=false},renderDictionary(){},finishSession(){s.finished=true},presentLegacyAnswer(){},nextFolderQ(){},window:{ReviewSchedule:{select(){return[]}}}};
 vm.createContext(s);
@@ -33,6 +36,13 @@ assert.equal(s.session.index,0,'a review starts independently of an unfinished r
 assert.equal(s.state.wordStudyV1.sessions.f.index,3,'review does not overwrite the regular batch');
 s.session=null;s.startFolderTraining(false,'f');
 assert.equal(s.session.index,3,'standard learning restores its own batch after review');
+s.startFolderTraining(false,'f',false,['w8','missing','w7']);
+assert.equal(s.session.kind,'folder-retry');
+assert.deepEqual(Array.from(s.session.initialIds),['w7','w8']);
+assert.equal(s.state.wordStudyV1.sessions.f.index,3,'explicit retry does not overwrite regular training');
+assert(s.state.wordStudyV1.sessions['retry:f'],'explicit retry uses a separate checkpoint');
+s.startFolderTraining(false,'f');
+assert.equal(s.session.index,3,'continue opens regular training again');
 const saved=JSON.stringify(s.state);assert.ok(saved.includes('wordStudyV1'));
 assert.equal(words.length,23,'reference list remains intact');
 for(const [wordStudy,nextMode,expected] of [[true,'studyWord',true],[true,'customEnToRu',true],[false,'enToRu',true]]){

@@ -38,7 +38,7 @@ html=html.replace('Прогресс сохраняется в этом брау�
 html=html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,src)=>'<script type="text/plain" data-account-src="'+({'app.js':'app-account-test.js','topics.js':'topics-account-test.js','page-state.js':'page-state-account-test.js'}[src]||src)+'"></script>');
 html=html.replace('data-account-src="spell-assist.js"','data-account-src="'+spellSrc+'"');
 html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboardSrc+'"');
-html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.51"');
+html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.52"');
 html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.50"');
 html=html.replace('data-account-src="like-would-like.js"','data-account-src="like-would-like.js?v=4"');
 html=html.replace('data-account-src="present-continuous-now.js"','data-account-src="present-continuous-now.js?v=14"');
@@ -46,7 +46,7 @@ for(const [src,version] of [['lesson-context-extension.js','9'],['grammar-cards.
 html=html.replace('data-account-src="rule-media.js"','data-account-src="rule-media.js?v=4"');
 html=html.replace('data-account-src="card-speech.js"','data-account-src="card-speech.js?v=54.17"');
 html=html.replace('data-account-src="training-sound.js"','data-account-src="training-sound.js?v=54.17"');
-html=html.replace('data-account-src="vocabulary-data.js"','data-account-src="vocabulary-data.js?v=54.21"');
+html=html.replace('data-account-src="vocabulary-data.js"','data-account-src="vocabulary-data.js?v=54.22"');
 for(const [src,version] of [['vocabulary-search-extra.js', '1'], ['vocabulary-frequency.js', '1'], ['vocabulary-ru-predictions.js', '1'], ['vocabulary-russian-predict.js', '3'], ['vocabulary-sense-groups.js', '1'], ['vocabulary-edited-senses.js', '2'], ['lesson-word-links.js', '7'], ['vocabulary-quick.js', '21'], ['vocabulary-import.js', '54.17.3'], ['training-ui.js', '54.16.3']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+version+'"');
 html=html.replace('</body>','<script src="assets/vendor/supabase-2.119.0.js"></script><script src="account-session.js?v=2"></script><script src="account-profile.js"></script><script src="account-profile-ui.js?v=3"></script><script src="cloud-progress.js"></script><script src="sync-engine.js"></script><script src="account-storage.js"></script><script src="account-test.js"></script></body>');
 write('account-test.html',html);
