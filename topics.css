@@ -185,15 +185,11 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 .time-original-row.has-copy .time-original-figures:has(> :nth-child(2)){grid-template-columns:1fr}
 .time-expanded-rule[data-rule="P10"] .time-original-row.has-copy,.time-expanded-rule[data-rule="P16"] .time-original-row.has-copy{grid-template-columns:1fr}
 .time-expanded-rule[data-rule="P10"] .time-original-row.has-copy .time-original-figures{grid-template-columns:repeat(3,minmax(0,1fr))}
-.time-expanded-rule[data-rule="P16"] .time-original-row.has-copy .time-original-figures{max-width:min(100%,760px);width:100%;margin-inline:auto}
-.time-expanded-rule[data-rule="P10"] .time-caption-text .rule-sections,.time-expanded-rule[data-rule="P16"] .time-caption-text .rule-sections{grid-template-columns:repeat(3,minmax(0,1fr))}
 .time-caption-row .grammar-scene{aspect-ratio:3/2;object-fit:contain;background:var(--page)}
-.time-caption-row>.rule-sections{align-self:stretch}
-.time-caption-row>.rule-sections>.rule-section{height:100%}
 .time-caption-row .scene-captions{margin-top:5px}
 @media(max-width:700px){
  .time-original-row.has-copy,.time-caption-row{grid-template-columns:minmax(0,1fr)}
- .time-expanded-rule[data-rule="P10"] .time-original-row.has-copy .time-original-figures,.time-expanded-rule[data-rule="P10"] .time-caption-text .rule-sections,.time-expanded-rule[data-rule="P16"] .time-caption-text .rule-sections{grid-template-columns:minmax(0,1fr)}
+ .time-expanded-rule[data-rule="P10"] .time-original-row.has-copy .time-original-figures{grid-template-columns:minmax(0,1fr)}
 }
 
 .lesson-vocab-item{min-width:0}
@@ -255,7 +251,6 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 .rule-timeline-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
 .rule-timeline-track>span:first-child{justify-self:start;padding-inline-end:4px}
 .rule-timeline-track>span:last-child{justify-self:end;padding-inline-start:4px}
-@media(min-width:1000px){.time-expanded-rule[data-rule="P10"] .time-caption-text .rule-sections{grid-template-columns:minmax(0,.82fr) minmax(0,1.36fr) minmax(0,.82fr)}}
 
 /* Quiet inline vocabulary controls keep the reading flow of the example. */
 #practice button.rule-word-link{appearance:none;display:inline;min-height:0;margin:0;padding:0;border:0;border-radius:2px;background:none;color:inherit;font:inherit;text-align:inherit;-webkit-tap-highlight-color:transparent;text-decoration:underline;text-decoration-color:var(--sub);text-decoration-style:dotted;text-underline-offset:.2em;cursor:pointer}
@@ -275,3 +270,61 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 .deadline-mini-example span,.deadline-mini-example small{display:block;font-size:15px;line-height:1.35}
 .deadline-mini-example small{color:var(--sub);font-size:14px;margin-top:3px}
 .deadline-more[open]>.time-expanded-body{margin-top:13px}
+
+/* Grammar pages share a reading width and spacing, independent of exercises. */
+#practice:has(> .rule-list){--rule-space:clamp(10px,1.3vw,16px);max-width:1080px;container:lesson / inline-size}
+#practice:has(> .rule-list)>.practice-breadcrumb{margin-bottom:16px}
+#practice:has(> .rule-list)>.practice-heading{margin-bottom:18px}
+#practice>.rule-list{gap:var(--rule-space,16px)}
+#practice .rule-card{padding:clamp(13px,1.9vw,22px)}
+#practice .rule-card>h3{margin-bottom:var(--rule-space,16px);overflow-wrap:anywhere}
+.rule-card :is(.rule-card-body,.rule-figures,.time-expanded-body,.time-original-row,.time-caption-row,.rule-illustrated-section,.rule-sections){gap:var(--rule-space,16px)}
+.rule-card .rule-section{padding:clamp(12px,1.45vw,16px)}
+.rule-card :is(.scene-captions,.rule-example-list) small{overflow-wrap:anywhere}
+
+/* Actual available width, not device type, decides when to align media and copy. */
+.rule-card-body,.time-original-row.has-copy,.time-caption-row,.rule-illustrated-section{grid-template-columns:minmax(0,1fr)}
+.rule-with-gallery .rule-figures,.rule-with-gallery .rule-figures:has(> :nth-child(3)),
+.time-expanded-rule[data-rule="P10"] .time-original-row.has-copy .time-original-figures{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr))
+}
+.time-expanded-body>.time-caption-text>.rule-sections,
+.time-expanded-rule[data-rule="P16"] .time-caption-text>.rule-sections,
+.time-expanded-body>.rule-sections:not(:first-child),
+.rule-with-gallery .rule-copy>.rule-sections{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));align-items:start
+}
+.rule-figures .grammar-scene,.time-caption-row .grammar-scene,.rule-illustrated-section .grammar-scene{
+  width:100%;height:auto;aspect-ratio:auto 3/2;object-fit:contain
+}
+
+/* The dinner artwork, its bilingual captions and its two notes use the same edges. */
+#practice .time-expanded-rule[data-rule="P16"]>:is(h3,.time-expanded-body){width:min(100%,800px);margin-inline:auto}
+.time-expanded-rule[data-rule="P16"] .time-original-row.has-copy .time-original-figures{width:100%;max-width:none;margin-inline:0}
+
+@container lesson (min-width:720px){
+  .rule-card:not(.rule-with-gallery,.no-rule-figures) .rule-card-body,
+  .time-original-row.has-copy,.time-caption-row,.rule-illustrated-section{
+    grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)
+  }
+  /* A long compare table belongs under both columns, not in a narrow side rail. */
+  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-copy,
+  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-copy>.rule-sections{display:contents}
+  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4))>.rule-figures{grid-row:span 2}
+  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-section:has(.rule-pairs){grid-column:1/-1}
+  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rule-card-body:has(.rule-copy .rule-pair:nth-child(4)) .rule-pair:last-child:nth-child(odd){grid-column:1/-1}
+}
+
+/* Center a short last row of an illustration gallery rather than leave a blank slot. */
+.rule-with-gallery .rule-figures:has(> :nth-child(4)){display:flex;flex-wrap:wrap;justify-content:center}
+.rule-with-gallery .rule-figures:has(> :nth-child(4))>.grammar-figure{flex:0 1 100%}
+@container lesson (min-width:550px){
+  .rule-with-gallery .rule-figures:has(> :nth-child(4))>.grammar-figure{flex-basis:calc((100% - var(--rule-space)) / 2)}
+}
+@container lesson (min-width:850px){
+  .rule-with-gallery .rule-figures:has(> :nth-child(4))>.grammar-figure{flex-basis:calc((100% - 2 * var(--rule-space)) / 3)}
+  .time-expanded-rule[data-rule="P10"] .time-caption-text>.rule-sections:has(> :nth-child(3):last-child){
+    grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,.85fr)
+  }
+}
