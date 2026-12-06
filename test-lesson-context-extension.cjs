@@ -37,9 +37,9 @@ for(const t of window.TRAINING_TOPICS){
  assert.equal(modes.size,3,t.id+' should use all three exercise types');
 }
 assert.equal(number,65);
-assert(withExpressions>=24,withExpressions);
+assert(withExpressions>0&&withExpressions<24,withExpressions);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['lesson-context-extension.js?v=9','vocabulary-quick.js?v=23','topics.css?v=54.46'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+ for(const asset of ['lesson-context-extension.js?v=10','vocabulary-quick.js?v=23','topics.css?v=54.46'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 for(const file of ['index.html','account.html']){
  const html=fs.readFileSync(file,'utf8');
  assert(html.indexOf('prepositions-of-movement-new.js')<html.indexOf('lesson-context-extension.js'));
@@ -52,17 +52,16 @@ console.log(number+' new exercises in all eight blocks, '+withExpressions+' with
 
 const processExercise=movement.exercises.find(q=>q.id==='prepositions-of-movement-new-49');
 assert.equal(processExercise.mode,'gap');
-assert.equal(processExercise.material,'Can you walk me ___ the process?');
+assert.equal(processExercise.material,'Read ___ the list from start to finish.');
 assert.deepEqual(Array.from(processExercise.answers),['through']);
-assert.equal(processExercise.study_expressions.length,1);
+assert.equal(processExercise.study_expressions.length,0);
 assert.equal(movement.exercises[28].instruction,'Выбери только предлог движения');
 
-const letter=movement.exercises.find(q=>q.id==='prepositions-of-movement-new-42');
-assert.equal(letter.material,'The letter fell ___ the wrong hands');
-assert.equal(letter.mode,'gap');
-assert.equal(letter.answers[0],'into');
-assert.equal(letter.study_expressions[0][0],'fall into the wrong hands');
-assert(letter.word_hints.some(([ru,en])=>ru==='не в те руки'&&en==='the wrong hands'));
+const turn=movement.exercises.find(q=>q.id==='prepositions-of-movement-new-42');
+assert.equal(turn.material,'The talk turned ___ a fight.');
+assert.equal(turn.mode,'gap');
+assert.equal(turn.answers[0],'into');
+assert(turn.word_hints.some(([ru,en])=>ru==='ссору'&&en==='fight'));
 for(const t of window.TRAINING_TOPICS){
   assert(t.studySketch.length>=2&&t.studySketch.length<=3,t.id+' concise visual guide');
   assert(t.cards.some(c=>c.optionalSections?.length),t.id+' extra notes remain available');
@@ -76,16 +75,15 @@ assert(!inCard.sections.flatMap(s=>s.examples||[]).some(([en])=>en.includes('bac
 assert(window.KokoraFixedExpressions.has('fall into the wrong hands'));
 assert(!window.KokoraFixedExpressions.has('at the door'),'a plain phrase is not marked fixed');
 const timeBank=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-time').exercises;
-const onSchedule=timeBank.find(q=>q.material.startsWith('Everything went without a hitch'));
-assert(onSchedule);
-assert.equal(onSchedule.study_expressions.length,2);
-assert(onSchedule.word_hints.some(([,word])=>word==='go without a hitch'));
+const onSchedule=timeBank.find(q=>q.id==='extra-context-prepositions-time-04');
+assert.equal(onSchedule.material,'The bus arrived ___ schedule.');
+assert.equal(onSchedule.study_expressions.length,1);
+assert(onSchedule.word_hints.some(([,word])=>word==='arrive'));
 assert(core.accepts(core.task(onSchedule),'on'));
-assert(movement.exercises.find(q=>q.id==='prepositions-of-movement-new-42').study_expressions.length>0);
-console.log('On-schedule terms remain in the vocabulary source data.');
+assert(movement.exercises.find(q=>q.id==='prepositions-of-movement-new-42').study_expressions.length===0);
 const waitForReturn=timeBank.find(q=>q.id==='extra-context-prepositions-time-05');
-assert.equal(core.task(waitForReturn).material,'Stay put ___ I get back');
+assert.equal(core.task(waitForReturn).material,'Wait by the door ___ I come back');
 assert(core.accepts(core.task(waitForReturn),'until'));
 assert(core.accepts(core.task(waitForReturn),'till'));
 assert(!core.accepts(core.task(waitForReturn),'get'));
-assert(waitForReturn.word_hints.some(([,en])=>en==='get back'));
+assert(waitForReturn.word_hints.some(([,en])=>en==='come back'));

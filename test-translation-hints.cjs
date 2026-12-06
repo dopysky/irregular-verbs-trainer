@@ -22,8 +22,8 @@ for(const t of window.TRAINING_TOPICS){
   assert(n,t.id);
 }
 const screenshot=window.TRAINING_TOPICS.flatMap(t=>t.exercises).find(q=>q.id==='extra-context-future-will-going-to-06');
-assert.deepEqual(Array.from(screenshot.full_word_hints,h=>h[0]),['Не волнуйся','присмотрю за','твоей собакой']);
+assert.deepEqual(Array.from(screenshot.full_word_hints,h=>h[0]),['Обещаю','напишу','завтра']);
 assert(screenshot.full_word_hints.every(h=>!h[1].includes('will')));
-assert(core.accepts(core.task(screenshot),"Don't worry, I'll look after your dog"));
-assert(core.accepts(core.task(screenshot),"Don't worry, I will take care of your dog"));
+assert(core.accepts(core.task(screenshot),"I promise, I'll write to you tomorrow"));
+assert(core.accepts(core.task(screenshot),"I promise, I will write you tomorrow"));
 console.log(fullCount+' full-translation exercises, '+improved+' with expanded optional vocabulary.');

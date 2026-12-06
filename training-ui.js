@@ -2,12 +2,19 @@
 (function(root){
   'use strict';
   const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function hintWords(text,hints=[]){
+  function hintWords(text,hints=[],renderPlain=escape){
     const value=String(text??'');
-    const words=hints.map(([word],index)=>({word,index,start:value.indexOf(word)})).filter(part=>part.start>=0).sort((a,b)=>a.start-b.start);
+    function boundary(index){return !/[\p{L}\p{N}]/u.test(value[index]||'');}
+    const words=hints.flatMap(([word,,, ,lang],index)=>{
+      if(!word)return [];
+      for(let start=value.indexOf(word);start>=0;start=value.indexOf(word,start+word.length)){
+        if(boundary(start-1)&&boundary(start+word.length))return [{word,index,start,lang}];
+      }
+      return [];
+    }).sort((a,b)=>a.start-b.start||b.word.length-a.word.length);
     let html='',end=0;
-    for(const {word,index,start} of words){if(start<end)continue;html+=escape(value.slice(end,start));html+=`<button type="button" class="word-hint" data-word-hint="${index}" aria-expanded="false" aria-controls="word-hint-card">${escape(word)}</button>`;end=start+word.length;}
-    return html+escape(value.slice(end));
+    for(const {word,index,start,lang} of words){if(start<end)continue;html+=renderPlain(value.slice(end,start));html+=`<button type="button" class="word-hint" data-word-hint="${index}" aria-expanded="false" aria-controls="word-hint-card"${lang==='en'?' lang="en"':''}>${escape(word)}</button>`;end=start+word.length;}
+    return html+renderPlain(value.slice(end));
   }
   const icon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(name==='key'?'<circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-3-3 3-3m-6 0 3-3"/>':'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>';
   function bindReady(elements,{button,read,commit,active=()=>true,keyboard=true,keyboardLanguage='en'}){
