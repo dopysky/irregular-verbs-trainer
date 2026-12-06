@@ -28,7 +28,7 @@ for(const q of additions){
  }
  for(const [ru,en] of q.word_hints){assert((q.translation||q.material).includes(ru),q.id+': '+ru);if(q.mode!=='full')assert(!q.answers.includes(en),q.id+': '+en);}
 }
-for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.18','new-exercises.js?v=54.17','topics.css?v=54.35'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.19','new-exercises.js?v=54.17','topics.css?v=54.36'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 console.log('All 7 time rules are covered; '+ruleExamples.size+' distinct examples and '+additions.length+' exercises validated.');
 
 const synchrony=window.GrammarCards.blocks.time.find(c=>c.id==='P12').timeSectionFigures[1];
@@ -54,3 +54,8 @@ assert.equal(untilCard.quickRule[1].example.join(' / '),'Keep working until six.
 const timeCopy=id=>JSON.stringify(topic.cards.find(c=>c.id===id).sections);
 assert(!/between/i.test(timeCopy('P17')),'from/to does not introduce another construction');
 assert(!/after all|before long/i.test(timeCopy('P16')),'standalone expressions do not distract from the rule');
+const arrivalCard=topic.cards.find(c=>c.id==='P11');
+const arrival=arrivalCard.timeSectionFigures[4];
+assert(fs.existsSync(arrival.src));
+assert.deepEqual(Array.from(arrival.captions[0]),['Show your ticket on arrival.','По прибытии покажи билет.']);
+assert.equal(arrivalCard.sections[4].title,'On + событие');

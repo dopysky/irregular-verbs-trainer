@@ -156,21 +156,56 @@
         (section.figure?'<div class="rule-illustrated-section">'+renderFigure(section.figure)+'<div>'+content+'</div></div>':content)+'</section>';
     }).join('')+'</div>';
   }
+  let rulesLayoutFrame=0,lastRulesWidth=-1,rulesWidthObserver;
+  function fitRuleRows(){
+    if(!app.querySelector('.rule-list')||rulesLayoutFrame)return;
+    rulesLayoutFrame=requestAnimationFrame(()=>{
+      rulesLayoutFrame=0;
+      const rows=[...app.querySelectorAll('.rule-card-body,.time-original-row.has-copy,.time-caption-row,.rule-illustrated-section')].filter(row=>!row.classList.contains('keep-rule-pair'));
+      // Measure natural side-by-side sizes, before applying the one-column fallback.
+      rows.forEach(row=>row.classList.remove('rule-stack'));
+      const stacked=rows.filter(row=>{
+        if(!row.offsetWidth)return false;
+        const [left,right]=[...row.children].map(node=>node.getBoundingClientRect()).filter(box=>box.width&&box.height);
+        if(!left||!right||Math.abs(left.top-right.top)>2||left.right>right.left+2)return false;
+        return Math.abs(left.height-right.height)>Math.min(104,Math.max(58,Math.max(left.height,right.height)*.26));
+      });
+      stacked.forEach(row=>row.classList.add('rule-stack'));
+    });
+  }
+  function watchRuleRows(){
+    if(lastRulesWidth<0){
+      lastRulesWidth=app.clientWidth;
+      app.addEventListener('load',event=>{if(event.target.matches?.('.grammar-scene'))fitRuleRows();},true);
+      app.addEventListener('toggle',event=>{if(event.target.open)fitRuleRows();},true);
+      if(window.ResizeObserver){
+        rulesWidthObserver=new ResizeObserver(()=>{
+          const width=app.clientWidth;
+          if(width!==lastRulesWidth){lastRulesWidth=width;fitRuleRows();}
+        });
+        rulesWidthObserver.observe(app);
+      }else window.addEventListener('resize',fitRuleRows);
+      document.fonts?.ready.then(fitRuleRows);
+    }
+    fitRuleRows();
+  }
   function renderTimeExampleRule(card){
-    const isDinner=card.id==='P16', all=card.sections;
+    const isDinner=card.id==='P16', isOn=card.id==='P11', all=card.sections;
     const available=card.timeSectionFigures;
     // Keep one coherent main row and give each extra scene its own example.
     // On phones the same figure and explanation stay together in reading order.
     const mainFigures=card.figures.map(renderFigure).join('');
     const dinner=isDinner?'<div class="dinner-frames">'+window.GrammarCards.dinnerFeedback.map(renderFigure).join('')+'</div>':'';
     const grouping=[];
-    let i=1;
+    let i=isOn?2:1;
     while(i<all.length){
       const figure=available[i];
       if(figure){
         const part=all[i];
-        const shown={...part,examples:part.examples.filter(([en])=>en!==figure.captions[0][0])};
-        grouping.push('<div class="time-caption-row">'+renderFigure(figure)+renderRuleSections([shown])+'</div>');
+        const shown=isOn?part:{...part,examples:part.examples.filter(([en])=>en!==figure.captions[0][0])};
+        const media=isOn?{...figure,captions:[]}:figure;
+        const row='time-caption-row'+(isOn?' time-on-pair':'')+(isOn&&i===4?' time-arrival-pair keep-rule-pair':'');
+        grouping.push('<div class="'+row+'">'+renderFigure(media)+renderRuleSections([shown])+'</div>');
         ++i;
       }else{
         const parts=[all[i++]];
@@ -179,7 +214,7 @@
       }
     }
     const original='<div class="rule-figures time-original-figures">'+mainFigures+'</div>'+dinner;
-    const lead=available[1]?[]:grouping.splice(0,1);
+    const lead=isOn?[renderRuleSections([all[1]])]:available[1]?[]:grouping.splice(0,1);
     const head=renderRuleSections([all[0]]);
     const layout='time-expanded-rule'+(isDinner?' dinner-rule':'');
     if(card.quickRule){
@@ -218,6 +253,7 @@
     session=null;selectedTopic=t.id;save();
     show(breadcrumb(t)+'<div class="practice-heading"><div><h2>Правила и примеры</h2><p class="muted">'+esc(t.title)+' · Карточки: '+t.cards.length+'</p></div>'+button('Начать практику','start:'+t.id,true)+'</div>'+renderStudySketch(t.studySketch)+(t.intro?'<div class="rule-intro">'+renderRuleSections(t.intro)+'</div>':'')+'<div class="rule-list">'+t.cards.map(renderRule).join('')+'</div>'+(t.lessonVocab?'<section class="rule-intro lesson-vocab-section"><h3>Выражения из блока</h3>'+renderRuleSections(t.lessonVocab)+'</section>':'')+'<div class="practice-actions">'+button('Перейти к практике','start:'+t.id,true)+'</div>');
     window.KokoraVocabQuick?.mountRuleLinks(app,t.title);
+    watchRuleRows();
   }
   function start(t, review) {
     navigateHash(t.id);

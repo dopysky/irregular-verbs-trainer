@@ -1236,7 +1236,10 @@ window.GrammarCards = {
     src:'assets/grammar/time/fluffy-extra/'+id+'.webp',alt,captions:[[en,ru]]
   });
   const illustration = {
-    P11:{3:fig('on-in-time','Девушка успевает сесть в последний автобус.', 'We got there in time to catch the last bus.', 'Мы добрались туда и успели на последний автобус.')},
+    P11:{
+      3:fig('on-in-time','Девушка успевает сесть в последний автобус.', 'We got there in time to catch the last bus.', 'Мы добрались туда и успели на последний автобус.'),
+      4:fig('on-arrival-ticket','У входа в зал девушка показывает билет сотруднику театра.', 'Show your ticket on arrival.', 'По прибытии покажи билет.')
+    },
     P12:{
       1:fig('jumped-at-the-same-time','Хрюшка и лягушка одновременно подпрыгнули над лужей; обе в воздухе.', 'The pig and the frog jumped at the same time.', 'Хрюшка и лягушка прыгнули одновременно.'),
       2:fig('at-easter','Девушка и парень обедают за пасхальным столом. На календаре воскресенье.', 'They invited us for lunch on Easter Sunday.', 'Они пригласили нас на обед в пасхальное воскресенье.')

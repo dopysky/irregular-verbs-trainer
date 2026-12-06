@@ -328,3 +328,19 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
     grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,.85fr)
   }
 }
+
+/* If a side-by-side row has a large empty area, stack its content instead. */
+#practice .rule-stack{grid-template-columns:minmax(0,1fr)}
+#practice .rule-stack>:is(.grammar-figure,.rule-figures,.rule-copy,.rule-sections,.time-caption-text){
+  width:min(100%,740px);margin-inline:auto
+}
+#practice .rule-illustrated-section.rule-stack>:last-child{width:min(100%,740px);margin-inline:auto}
+@container lesson (min-width:720px){
+  [data-rule="P11"] .time-original-row.has-copy:not(.rule-stack),.time-on-pair:not(.rule-stack){
+    grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr)
+  }
+  .time-on-pair:not(.rule-stack)>.rule-sections{align-self:stretch}
+  .time-on-pair:not(.rule-stack)>.rule-sections>.rule-section{
+    display:flex;flex-direction:column;justify-content:center
+  }
+}
