@@ -22,10 +22,17 @@ assert(time.find(c=>c.id==='P11').visualRows.at(-1).figure.src.endsWith('/on-arr
 assert.deepEqual(Array.from(time.find(c=>c.id==='P16').visualRows[0].markers),['1 · BEFORE','2 · DURING','3 · AFTER']);
 assert.equal(time.find(c=>c.id==='P15').quickRule.length,2);
 assert.equal(movement.lessonVocab.flatMap(s=>s.vocabulary).length,12);
+assert.equal(new Set(movement.lessonVocab.map(s=>s.vocabFigure.src)).size,3);
+for(const section of movement.lessonVocab){
+ assert(window.KokoraRuleMedia[section.vocabFigure.src]);
+ assert.equal(section.vocabFigure.captions.length,1);
+ assert(section.vocabFigure.captions[0].every(Boolean));
+}
 for(const name of ['topics.js','topics-account-test.js']){
  const render=fs.readFileSync(name,'utf8');
  assert.match(render,/class="visual-rule-row"/);
  assert.match(render,/class="visual-rule-copy"/);
+ assert.match(render,/class="visual-rule-row lesson-vocab-visual"/);
  assert.match(render,/<details class="rule-intro rule-more lesson-vocab-section"><summary>Выражения из блока/);
  assert.doesNotMatch(render,/Выражения из задания|appendExerciseExpressions/);
  assert.match(render,/mountRuleLinks\(sentence,/);

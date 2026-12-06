@@ -199,6 +199,10 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 .lesson-vocab-list .lesson-vocab-translation{font-size:14px;color:var(--sub)}
 .lesson-vocab-example{margin-top:7px}
 .lesson-vocab-example span{font-size:15px}
+#practice .lesson-vocab-visual .scene-frame{aspect-ratio:3/2;position:relative;background:var(--page)}
+#practice .lesson-vocab-visual .scene-frame>.grammar-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
+#practice .lesson-vocab-visual .visual-rule-copy{justify-content:flex-start}
+#practice .lesson-vocab-section[open]>.rule-sections{gap:var(--rule-space,16px)}
 @media(max-width:380px){.lesson-vocab-actions{gap:2px}}
 .rule-followups{margin-top:14px}
 .rule-illustrated-section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:14px}

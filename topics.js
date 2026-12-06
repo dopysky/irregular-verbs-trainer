@@ -184,11 +184,14 @@
       const content=(section.formula?'<div class="rule-formula">'+esc(section.formula)+'</div>':'')+
       (section.text?'<p>'+esc(section.text)+'</p>':'')+
       (section.timelines?.length?renderRuleTimeline(section.timelines,section.examples):section.examples?.length?'<ul class="rule-example-list" aria-label="Примеры">'+section.examples.map(pair=>'<li>'+exampleText(pair)+'</li>').join('')+'</ul>':'')+
-      (section.vocabulary?.length?'<ul class="rule-example-list lesson-vocab-list" aria-label="Выражения">'+section.vocabulary.map(p=>'<li class="lesson-vocab-item"><div><strong lang="en">'+ruleLinkText(p.english)+'</strong>'+fixedBadge(p.english)+'<span class="lesson-vocab-translation">'+esc(p.russian)+'</span>'+(p.note?'<small>'+esc(p.note)+'</small>':'')+'<div class="lesson-vocab-example">'+exampleText([p.example,p.exampleRu])+'</div></div></li>').join('')+'</ul>':'')+
+      (section.vocabulary?.length?'<ul class="rule-example-list lesson-vocab-list" aria-label="Выражения">'+section.vocabulary.map(p=>'<li class="lesson-vocab-item"><div><strong lang="en">'+ruleLinkText(p.english)+'</strong>'+fixedBadge(p.english)+'<span class="lesson-vocab-translation">'+esc(p.russian)+'</span>'+(p.note?'<small>'+esc(p.note)+'</small>':'')+
+        (section.vocabFigure?.captions.some(([en])=>normalize(en)===normalize(p.example))?'':'<div class="lesson-vocab-example">'+exampleText([p.example,p.exampleRu])+'</div>')+'</div></li>').join('')+'</ul>':'')+
       (section.chips?'<div class="rule-form-chips">'+section.chips.map(([subject,form])=>'<div><span>'+esc(subject)+'</span><strong>'+esc(form)+'</strong></div>').join('')+'</div>':'')+
       (section.pairs?'<div class="rule-pairs">'+section.pairs.map(pair=>'<div class="rule-pair"><div class="rule-pair-examples"><div><b>Состояние</b>'+emphasizedExample(pair.left,pair.focus[0])+'</div><div><b>Действие</b>'+emphasizedExample(pair.right,pair.focus[1])+'</div></div><p>'+esc(pair.note)+'</p></div>').join('')+'</div>':'')+
       '';
       const phraseLine=section.fixedExpressions?.length?'<p class="rule-fixed-line"><span class="study-fixed-badge">'+(section.fixedExpressions.length===1?'Устойчивое выражение':'Устойчивые выражения')+'</span><span lang="en">'+section.fixedExpressions.map(ruleLinkText).join(' · ')+'</span></p>':'';
+      if(section.vocabFigure)return '<div class="visual-rule-row lesson-vocab-visual">'+renderFigure(section.vocabFigure,true)+
+        '<section class="rule-section visual-rule-copy"><h4>'+esc(section.title)+'</h4>'+phraseLine+content+'</section></div>';
       return '<section class="rule-section"><h4>'+esc(section.title)+'</h4>'+phraseLine+
         (section.figure?'<div class="rule-illustrated-section">'+renderFigure(section.figure,true)+'<div>'+content+'</div></div>':content)+'</section>';
     }).join('')+'</div>';

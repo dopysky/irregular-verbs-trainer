@@ -138,6 +138,17 @@
     ['Не только про маршрут','Into, out of и to встречаются в устойчивых выражениях: можно столкнуться с проблемой, выйти из рутины или перейти к следующему вопросу.'],
     ['Через период, шаги или пространство','Through может описывать трудный период, объяснение шаг за шагом или то, как новость разошлась по школе.']
   ];
-  const lessonVocab=phraseTopics.map(([title,text],i)=>({title,text,vocabulary:(window.KOKORA_MOVEMENT_PHRASES||[]).filter(p=>p.section===i)}));
+  const phraseFigures=[
+    {src:'assets/grammar/note-scenes/movement-05-rent-goes-up.webp',
+      alt:'На трёх квитанциях видно, как растёт арендная плата.',
+      captions:[['Rent goes up every year.','Аренда дорожает каждый год.']]},
+    {src:'assets/grammar/note-scenes/movement-02-wrong-hands.webp',
+      alt:'Письмо с адресом Мии оказалось у хрюшки возле стойки.',
+      captions:[['The letter fell into the wrong hands.','Письмо попало не в те руки.']]},
+    cards[5].extraSections[2].figure
+  ];
+  const lessonVocab=phraseTopics.map(([title,text],i)=>({
+    title,text,vocabulary:(window.KOKORA_MOVEMENT_PHRASES||[]).filter(p=>p.section===i),vocabFigure:phraseFigures[i]
+  }));
   window.TRAINING_TOPICS.push({id:'prepositions-of-movement-new',title:'Предлоги движения',description:'Направление и путь',practiceBatch:10,lessonVocab,words:['into','out of','towards','across','through'],cards,exercises});
 })();
