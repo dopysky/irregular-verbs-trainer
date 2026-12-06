@@ -1166,14 +1166,13 @@ window.GrammarCards = {
         ['Leave your keys at reception by noon.', 'Оставь ключи на стойке регистрации не позднее полудня.'],
         ['You can stay in the room until noon.', 'Ты можешь оставаться в номере до полудня.']
       ]),
-      section('Until: до времени или до события', 'После until можно назвать время (until six) или сказать, что должно произойти (until the end comes out). В первом случае это предлог, во втором он связывает две части предложения. Продолжай действие, пока событие не наступит. В русском «пока не» обычно есть «не», а в английском здесь оно не нужно: ждём, чтобы событие произошло. Если речь о будущем, после until обычно ставим настоящее время: until you get here, не until you will get here.', [
-        ['Feed the cable through the hole until the end comes out on the other side.', 'Протягивай кабель сквозь отверстие, пока его конец не покажется с другой стороны.'],
-        ['Keep stirring until the sauce thickens.', 'Продолжай мешать, пока соус не загустеет.'],
-        ['I’ll wait until you get here.', 'Я подожду, пока ты не придёшь.']
+      section('Until: до времени или до события', 'До какого момента продолжается действие?', [
+        ['until six', 'до шести'],
+        ['until the end comes out', 'пока конец не покажется']
       ]),
-      section('Знакомые слова в новых сочетаниях', 'By then значит «к тому моменту». Not until значит «только тогда», не раньше. В отрицании until показывает, как долго ничего не происходило.', [
-        ['The tour starts at ten. Be at the entrance by then.', 'Экскурсия начинается в десять. К этому времени будь у входа.'],
-        ['We didn’t hear back until Wednesday.', 'Мы получили ответ только в среду.']
+      section('By noon или by then?', 'Срок тот же. В первом примере мы его называем. Во втором он уже понятен из предыдущей фразы.', [
+        ['Send it by noon.', 'Отправь это к полудню.'],
+        ['The meeting starts at noon. Send it by then.', 'Встреча начинается в полдень. Отправь это к этому времени.']
       ])
     ],
     P16: [
@@ -1202,6 +1201,20 @@ window.GrammarCards = {
       ])
     ]
   };
+  const untilMore = [
+    section('Как сказать «пока не»', 'Если ждём, что событие произойдёт, после until не добавляем not. Если событие ещё впереди, здесь не ставим will.', [
+      ['comes out', 'показывается; выходит наружу'],
+      ['until you get here', 'пока ты не придёшь'],
+      ['I’ll wait until you get here.', 'Я подожду, пока ты не придёшь.'],
+      ['Feed the cable through the hole until the end comes out on the other side.', 'Протягивай кабель сквозь отверстие, пока его конец не покажется с другой стороны.'],
+      ['Keep stirring until the sauce thickens.', 'Продолжай мешать, пока соус не загустеет.']
+    ]),
+    section('До уже известного момента', 'Если момент уже назван, можно сослаться на него словом then.', [
+      ['until then', 'до тех пор; до того момента'],
+      ['I’ll wait until then.', 'Я подожду до тех пор.'],
+      ['We didn’t hear back until Wednesday.', 'Мы получили ответ только в среду.']
+    ])
+  ];
   for (const card of window.GrammarCards.blocks.time) {
     if (timeExamples[card.id]) card.sections = [
       {title:'Когда используем', text:card.id==='P10'?'In ставим с периодом или промежутком времени.':card.rule},
@@ -1210,6 +1223,7 @@ window.GrammarCards = {
     // Existing notes are folded into the examples to avoid showing them twice.
     if (['P10','P11','P12'].includes(card.id)) delete card.note;
     if(card.id==='P10')card.sections[1].fixedExpressions=['at night'];
+    if(card.id==='P15')card.optionalSections=untilMore;
   }
 })();
 

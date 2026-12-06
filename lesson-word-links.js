@@ -23,7 +23,15 @@
       ['at short notice','без предупреждения заранее | по просьбе в последний момент | с коротким сроком предупреждения','at such short notice',true],
       ['from time to time','время от времени | иногда','',true],
       ['since then','с тех пор','',true],
-      ['by then','к тому времени | к тому моменту','',true],
+      ['until six','до шести'],
+      ['until noon','до полудня'],
+      ['until then','до тех пор | до того момента | до этого времени'],
+      ['until the end comes out','пока конец не покажется | пока кончик не выйдет наружу'],
+      ['until you get here','пока ты не придёшь | пока ты не придешь | пока вы не придёте'],
+      ['until the sauce thickens','пока соус не загустеет'],
+      ['come out','выйти наружу | показаться | выходить наружу','comes out|came out'],
+      ['by noon','к полудню | не позднее полудня'],
+      ['by then','к тому времени | к тому моменту'],
       ['by the time','к тому моменту, когда | к тому времени, как'],
       ['before long','вскоре | скоро','',true],
       ['after all','всё-таки | всё же | в конце концов','',true],
@@ -102,11 +110,13 @@
       const ruleKey=word+'\n'+translation;
       if(!idByName.has(ruleKey)){
         idByName.set(ruleKey,entries.length);
-        entries.push({word,translation,meaningAliases,fixed,topicIds:[]});
+        entries.push({word,translation,meaningAliases,fixed,topicIds:[],forms:[]});
       }
       const id=idByName.get(ruleKey);
       entries[id].topicIds.push(topic);
-      for(const form of new Set([...(variantsOnly?[]:[word]),...variants.split('|').filter(Boolean)]))parts.push([form,id]);
+      const forms=variants.split('|').filter(Boolean);
+      entries[id].forms.push(...forms.filter(form=>!entries[id].forms.includes(form)));
+      for(const form of new Set([...(variantsOnly?[]:[word]),...forms]))parts.push([form,id]);
     }
     topics[topic]=parts.sort((a,b)=>b[0].length-a[0].length);
   }

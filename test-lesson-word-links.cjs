@@ -34,5 +34,11 @@ assert.deepEqual([...members(room).same],['Из уроков']);
 const search=window.testRuleWords.search('at short notice')[0];
 assert(search?.exact&&search.origins.includes('Предлоги времени'));
 for(const name of ['index.html','account.html','sw.js'])
- assert(fs.readFileSync(name,'utf8').includes('lesson-word-links.js?v=1'),name);
+ assert(fs.readFileSync(name,'utf8').includes('lesson-word-links.js?v=2'),name);
 console.log('Eight rule banks, all fixed-expression labels, search origins and course/personal vocabulary membership checked.');
+for(const [query,word] of [['until the end comes out','until the end comes out'],['until then','until then'],['until you get here','until you get here'],['comes out','come out']]){
+ const results=window.testRuleWords.search(query);
+ assert(results.some(result=>result.word===word&&result.exact&&result.origins.includes('Предлоги времени')),query);
+}
+folders.my.words.push({word:'comes out',translation:'показаться',personalVocab:true});
+assert.deepEqual([...members(byWord('come out')).same],['Личный словарь']);

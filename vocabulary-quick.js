@@ -212,6 +212,7 @@
       const hand=preferred.get(en),ruAlias=hand?.get(ru)?.label,queryAlias=hand?.get(qr)?.label;
       const hit=Math.max(score(en,et,q),score(ru,rt,qr),ruAlias?score(plain(ruAlias),tokens(plain(ruAlias)),qr):0,
         ruAlias&&ruAlias===queryAlias?5:0,
+        w.forms?.some(form=>head(form)===q)?5:0,
         ...(phrase?.aliases||[]).map(alias=>{const term=head(alias);return term===q?5:term.startsWith(q)&&q.includes(' ')?4:0;}),
         ...(phrase&&ru===plain(phrase.russian)?phrase.ruAliases:[]).map(alias=>{const term=plain(alias);return term===qr?5:term.startsWith(qr)?4:0;}));
       if(!hit)return;
@@ -573,9 +574,10 @@
     const comparable=ru=>plain(editedMeaning?.get(plain(ru))?.label||ru);
     const wanted=new Set(meanings.map(comparable));
     const sameSense=ru=>wanted.has(comparable(ru))||String(ru).split(/\s*;\s*/).some(part=>wanted.has(comparable(part)));
+    const spellings=new Set([base,...(w.forms||[]).map(canonical)]);
     const same=[],different=[];
     for(const [id,f] of destinations()){
-      const matches=(f.words||[]).filter(record=>record.word&&record.translation&&canonical(record.word)===base&&
+      const matches=(f.words||[]).filter(record=>record.word&&record.translation&&spellings.has(canonical(record.word))&&
         (owned(record,f)||!window.VocabularyImport.isExcluded(record)));
       if(matches.some(record=>sameSense(record.translation)))same.push(folderName(id,f));
       else if(matches.length)different.push(folderName(id,f));

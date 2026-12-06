@@ -44,7 +44,7 @@ assert(fs.existsSync(form.figure.src));
 assert.match(form.text,/После walk ставим того, кому объясняем/);
 assert.match(form.figure.captions[0][0],/walked me through the form/);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['vocabulary-quick.js?v=18','vocabulary-import.js?v=54.17.3','vocabulary-data.js?v=54.21','prepositions-of-movement-new.js?v=8'])
+ for(const asset of ['vocabulary-quick.js?v=19','vocabulary-import.js?v=54.17.3','vocabulary-data.js?v=54.21','prepositions-of-movement-new.js?v=8'])
   assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 const cable=lesson.exercises.find(q=>q.material.startsWith('Feed the cable'));
 assert.equal(cable.id,'prepositions-of-movement-new-29');
@@ -54,4 +54,4 @@ assert.equal(until[0],'пока');
 assert.match(until[3],/comes out без not/);
 assert.match(cable.translation,/пока его конец не покажется/);
 const rule=window.GrammarCards.blocks.time.find(c=>c.id==='P15');
-assert(rule.sections.some(s=>s.title==='Until: до времени или до события'&&s.examples.some(([en])=>en.includes('cable through the hole'))));
+assert(rule.optionalSections.some(s=>s.title==='Как сказать «пока не»'&&s.examples.some(([en])=>en.includes('cable through the hole'))));
