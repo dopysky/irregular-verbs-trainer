@@ -10741,3 +10741,35 @@ window.KOKORA_MOVEMENT_PHRASES = [
   aliases:[...(past?[past]:[]),...forms],ruAliases,note,example,exampleRu,section,sources:[]
 }));
 window.VOCABULARY_READY.push(...window.KOKORA_MOVEMENT_PHRASES);
+
+// Допустимые ответы для отдельных карточек без предложения.
+// В предложениях по-прежнему проверяется значение по контексту.
+window.KokoraRussianAnswerVariants = {
+  "VOC0015": {"word": "along", "translation": "вдоль", "answers": ["вдоль", "по"]},
+  "VOC0016": {"word": "all over", "translation": "повсюду", "answers": ["повсюду", "везде", "по всему", "по всей", "по всем"]},
+  "VOC0028": {"word": "opposite", "translation": "напротив", "answers": ["напротив", "противоположный"]},
+  "VOC0173": {"word": "at", "translation": "в; у — место или время по контексту", "answers": ["в", "у", "на", "около", "при"]},
+  "VOC0182": {"word": "everywhere", "translation": "повсюду", "answers": ["повсюду", "везде"]},
+  "VOC0184": {"word": "near", "translation": "около", "answers": ["около", "возле", "у", "рядом", "рядом с", "недалеко от", "вблизи"]},
+  "VOC0208": {"word": "on the right", "translation": "справа", "answers": ["справа", "с правой стороны", "по правую руку"]},
+  "VOC0209": {"word": "above", "translation": "над", "answers": ["над", "выше"]},
+  "VOC0214": {"word": "despite", "translation": "несмотря на", "answers": ["несмотря на", "невзирая на", "вопреки"]},
+  "VOC0221": {"word": "over there", "translation": "вон там", "answers": ["вон там", "там"]},
+  "VOC0226": {"word": "far", "translation": "далеко", "answers": ["далеко", "вдали"]},
+  "VOC0249": {"word": "throughout", "translation": "на протяжении всего", "answers": ["на протяжении всего", "на протяжении всей", "на протяжении всех", "в течение всего", "в течение всей", "в течение всех", "по всему", "по всей", "по всем"]},
+  "VOC0250": {"word": "within", "translation": "в пределах", "answers": ["в пределах", "внутри", "в течение"]},
+  "VOC0251": {"word": "by", "translation": "не позднее — крайний срок", "answers": ["не позднее", "к", "ко", "до"]},
+  "VOC0252": {"word": "until", "translation": "до — продолжение до момента", "answers": ["до", "вплоть до", "пока", "пока не"]},
+  "VOC0253": {"word": "since", "translation": "с — начальный момент", "answers": ["с", "со", "с тех пор как"]},
+  "VOC0254": {"word": "during", "translation": "во время", "answers": ["во время", "в течение", "на протяжении"]},
+  "VOC0255": {"word": "on", "translation": "на — поверхность; с днями и датами", "answers": ["на", "в", "во", "по"]},
+  "VOC0259": {"word": "next to", "translation": "рядом с", "answers": ["рядом с", "рядом", "возле", "около", "у", "бок о бок с"]},
+  "VOC0260": {"word": "under", "translation": "под", "answers": ["под", "ниже"]},
+  "VOC0261": {"word": "behind", "translation": "позади", "answers": ["позади", "за", "сзади"]},
+  "VOC0262": {"word": "in front of", "translation": "перед", "answers": ["перед", "впереди"]},
+  "VOC0301": {"word": "through", "translation": "через", "answers": ["через", "сквозь"]},
+  "VOC0321": {"word": "away", "translation": "прочь", "answers": ["прочь", "подальше"]},
+  "VOC0325": {"word": "side", "translation": "сторона", "answers": ["сторона", "бок"]},
+  "VOC0376": {"word": "below", "translation": "внизу", "answers": ["внизу", "ниже", "под"]},
+  "VOC0383": {"word": "around", "translation": "вокруг", "answers": ["вокруг", "кругом"]},
+};

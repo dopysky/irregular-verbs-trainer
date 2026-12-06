@@ -5,10 +5,22 @@ assert(!accepts({answers:['ёлка']},'елки'));
 for(const file of ['app.js','app-account-test.js']){
  const src=fs.readFileSync(file,'utf8');
  const get=n=>{const a=src.indexOf('function '+n+'('),b=src.indexOf('\nfunction ',a+1);assert(a>=0&&b>a);return src.slice(a,b)};
- const c={};vm.createContext(c);for(const n of ['normalize','acceptsWordMeaning','folderModes'])vm.runInContext(get(n),c);
+ const c={window:{}};vm.createContext(c);vm.runInContext(fs.readFileSync('vocabulary-data.js','utf8'),c);for(const n of ['normalize','acceptsWordMeaning','folderModes'])vm.runInContext(get(n),c);
  assert(c.acceptsWordMeaning({translation:'ёлка'},'елка'));
  assert(!c.acceptsWordMeaning({translation:'ёлка'},'елки'));
  assert(c.acceptsWordMeaning({translation:'взволнованный; испытывающий тревогу'},'взволнованный'));
+ const deck=c.window.VOCABULARY_READY;
+ const preposition=word=>{const card=deck.find(w=>w.english===word&&w.block==='Предлоги и расположение');return {sourceCardId:card.id,word,translation:card.russian}};
+ const positives={at:['в','у','на','У.','в, у','у / в','в; у'],by:['к','до','не позднее'],until:['до','пока не'],since:['с','со'],on:['на','в'],near:['около','возле','рядом с'],through:['через','сквозь'],behind:['позади','за']};
+ for(const [w,answers] of Object.entries(positives))for(const a of answers)assert(c.acceptsWordMeaning(preposition(w),a),file+' should accept '+a+' for '+w);
+ for(const [w,a] of [['at','в, под'],['at','у дома'],['at','место или время по контексту'],['at',''],['at','в,'],['by','мимо'],['until','после'],['on','под']])assert(!c.acceptsWordMeaning(preposition(w),a),file+' should reject '+a+' for '+w);
+ assert(!c.acceptsWordMeaning({...preposition('at'),translation:'рядом'},'у'),'keeps an edited definition');
+ assert(!c.acceptsWordMeaning({word:'at',translation:'рядом'},'у'),'does not change a personal word by spelling alone');
+ for(const [id,v] of Object.entries(c.window.KokoraRussianAnswerVariants)){
+   const card=deck.find(w=>w.id===id);
+   assert.equal(card.english,v.word); assert.equal(card.russian,v.translation);
+   for(const a of v.answers)assert(c.acceptsWordMeaning(preposition(v.word),a));
+ }
  for(const folder of ['meaning-test','my'])assert(!c.folderModes(folder).includes('customListen'));
  assert(c.folderModes('irregular').includes('listen'));
  let focused=0;

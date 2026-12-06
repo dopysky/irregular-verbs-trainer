@@ -383,7 +383,18 @@ function planWordBatch(words,stats,step){
   return [...review.slice(0,reserve),...current.slice(0,10-reserve)];
 }
 function makeCustomItem(v,mode){return {v,mode,custom:true,hintLevel:0,letterForm:Math.random()<.5?'word':'cloze'}}
-function acceptsWordMeaning(v,value){const candidates=String(v.translation).split(v.verbNumber?/[,;]\s*/:/;\s*/);return normalize(value)===normalize(v.translation)||candidates.some(meaning=>normalize(value)===normalize(meaning));}
+function acceptsWordMeaning(v,value){
+  const answer=normalize(value),translation=normalize(v.translation);
+  if(!answer)return false;
+  const variants=window.KokoraRussianAnswerVariants?.[v.sourceCardId];
+  if(variants&&variants.word===v.word&&normalize(variants.translation)===translation){
+    const choices=variants.answers.map(normalize);
+    // Either one equivalent or a list of equivalents counts; an incorrect extra never does.
+    return answer===translation||answer.split(/[,;/]/).every(part=>choices.includes(normalize(part)));
+  }
+  const candidates=String(v.translation).split(v.verbNumber?/[,;]\s*/:/;\s*/);
+  return answer===translation||candidates.some(meaning=>normalize(meaning)===answer);
+}
 function customOptions(v,kind){const custom=state.customFolders||{};const folderWords=visibleFolderWords(selectedFolder).filter(x=>x.id!==v.id&&(kind!=='word'||normalize(x.translation)!==normalize(v.translation)));const source=kind==='word'?v.word:v.translation;const same=folderWords.map(x=>kind==='word'?x.word:x.translation);const irregular=shuffle(verbs).map(x=>kind==='word'?x.inf:x.ru);const pool=[];for(const x of shuffle(same.concat(irregular))){if(normalize(x)!==normalize(source)&&!pool.some(y=>normalize(y)===normalize(x)))pool.push(x);if(pool.length>=3)break}return [source,...pool]}
 function folderAchievementTarget(count){if(count<=5)return 4;if(count<=10)return 3;return 2}
 function folderPercent(folderId){
