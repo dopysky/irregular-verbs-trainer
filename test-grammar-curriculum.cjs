@@ -29,6 +29,11 @@ for(const t of window.TRAINING_TOPICS){
  }
 }
 const movement=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-of-movement-new');
+const charger=core.task(movement.exercises.find(q=>q.id==='prepositions-of-movement-new-37'),'full');
+for(const a of ['Pull charger out of backpack','Pull the charger out of your backpack','Take the charger out of the backpack','Pull the charger from the backpack'])assert(core.accepts(charger,a),a);
+for(const a of ['Pull the charger into the backpack','Put charger in backpack','Pull charger'])assert(!core.accepts(charger,a),a);
+assert.equal(charger.correctSentence,'Take the charger out of the backpack');
+
 assert.equal(movement.exercises.filter(q=>q.id.startsWith('movement-mix-')).length,12);
 assert.equal(movement.exercises.length,69);
 assert.equal(new Set(movement.exercises.map(q=>q.id)).size,69);

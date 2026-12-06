@@ -97,7 +97,7 @@ html[data-theme="dark"] body.unified-site{--ink:#f6effb;--sub:#b8abc6;--surface:
 .dinner-frames{display:none}
 .review-scene{width:min(100%,360px);margin-top:12px}
 #practice .question-with-hints{margin-bottom:8px}
-#practice :is(.question,.question-translation) .word-hint{display:inline;color:#7442af;background:none;border:0;border-radius:4px;min-height:0;padding:0;font:inherit;line-height:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.18em}
+#practice :is(.question,.question-translation) .word-hint{display:inline;color:#7442af;background:none;border:0;border-radius:4px;min-height:0;padding:0;font:inherit;line-height:inherit;text-decoration:none}
 html[data-theme="dark"] #practice :is(.question,.question-translation) .word-hint{color:#ceaaff}
 #practice :is(.question,.question-translation) .word-hint:focus-visible{outline-offset:2px}
 .practice-vocab-tip{display:block;color:var(--sub);font-size:12px;line-height:1.4;margin:-6px 0 10px}
@@ -248,8 +248,7 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 .rule-timeline-track>span:last-child{justify-self:end;padding-inline-start:4px}
 
 /* Quiet inline vocabulary controls keep the reading flow of the example. */
-#practice button.rule-word-link{appearance:none;display:inline;min-height:0;margin:0;padding:0;border:0;border-radius:2px;background:none;color:inherit;font:inherit;text-align:inherit;-webkit-tap-highlight-color:transparent;text-decoration:underline;text-decoration-color:var(--sub);text-decoration-style:dotted;text-underline-offset:.2em;cursor:pointer}
-#practice button.rule-word-link:hover{text-decoration-style:solid}
+#practice button.rule-word-link{appearance:none;display:inline;min-height:0;margin:0;padding:0;border:0;border-radius:2px;background:none;color:var(--accent);font:inherit;text-align:inherit;-webkit-tap-highlight-color:transparent;text-decoration:none;cursor:pointer}
 #practice button.rule-word-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
 .deadline-mini-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px}

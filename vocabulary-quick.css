@@ -135,3 +135,13 @@
 
 /* A quiet dictionary property, not an exercise instruction. */
 .vquick-irregular-note{display:block;color:var(--sub);font-size:11px!important;line-height:1.35;font-weight:400;margin:2px 0 0}
+
+#practice .word-hint-card .vquick-forms-link{display:block;width:auto;min-height:26px;margin:2px 0 0;padding:2px 0;font:inherit;font-size:12px;color:var(--accent);border:0;background:none;text-decoration:underline;text-underline-offset:.18em}
+.vquick-verb-details{font-size:13px;color:var(--sub)}
+.vquick-verb-details>summary{cursor:pointer;width:fit-content;color:var(--accent)}
+.vquick-verb-forms-content{min-width:0;margin:6px 0 0}
+.vquick-verb-forms-note{display:block;color:var(--sub);font-size:12px;line-height:1.4;margin-bottom:8px}
+.vquick-verb-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.vquick-verb-form{min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--page)}
+.vquick-verb-form dt{font-size:11px;color:var(--sub);line-height:1.35;overflow-wrap:anywhere}
+.vquick-verb-form dd{margin:4px 0 0;color:var(--ink);font-size:15px;font-weight:600;overflow-wrap:anywhere}

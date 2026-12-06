@@ -358,6 +358,23 @@
     if(!info)return null;
     const label=el('small','vquick-irregular-note',info.text);label.title=info.forms;return label;
   }
+  function verbFormsContent(info){
+    const box=el('div','vquick-verb-forms-content');
+    box.append(el('small','vquick-verb-forms-note','Уже есть в разделе «Неправильные глаголы». Добавлять туда ещё раз не нужно.'));
+    const grid=el('dl','vquick-verb-form-grid');
+    info.forms.split(' · ').forEach((value,i)=>{
+      const part=el('div','vquick-verb-form');
+      const term=el('dt','',['Начальная форма','Прошедшее','Третья форма'][i]);
+      const form=el('dd','',value);form.lang='en';
+      part.append(term,form);grid.append(part);
+    });
+    box.append(grid);return box;
+  }
+  function verbFormsDetails(info){
+    const details=el('details','vquick-verb-details');
+    details.append(el('summary','','Три формы'),verbFormsContent(info));
+    return details;
+  }
   function entry(w,showNotes=false,hint=null){
     const x=el('div','vquick-entry');
     const title=el('strong','',display(hint?.displayWord||w.word));title.lang='en';x.append(title);
@@ -395,6 +412,7 @@
     shell(editing?'Где хранится слово':'Куда добавить слово?');
     sheet.classList.add('vquick-picker');
     sheet.append(entry(w,!!w.showSenseNote));
+    const verbInfo=irregularLabel(w);if(verbInfo)sheet.append(verbFormsDetails(verbInfo));
     const selected=new Set(locate(w).map(x=>x.id));
     const options=categories().sort((a,b)=>a[1].name.localeCompare(b[1].name,'ru'));
     const byId=new Map(options);
@@ -576,6 +594,17 @@
   bindInlineSearch();
   function mountHint(card,w,spokenWord){
     card.querySelector('.vquick-hint-actions')?.remove();
+    card.querySelector('.vquick-forms-link')?.remove();
+    const verbInfo=irregularLabel(w);
+    if(verbInfo){
+      const forms=action('Три формы','Три формы','vquick-forms-link');
+      forms.setAttribute('aria-haspopup','dialog');
+      forms.onclick=()=>{
+        shell('Неправильные глаголы');
+        sheet.append(verbFormsContent(verbInfo));
+      };
+      card.querySelector('.word-hint-note').after(forms);
+    }
     const tools=el('div','vquick-hint-actions'),speaker=audio(spokenWord?{...w,word:spokenWord}:w),add=action('+','Добавить '+w.word+' в личный словарь');
     function update(){
       const saved=locate(w).length>0;
@@ -630,6 +659,7 @@
     shell(w.fixed?'Устойчивое выражение':'Перевод');
     const row=el('div','vquick-rule-entry');
     row.append(entry(w,false,hint),audio(hint?{...w,word:hint.displayWord}:w));sheet.append(row);
+    const verbInfo=irregularLabel(w);if(hint&&verbInfo)sheet.append(verbFormsDetails(verbInfo));
     if(same.length)sheet.append(el('p','vquick-rule-status','Уже в словаре: '+same.join(' · ')));
     else{
       if(different.length)sheet.append(el('p','vquick-rule-status','Другой перевод уже есть: '+different.join(' · ')));

@@ -128,6 +128,19 @@
     if(mode==='full')Object.assign(item,{full_translation_prompt:context,full_translation_answer:answer,full_translation_accepted_answers:answers.slice(1)});
     return item;
   });
+  // This lesson checks direction, not articles. Keep complete articles
+  // in the model answer; do not mark the right movement as a mistake.
+  const chargerPrompt=exercises.find(q=>q.id==='prepositions-of-movement-new-37');
+  const chargerVariants=['take','pull','get'].flatMap(verb=>['out of','from'].flatMap(prep=>
+    ['the charger','your charger','charger'].flatMap(object=>
+      ['the backpack','your backpack','backpack','the rucksack','your rucksack','rucksack']
+        .map(container=>verb+' '+object+' '+prep+' '+container))));
+  chargerPrompt.full_translation_accepted_answers=[...new Set([...chargerPrompt.full_translation_accepted_answers,...chargerVariants])];
+  chargerPrompt.word_hints=[
+    ['Вытащи','pull','вытаскивать','Здесь подходят pull или take.'],
+    ['зарядку','charger','зарядка','В полной фразе: the charger.'],
+    ['рюкзака','backpack','рюкзак','В полной фразе: the backpack или your backpack.']
+  ];
   exercises[28].instruction='Выбери только предлог движения';
   exercises[41].instruction='Впиши только предлог';
   exercises[41].study_expressions=[['fall into the wrong hands','попасть не в те руки']];

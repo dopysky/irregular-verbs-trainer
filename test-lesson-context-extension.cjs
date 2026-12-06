@@ -39,7 +39,7 @@ for(const t of window.TRAINING_TOPICS){
 assert.equal(number,65);
 assert(withExpressions>=24,withExpressions);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['lesson-context-extension.js?v=9','vocabulary-quick.js?v=22','topics.css?v=54.45'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+ for(const asset of ['lesson-context-extension.js?v=9','vocabulary-quick.js?v=23','topics.css?v=54.46'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 for(const file of ['index.html','account.html']){
  const html=fs.readFileSync(file,'utf8');
  assert(html.indexOf('prepositions-of-movement-new.js')<html.indexOf('lesson-context-extension.js'));
@@ -47,7 +47,7 @@ for(const file of ['index.html','account.html']){
 }
 const movement=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-of-movement-new');
 const extract=movement.exercises.find(q=>q.material.startsWith('Вытащи зарядку'));
-assert.deepEqual(Array.from(extract.word_hints.find(([x])=>x==='Вытащи')),['Вытащи','pull','тянуть, вытаскивать']);
+assert.deepEqual(Array.from(extract.word_hints.find(([x])=>x==='Вытащи')),['Вытащи','pull','вытаскивать','Здесь подходят pull или take.']);
 console.log(number+' new exercises in all eight blocks, '+withExpressions+' with saveable expressions.');
 
 const processExercise=movement.exercises.find(q=>q.id==='prepositions-of-movement-new-49');
