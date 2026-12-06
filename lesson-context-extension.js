@@ -356,21 +356,12 @@
       {
         "mode": "gap",
         "ru": "Оставайся на месте, пока я не вернусь.",
-        "en": "Stay put until I ___ back.",
-        "answers": [
-          "get",
-          "come",
-          "am",
-          "’m",
-          "'m"
-        ],
-        "explanation": "До момента возвращения действие продолжается. После until для будущего события здесь используют настоящее, а не will.",
+        "en": "Stay put ___ I get back.",
+        "answers": ["until","till"],
+        "explanation": "Оставайся на месте до моего возвращения. Until показывает, до какого события продолжается действие.",
         "hints": [
-          [
-            "Оставайся на месте",
-            "stay put",
-            "не уходить с места"
-          ]
+          ["Оставайся на месте","stay put","оставаться на месте"],
+          ["вернусь","get back","вернуться"]
         ],
         "expressions": [
           [
@@ -1439,23 +1430,18 @@
       },
       {
         "mode": "gap",
-        "ru": "Перед лекцией в зале никого не было",
-        "en": "There ___ anyone in the hall before the lecture",
+        "ru": "Сейчас в зале никого нет.",
+        "en": "There ___ anyone in the hall right now.",
         "answers": [
-          "wasn't",
-          "was not"
+          "isn't",
+          "is not"
         ],
-        "explanation": "С anyone в таком предложении нужно отрицание wasn't / was not: речь о прошлом и об отсутствии людей.",
+        "explanation": "Никого нет сейчас: there isn’t anyone.",
         "hints": [
           [
             "зале",
             "hall",
             "зал"
-          ],
-          [
-            "лекцией",
-            "lecture",
-            "лекция"
           ]
         ]
       },
@@ -1991,7 +1977,7 @@
   };
   const movement={
     'PM-R01':[
-      note('In или into?','In — уже внутри. Into — движение внутрь.',[['The kitten is in the room.','Котёнок уже в комнате.']]),
+      note('In или into?','In — уже внутри. Into — движение внутрь.',[['The blue ball is in the box.','Синий шар в коробке.']]),
       note('Войти или выйти из ситуации','Into и out of так же работают в переносном смысле.',[['get into trouble','попасть в беду'],['get out of trouble','выбраться из неприятностей']]),
       note('Попасть не в те руки','Устойчивое выражение. Fell — прошедшая форма fall.',[['The letter fell into the wrong hands.','Письмо попало не в те руки.']])
     ],
@@ -2000,9 +1986,9 @@
       note('Домой: без to','Go home — «идти домой».',[['I’m going home.','Я иду домой.']])
     ],
     'PM-R03':[note('Цены тоже идут вверх и вниз','Up — показатель растёт. Down — снижается.',[['Rent goes up every year.','Аренда дорожает каждый год.'],['The temperature went down after sunset.','После заката температура снизилась.']])],
-    'PM-R04':[note('On или onto?','On — уже на поверхности. Onto — движение на неё.',[['The kitten is on the sofa.','Котёнок уже на диване.']])],
+    'PM-R04':[note('On или onto?','On — уже на поверхности. Onto — движение на неё.',[['The chick is on the sofa.','Курочка сидит на диване.']])],
     'PM-R05':[
-      note('Пересечь сверху','Over — через препятствие сверху.',[['She climbed over the fence.','Она перелезла через забор.']]),
+      note('Пересечь сверху','Over — через препятствие сверху.',[['The horse is jumping over the hurdle.','Лошадь перепрыгивает через препятствие.']]),
       note('Come across','Устойчивое выражение: «случайно наткнуться».',[['I came across an old photo.','Я случайно наткнулась на старую фотографию.']])
     ],
     'PM-R06':[note('Around или past?','Around — вокруг. Past — мимо.',[['He walked around the tree.','Он обошёл дерево.'],['She walked past the café.','Она прошла мимо кафе.']])]
@@ -2041,4 +2027,1473 @@
       ...(q.full_translation_accepted_answers||q.accepted_alternatives||[]),...alternatives[q.id]
     ]));
   }
+})();
+
+/* Practice hints and answer variants reviewed against the tested grammar. */
+(() => {
+  const patch={
+  "exercises": {
+    "extra-context-comparison-01": {
+      "practiceFocus": "comparative-short",
+      "hints": [
+        [
+          "маршрут",
+          "route",
+          "маршрут"
+        ],
+        [
+          "вдоль реки",
+          "along the river",
+          "вдоль реки"
+        ]
+      ]
+    },
+    "extra-context-comparison-02": {
+      "practiceFocus": "superlative-most",
+      "hints": [
+        [
+          "раздела",
+          "section",
+          "раздел"
+        ]
+      ]
+    },
+    "extra-context-comparison-03": {
+      "practiceFocus": "superlative-least",
+      "hints": [
+        [
+          "изменить даты",
+          "change the dates",
+          "изменить даты"
+        ]
+      ]
+    },
+    "extra-context-comparison-04": {
+      "practiceFocus": "as-as-equality",
+      "hints": [
+        [
+          "уточни у Леи",
+          "check with someone",
+          "уточнить у кого-то"
+        ]
+      ]
+    },
+    "extra-context-comparison-05": {
+      "practiceFocus": "paired-comparatives",
+      "hints": [
+        [
+          "ремонт",
+          "repairs",
+          "ремонтные работы"
+        ]
+      ]
+    },
+    "extra-context-comparison-06": {
+      "practiceFocus": "comparative-more"
+    },
+    "extra-context-comparison-07": {
+      "practiceFocus": "paired-comparatives",
+      "extraAnswers": [
+        "The sooner we get started, the better",
+        "The earlier we get started, the better"
+      ]
+    },
+    "extra-context-comparison-08": {
+      "practiceFocus": "as-as-idiom",
+      "extraAnswers": [
+        "Let me know about this as soon as possible",
+        "Tell me about this as soon as possible",
+        "Please let me know about it as soon as you can",
+        "Please tell me about it as soon as you can",
+        "Please let me know about this as soon as possible",
+        "Let me know about this as soon as you can",
+        "Tell me about this as soon as you can"
+      ]
+    },
+    "extra-context-like-would-like-01": {
+      "practiceFocus": "feel-like-gerund"
+    },
+    "extra-context-like-would-like-02": {
+      "practiceFocus": "would-like-object"
+    },
+    "extra-context-like-would-like-03": {
+      "practiceFocus": "if-you-like"
+    },
+    "extra-context-like-would-like-04": {
+      "practiceFocus": "would-like-object"
+    },
+    "extra-context-like-would-like-05": {
+      "practiceFocus": "would-like-infinitive"
+    },
+    "extra-context-like-would-like-06": {
+      "practiceFocus": "feel-like-gerund"
+    },
+    "extra-context-like-would-like-07": {
+      "practiceFocus": "would-like-object",
+      "extraAnswers": [
+        "Would you like me to check if everything's all right",
+        "Would you like me to check if everything's alright",
+        "Would you like me to check whether everything is OK",
+        "Would you like me to check whether everything's OK",
+        "Do you want me to check if everything's OK",
+        "Do you want me to check if everything's all right",
+        "Shall I check if everything's OK",
+        "Would you like me to make sure everything's all right",
+        "Would you like me to make sure everything's OK"
+      ]
+    },
+    "extra-context-like-would-like-08": {
+      "practiceFocus": "if-you-like",
+      "extraAnswers": [
+        "If you like, we can put it off till tomorrow",
+        "If you like, we can put this off until tomorrow",
+        "If you like, we can postpone it until tomorrow",
+        "If you like, we can leave it until tomorrow",
+        "If you want to, we can put it off until tomorrow",
+        "We can leave it till tomorrow if you like",
+        "If you like, we can leave it till tomorrow",
+        "If you want, we can leave it until tomorrow",
+        "We can postpone it till tomorrow if you like"
+      ]
+    },
+    "extra-context-present-continuous-now-01": {
+      "practiceFocus": "временная ситуация",
+      "hints": [
+        [
+          "на этой неделе",
+          "this week",
+          "на этой неделе"
+        ]
+      ]
+    },
+    "extra-context-present-continuous-now-02": {
+      "practiceFocus": "постепенное изменение"
+    },
+    "extra-context-present-continuous-now-03": {
+      "practiceFocus": "фон в прошлом"
+    },
+    "extra-context-present-continuous-now-04": {
+      "practiceFocus": "одновременные процессы",
+      "hints": [
+        [
+          "службы поддержки",
+          "customer support",
+          "служба поддержки"
+        ],
+        [
+          "перезагружал роутер",
+          "restart the router",
+          "перезагружать роутер"
+        ]
+      ]
+    },
+    "extra-context-present-continuous-now-05": {
+      "practiceFocus": "порядок слов в вопросе"
+    },
+    "extra-context-present-continuous-now-06": {
+      "practiceFocus": "временная ситуация",
+      "extraAnswers": [
+        "I'm not currently dealing directly with clients",
+        "I'm not currently dealing with clients directly",
+        "I'm not currently dealing directly with customers",
+        "I'm not currently dealing with customers directly",
+        "I'm not dealing with clients directly at the moment",
+        "I'm not dealing with customers directly at the moment",
+        "At the moment, I'm not dealing directly with clients",
+        "At the moment, I'm not dealing directly with customers"
+      ]
+    },
+    "extra-context-present-continuous-now-07": {
+      "practiceFocus": "поведение сейчас",
+      "hints": [
+        [
+          "характере",
+          "personality",
+          "характер человека"
+        ]
+      ]
+    },
+    "extra-context-present-continuous-now-08": {
+      "practiceFocus": "фон в прошлом",
+      "extraAnswers": [
+        "It was raining when I stepped out of the house",
+        "When I stepped out of the house, it was raining"
+      ]
+    },
+    "extra-context-future-will-going-to-01": {
+      "practiceFocus": "решение сейчас"
+    },
+    "extra-context-future-will-going-to-02": {
+      "practiceFocus": "заранее принятое решение"
+    },
+    "extra-context-future-will-going-to-03": {
+      "practiceFocus": "отказ или невозможность"
+    },
+    "extra-context-future-will-going-to-04": {
+      "practiceFocus": "порядок слов в вопросе",
+      "hints": [
+        [
+          "в офис",
+          "to the office",
+          "в офис"
+        ]
+      ]
+    },
+    "extra-context-future-will-going-to-05": {
+      "practiceFocus": "прогноз по признаку",
+      "feedback": "Be going to подходит для прогноза по тому, что происходит на глазах. Здесь подлежащее that box можно заменить на it, поэтому выбираем is."
+    },
+    "extra-context-future-will-going-to-06": {
+      "practiceFocus": "обещание",
+      "extraAnswers": [
+        "No worries, I'll look after your dog",
+        "No worries, I'll take care of your dog",
+        "No worries, I'll watch your dog",
+        "I'll look after your dog, don't worry",
+        "I'll take care of your dog, don't worry"
+      ]
+    },
+    "extra-context-future-will-going-to-07": {
+      "practiceFocus": "заранее принятое решение"
+    },
+    "extra-context-future-will-going-to-08": {
+      "practiceFocus": "порядок слов в вопросе"
+    },
+    "extra-context-prepositions-place-01": {
+      "practiceFocus": "точка встречи"
+    },
+    "extra-context-prepositions-place-02": {
+      "practiceFocus": "транспорт"
+    },
+    "extra-context-prepositions-place-03": {
+      "practiceFocus": "среди группы",
+      "hints": [
+        [
+          "выделялось",
+          "stand out",
+          "выделяться, бросаться в глаза"
+        ],
+        [
+          "заявок",
+          "entry",
+          "заявка на конкурс"
+        ]
+      ]
+    },
+    "extra-context-prepositions-place-04": {
+      "practiceFocus": "место в очереди",
+      "hints": [
+        [
+          "коротали время",
+          "kill time",
+          "коротать время"
+        ],
+        [
+          "очереди",
+          "queue",
+          "очередь"
+        ]
+      ]
+    },
+    "extra-context-prepositions-place-05": {
+      "practiceFocus": "внутри предмета",
+      "hints": [
+        [
+          "Чувствуй себя как дома",
+          "make yourself at home",
+          "чувствовать себя как дома"
+        ],
+        [
+          "шкафу",
+          "cupboard",
+          "шкаф для посуды или вещей"
+        ]
+      ]
+    },
+    "extra-context-prepositions-place-06": {
+      "practiceFocus": "между ориентирами",
+      "hints": [
+        [
+          "аптеки",
+          "pharmacy",
+          "аптека"
+        ],
+        [
+          "почта",
+          "post office",
+          "почта, почтовое отделение"
+        ]
+      ]
+    },
+    "extra-context-prepositions-place-07": {
+      "practiceFocus": "точка или близость",
+      "extraAnswers": [
+        "There wasn't a soul near the entrance",
+        "No one was by the entrance",
+        "Nobody was by the entrance",
+        "No one was near the entrance",
+        "Nobody was near the entrance",
+        "There wasn't anyone by the entrance",
+        "There wasn't anybody by the entrance"
+      ]
+    },
+    "extra-context-prepositions-place-08": {
+      "practiceFocus": "напротив",
+      "extraAnswers": [
+        "We were seated opposite each other",
+        "We were seated across from each other",
+        "We were seated opposite one another",
+        "We were seated across from one another"
+      ]
+    },
+    "extra-context-there-is-there-are-01": {
+      "practiceFocus": "несчётное: есть место",
+      "hints": [
+        [
+          "папке",
+          "folder",
+          "папка"
+        ],
+        [
+          "листа",
+          "sheet",
+          "лист бумаги"
+        ]
+      ]
+    },
+    "extra-context-there-is-there-are-02": {
+      "practiceFocus": "отрицание: никого нет"
+    },
+    "extra-context-there-is-there-are-03": {
+      "practiceFocus": "нет смысла",
+      "hints": [
+        [
+          "ушёл",
+          "leave",
+          "уходить; о поезде — отправляться"
+        ]
+      ]
+    },
+    "extra-context-there-is-there-are-04": {
+      "practiceFocus": "нет необходимости"
+    },
+    "extra-context-there-is-there-are-05": {
+      "practiceFocus": "отрицание с несчётным"
+    },
+    "extra-context-there-is-there-are-06": {
+      "practiceFocus": "вопрос о наличии",
+      "hints": [
+        [
+          "выход",
+          "a way out",
+          "выход из сложной ситуации"
+        ]
+      ],
+      "extraAnswers": [
+        "Is there a way to resolve this situation?",
+        "Is there any way to resolve this situation?",
+        "Is there a way to solve this problem?",
+        "Is there any solution to this problem?"
+      ]
+    },
+    "extra-context-there-is-there-are-07": {
+      "practiceFocus": "вопрос о количестве",
+      "hints": [
+        [
+          "свободных",
+          "free",
+          "свободный, не занятый"
+        ],
+        [
+          "рабочих мест",
+          "desk",
+          "рабочее место, письменный стол"
+        ]
+      ]
+    },
+    "extra-context-there-is-there-are-08": {
+      "practiceFocus": "сообщение о присутствии",
+      "extraAnswers": [
+        "There is someone by the door",
+        "There's someone by the door",
+        "There is somebody by the door",
+        "There's somebody by the door",
+        "Someone is by the door",
+        "Someone's by the door",
+        "Somebody is by the door",
+        "Somebody's by the door"
+      ]
+    },
+    "prepositions-of-movement-new-1": {
+      "practiceFocus": "boundary"
+    },
+    "prepositions-of-movement-new-2": {
+      "practiceFocus": "boundary",
+      "hints": [
+        [
+          "выходит",
+          "climb",
+          "карабкаться; здесь: выбираться"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-3": {
+      "practiceFocus": "position"
+    },
+    "prepositions-of-movement-new-4": {
+      "practiceFocus": "destination"
+    },
+    "prepositions-of-movement-new-5": {
+      "practiceFocus": "direction",
+      "hints": [
+        [
+          "моста",
+          "bridge",
+          "мост"
+        ]
+      ],
+      "extraAnswers": [
+        "in the direction of"
+      ]
+    },
+    "prepositions-of-movement-new-6": {
+      "practiceFocus": "destination"
+    },
+    "prepositions-of-movement-new-7": {
+      "practiceFocus": "up-down"
+    },
+    "prepositions-of-movement-new-8": {
+      "practiceFocus": "up-down",
+      "hints": [
+        [
+          "спускается",
+          "walk",
+          "идти пешком"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-9": {
+      "practiceFocus": "up-down",
+      "extraAnswers": [
+        "He is going up the stairs",
+        "He's going up the stairs",
+        "He goes up the stairs",
+        "He is climbing the stairs",
+        "He's climbing the stairs",
+        "He climbs the stairs",
+        "He is climbing up the stairs",
+        "He's climbing up the stairs",
+        "He climbs up the stairs"
+      ]
+    },
+    "prepositions-of-movement-new-10": {
+      "practiceFocus": "surface",
+      "hints": [
+        [
+          "дивана",
+          "sofa",
+          "диван"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-11": {
+      "practiceFocus": "surface"
+    },
+    "prepositions-of-movement-new-12": {
+      "practiceFocus": "position"
+    },
+    "prepositions-of-movement-new-13": {
+      "practiceFocus": "crossing"
+    },
+    "prepositions-of-movement-new-14": {
+      "practiceFocus": "along"
+    },
+    "prepositions-of-movement-new-15": {
+      "practiceFocus": "along",
+      "extraAnswers": [
+        "She is going along the river",
+        "She's going along the river",
+        "She goes along the river"
+      ]
+    },
+    "prepositions-of-movement-new-16": {
+      "practiceFocus": "through",
+      "hints": [
+        [
+          "движется внутри",
+          "run",
+          "бежать"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-17": {
+      "practiceFocus": "past",
+      "hints": [
+        [
+          "Трамвай",
+          "tram",
+          "трамвай"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-18": {
+      "practiceFocus": "around"
+    },
+    "prepositions-of-movement-new-19": {
+      "practiceFocus": "through",
+      "hints": [
+        [
+          "через тоннель",
+          "tunnel",
+          "тоннель"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-20": {
+      "practiceFocus": "boundary",
+      "hints": [
+        [
+          "прежде чем",
+          "before",
+          "прежде чем"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-21": {
+      "practiceFocus": "boundary",
+      "hints": [
+        [
+          "Принтер",
+          "printer",
+          "принтер"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-22": {
+      "practiceFocus": "destination",
+      "extraAnswers": [
+        "I mailed a postcard to Lena",
+        "I mailed Lena a postcard",
+        "I posted a postcard to Lena",
+        "I posted Lena a postcard"
+      ]
+    },
+    "prepositions-of-movement-new-23": {
+      "practiceFocus": "surface",
+      "hints": [
+        [
+          "упал",
+          "fell",
+          "упал; прошедшая форма fall"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-24": {
+      "practiceFocus": "surface"
+    },
+    "prepositions-of-movement-new-25": {
+      "practiceFocus": "destination"
+    },
+    "prepositions-of-movement-new-26": {
+      "practiceFocus": "direction",
+      "hints": [
+        [
+          "погнал",
+          "blew",
+          "погнал, подул; прошедшая форма blow"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-27": {
+      "practiceFocus": "crossing",
+      "extraAnswers": [
+        "The wind took my ticket to the other side of the street",
+        "The wind swept my ticket to the other side of the street"
+      ]
+    },
+    "prepositions-of-movement-new-28": {
+      "practiceFocus": "along",
+      "hints": [
+        [
+          "дорожки",
+          "path",
+          "дорожка"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-29": {
+      "practiceFocus": "through",
+      "hints": [
+        [
+          "кабель",
+          "cable",
+          "кабель"
+        ]
+      ],
+      "feedback": "Through the hole — сквозь отверстие, с одной стороны на другую. Until you can see it — «пока не увидишь его»: это про время, не про путь."
+    },
+    "prepositions-of-movement-new-30": {
+      "practiceFocus": "destination",
+      "hints": [
+        [
+          "Лифт",
+          "lift",
+          "лифт"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-31": {
+      "practiceFocus": "destination",
+      "hints": [
+        [
+          "Посылка",
+          "parcel",
+          "посылка"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-32": {
+      "practiceFocus": "past",
+      "hints": [
+        [
+          "не застряли",
+          "get stuck",
+          "застрять"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-33": {
+      "practiceFocus": "around",
+      "hints": [
+        [
+          "вокруг коробки",
+          "box",
+          "коробка"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-34": {
+      "practiceFocus": "destination"
+    },
+    "prepositions-of-movement-new-35": {
+      "practiceFocus": "through",
+      "hints": [
+        [
+          "поднялся",
+          "rose",
+          "поднялся; прошедшая форма rise"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-36": {
+      "practiceFocus": "up-down",
+      "hints": [
+        [
+          "свечи",
+          "candle",
+          "свеча"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-37": {
+      "practiceFocus": "boundary",
+      "extraAnswers": [
+        "Remove the charger from the backpack",
+        "Remove the charger from your backpack",
+        "Take the charger out of the bag"
+      ]
+    },
+    "prepositions-of-movement-new-38": {
+      "practiceFocus": "position",
+      "hints": [
+        [
+          "почтового ящика",
+          "mailbox",
+          "почтовый ящик"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-39": {
+      "practiceFocus": "destination",
+      "extraAnswers": [
+        "Take the armchair from the kitchen to the living room",
+        "Take the armchair from the kitchen into the living room"
+      ]
+    },
+    "prepositions-of-movement-new-40": {
+      "practiceFocus": "change"
+    },
+    "prepositions-of-movement-new-41": {
+      "practiceFocus": "change",
+      "hints": [
+        [
+          "снизились",
+          "went",
+          "прошедшая форма go"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-42": {
+      "practiceFocus": "figurative-boundary",
+      "hints": [
+        [
+          "попало",
+          "fell",
+          "прошедшая форма fall; здесь не «упало»"
+        ]
+      ],
+      "feedback": "Fall into the wrong hands — «попасть не в те руки». Тут письмо не падает: оно оказывается у того, кому не должно было попасть. Fell — прошедшая форма fall."
+    },
+    "prepositions-of-movement-new-43": {
+      "practiceFocus": "figurative-boundary",
+      "hints": [
+        [
+          "столкнулись",
+          "ran",
+          "прошедшая форма run; здесь не «побежали»"
+        ]
+      ],
+      "feedback": "Run into a problem — «столкнуться с проблемой»: не бежать, а неожиданно обнаружить проблему. Ran — прошедшая форма run."
+    },
+    "prepositions-of-movement-new-44": {
+      "practiceFocus": "figurative-through",
+      "hints": [
+        [
+          "период",
+          "period",
+          "период"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-45": {
+      "practiceFocus": "crossing",
+      "extraAnswers": [
+        "The news got around the whole school",
+        "The news went around the whole school",
+        "The news spread all around the school"
+      ]
+    },
+    "prepositions-of-movement-new-46": {
+      "practiceFocus": "transition",
+      "hints": [
+        [
+          "к следующему вопросу",
+          "the next question",
+          "следующий вопрос"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-47": {
+      "practiceFocus": "figurative-boundary"
+    },
+    "prepositions-of-movement-new-48": {
+      "practiceFocus": "position",
+      "hints": [
+        [
+          "крыши",
+          "roof",
+          "крыша"
+        ]
+      ]
+    },
+    "prepositions-of-movement-new-49": {
+      "practiceFocus": "figurative-through",
+      "hints": [
+        [
+          "по шагам",
+          "step by step",
+          "шаг за шагом"
+        ]
+      ],
+      "feedback": "Walk someone through — «объяснить кому-то шаг за шагом». Представь, что ведёшь человека от первого шага к последнему. Никто никуда не идёт."
+    },
+    "extra-context-prepositions-of-movement-new-01": {
+      "practiceFocus": "figurative-across",
+      "hints": [
+        [
+          "случайно",
+          "by chance",
+          "случайно"
+        ]
+      ]
+    },
+    "extra-context-prepositions-of-movement-new-02": {
+      "practiceFocus": "figurative-boundary"
+    },
+    "extra-context-prepositions-of-movement-new-03": {
+      "practiceFocus": "around",
+      "hints": [
+        [
+          "напрямую",
+          "directly",
+          "напрямую"
+        ]
+      ]
+    },
+    "extra-context-prepositions-of-movement-new-04": {
+      "practiceFocus": "over",
+      "hints": [
+        [
+          "стену",
+          "wall",
+          "стена"
+        ]
+      ]
+    },
+    "extra-context-prepositions-of-movement-new-05": {
+      "practiceFocus": "direction",
+      "hints": [
+        [
+          "микрофону",
+          "microphone",
+          "микрофон"
+        ]
+      ]
+    },
+    "extra-context-prepositions-of-movement-new-06": {
+      "practiceFocus": "surface",
+      "hints": [
+        [
+          "плиты",
+          "stove",
+          "плита"
+        ]
+      ]
+    },
+    "extra-context-prepositions-of-movement-new-07": {
+      "practiceFocus": "along",
+      "extraAnswers": [
+        "I walked along the seaside",
+        "I went for a walk along the shore by the sea"
+      ]
+    },
+    "extra-context-prepositions-of-movement-new-08": {
+      "practiceFocus": "figurative-review",
+      "hints": [
+        [
+          "На встрече",
+          "at the meeting",
+          "на встрече"
+        ]
+      ]
+    }
+  },
+  "links": {
+    "comparison": [
+      [
+        "take your time",
+        "не торопиться",
+        ""
+      ],
+      [
+        "get something out of the way",
+        "разделаться с чем-то, чтобы оно больше не мешало",
+        "get it out of the way"
+      ],
+      [
+        "check with someone",
+        "уточнить у кого-то",
+        "check with Lea"
+      ],
+      [
+        "in fact",
+        "на самом деле",
+        ""
+      ]
+    ],
+    "like-would-like": [
+      [
+        "call it a day",
+        "закончить на сегодня",
+        "calling it a day"
+      ],
+      [
+        "start over",
+        "начать сначала",
+        ""
+      ],
+      [
+        "take a break",
+        "сделать перерыв",
+        ""
+      ],
+      [
+        "put something off",
+        "отложить что-то",
+        "put it off|put this off"
+      ]
+    ],
+    "present-continuous-now": [
+      [
+        "keep an eye on",
+        "присматривать за | следить за",
+        "keeping an eye on|kept an eye on"
+      ],
+      [
+        "get through to",
+        "дозвониться до",
+        "getting through to|got through to"
+      ],
+      [
+        "deal with",
+        "иметь дело с | работать с",
+        "dealing with|dealt with"
+      ]
+    ],
+    "future-will-going-to": [
+      [
+        "keep in touch",
+        "поддерживать связь",
+        "keeping in touch|kept in touch"
+      ],
+      [
+        "watch out",
+        "берегись | осторожно",
+        ""
+      ],
+      [
+        "stick to a budget",
+        "придерживаться бюджета",
+        "stick to my budget|stick to our budget"
+      ]
+    ],
+    "prepositions-place": [
+      [
+        "stand out",
+        "выделяться, бросаться в глаза",
+        "stood out|stands out"
+      ],
+      [
+        "not a soul",
+        "ни души",
+        ""
+      ]
+    ],
+    "there-is-there-are": [
+      [
+        "sort out",
+        "уладить, разобраться",
+        "sorted it out|sort it out"
+      ],
+      [
+        "a way out",
+        "выход из сложной ситуации",
+        ""
+      ]
+    ],
+    "prepositions-of-movement-new": [
+      [
+        "voice message",
+        "голосовое сообщение",
+        "voice messages"
+      ],
+      [
+        "book club",
+        "книжный клуб",
+        "book clubs"
+      ],
+      [
+        "go over something",
+        "просмотреть, проверить",
+        "go over the list|went over the list|go over the plan|went over the plan"
+      ],
+      [
+        "turn into something",
+        "превратиться во что-либо",
+        "turn into a book club|turned into a book club"
+      ],
+      [
+        "battery use",
+        "расход батареи",
+        "battery usage"
+      ],
+      [
+        "fall into the wrong hands",
+        "попасть не в те руки",
+        "fell into the wrong hands|falls into the wrong hands"
+      ],
+      [
+        "walk someone through",
+        "пошагово объяснить или показать",
+        "walk me through|walk you through|walked me through|walked you through"
+      ],
+      [
+        "come across something",
+        "наткнуться на что-либо, случайно найти",
+        "came across an old voice message|come across an old voice message"
+      ],
+      [
+        "go down",
+        "снижаться, уменьшаться",
+        "went down|going down|goes down"
+      ],
+      [
+        "go up",
+        "расти, повышаться",
+        "went up|going up|goes up"
+      ]
+    ]
+  },
+  "additions": [
+    {
+      "id": "movement-mix-01",
+      "mode": "choice",
+      "practiceFocus": "through",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "The signal goes ___ the glass.",
+      "translation": "Сигнал проходит сквозь стекло, а не обходит его.",
+      "answer": "through",
+      "answers": [
+        "through"
+      ],
+      "options": [
+        "through",
+        "around",
+        "past"
+      ],
+      "choice_feedback": {
+        "around": "Around — в обход стекла.",
+        "past": "Past — мимо стекла."
+      },
+      "feedback_explanation": "Сигнал проходит прямо через толщу стекла: through.",
+      "correct_sentence": "The signal goes through the glass.",
+      "correct_display": "The signal goes through the glass.",
+      "word_hints": [
+        [
+          "Сигнал",
+          "signal",
+          "сигнал"
+        ]
+      ],
+      "explain_skip": true
+    },
+    {
+      "id": "movement-mix-02",
+      "mode": "choice",
+      "practiceFocus": "figurative-through",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "Can I walk you ___ the settings?",
+      "translation": "Могу я пошагово показать тебе настройки?",
+      "answer": "through",
+      "answers": [
+        "through"
+      ],
+      "options": [
+        "across",
+        "through",
+        "past"
+      ],
+      "choice_feedback": {
+        "across": "Across — с одной стороны на другую в пространстве.",
+        "past": "Past — мимо."
+      },
+      "feedback_explanation": "Walk someone through — показать кому-то, что делать, шаг за шагом.",
+      "correct_sentence": "Can I walk you through the settings?",
+      "correct_display": "Can I walk you through the settings?",
+      "word_hints": [
+        [
+          "настройки",
+          "settings",
+          "настройки"
+        ]
+      ],
+      "explain_skip": true,
+      "study_expressions": [
+        [
+          "walk someone through",
+          "пошагово объяснить или показать"
+        ]
+      ]
+    },
+    {
+      "id": "movement-mix-03",
+      "mode": "choice",
+      "practiceFocus": "over",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "The drone flies ___ the wires.",
+      "translation": "Дрон летит поверх проводов и не касается их.",
+      "answer": "over",
+      "answers": [
+        "over"
+      ],
+      "options": [
+        "through",
+        "under",
+        "over"
+      ],
+      "choice_feedback": {
+        "through": "Through — сквозь или между проводами.",
+        "under": "Under — под проводами."
+      },
+      "feedback_explanation": "Over здесь значит «над»: дрон летит выше проводов.",
+      "correct_sentence": "The drone flies over the wires.",
+      "correct_display": "The drone flies over the wires.",
+      "word_hints": [
+        [
+          "проводов",
+          "wires",
+          "провода"
+        ]
+      ],
+      "explain_skip": true
+    },
+    {
+      "id": "movement-mix-04",
+      "mode": "choice",
+      "practiceFocus": "figurative-review",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "Let’s go ___ the list again before we send it.",
+      "translation": "Давай ещё раз проверим список перед отправкой.",
+      "answer": "over",
+      "answers": [
+        "over",
+        "through"
+      ],
+      "options": [
+        "over",
+        "past",
+        "off"
+      ],
+      "choice_feedback": {
+        "past": "Past — мимо, без проверки.",
+        "off": "Go off здесь не значит «проверить»."
+      },
+      "feedback_explanation": "Go over the list — ещё раз просмотреть и проверить список.",
+      "correct_sentence": "Let’s go over the list again before we send it.",
+      "correct_display": "Let’s go over the list again before we send it.",
+      "word_hints": [
+        [
+          "список",
+          "list",
+          "список"
+        ]
+      ],
+      "explain_skip": true,
+      "study_expressions": [
+        [
+          "go over something",
+          "просмотреть, проверить"
+        ]
+      ]
+    },
+    {
+      "id": "movement-mix-05",
+      "mode": "choice",
+      "practiceFocus": "crossing",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "The magnet slid ___ the table from one edge to the other.",
+      "translation": "Магнит скользнул по столу с одного края на другой.",
+      "answer": "across",
+      "answers": [
+        "across"
+      ],
+      "options": [
+        "off",
+        "across",
+        "around"
+      ],
+      "choice_feedback": {
+        "off": "Off — со стола. Магнит не упал.",
+        "around": "Around — вокруг стола."
+      },
+      "feedback_explanation": "Across — поперёк поверхности, от одного края до другого.",
+      "correct_sentence": "The magnet slid across the table from one edge to the other.",
+      "correct_display": "The magnet slid across the table from one edge to the other.",
+      "word_hints": [
+        [
+          "скользнул",
+          "slid",
+          "скользнул; прошедшая форма slide"
+        ],
+        [
+          "края",
+          "edge",
+          "край"
+        ]
+      ],
+      "explain_skip": true
+    },
+    {
+      "id": "movement-mix-06",
+      "mode": "choice",
+      "practiceFocus": "figurative-across",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "I came ___ an old voice message.",
+      "translation": "Я случайно наткнулась на старое голосовое сообщение.",
+      "answer": "across",
+      "answers": [
+        "across"
+      ],
+      "options": [
+        "into",
+        "along",
+        "across"
+      ],
+      "choice_feedback": {
+        "into": "Come into не значит «случайно найти».",
+        "along": "Along — вдоль, а come along здесь не подходит."
+      },
+      "feedback_explanation": "Come across — случайно найти то, что не искали.",
+      "correct_sentence": "I came across an old voice message.",
+      "correct_display": "I came across an old voice message.",
+      "word_hints": [
+        [
+          "голосовое сообщение",
+          "voice message",
+          "голосовое сообщение"
+        ]
+      ],
+      "explain_skip": true,
+      "study_expressions": [
+        [
+          "come across something",
+          "случайно найти, наткнуться"
+        ]
+      ]
+    },
+    {
+      "id": "movement-mix-07",
+      "mode": "choice",
+      "practiceFocus": "boundary",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "The ball rolled ___ the empty box and stayed there.",
+      "translation": "Мяч закатился в пустую коробку и остался внутри.",
+      "answer": "into",
+      "answers": [
+        "into"
+      ],
+      "options": [
+        "into",
+        "out",
+        "past"
+      ],
+      "choice_feedback": {
+        "out": "Out — наружу, а мяч оказался внутри.",
+        "past": "Past — мимо коробки."
+      },
+      "feedback_explanation": "Into показывает, что мяч был снаружи, а оказался внутри.",
+      "correct_sentence": "The ball rolled into the empty box and stayed there.",
+      "correct_display": "The ball rolled into the empty box and stayed there.",
+      "word_hints": [
+        [
+          "закатился",
+          "rolled",
+          "катился; прошедшая форма roll"
+        ]
+      ],
+      "explain_skip": true
+    },
+    {
+      "id": "movement-mix-08",
+      "mode": "choice",
+      "practiceFocus": "figurative-boundary",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "Our chat turned ___ a book club.",
+      "translation": "Наш чат превратился в клуб любителей книг.",
+      "answer": "into",
+      "answers": [
+        "into"
+      ],
+      "options": [
+        "onto",
+        "into",
+        "through"
+      ],
+      "choice_feedback": {
+        "onto": "Onto — на поверхность, не про превращение.",
+        "through": "Through — сквозь или по шагам."
+      },
+      "feedback_explanation": "Turn into — «превратиться в»: чат был одним, а стал другим.",
+      "correct_sentence": "Our chat turned into a book club.",
+      "correct_display": "Our chat turned into a book club.",
+      "word_hints": [
+        [
+          "клуб любителей книг",
+          "book club",
+          "книжный клуб"
+        ]
+      ],
+      "explain_skip": true,
+      "study_expressions": [
+        [
+          "turn into something",
+          "превратиться во что-либо"
+        ]
+      ]
+    },
+    {
+      "id": "movement-mix-09",
+      "mode": "choice",
+      "practiceFocus": "destination",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "Forward the voice message ___ Olya.",
+      "translation": "Перешли голосовое сообщение Оле.",
+      "answer": "to",
+      "answers": [
+        "to"
+      ],
+      "options": [
+        "from",
+        "past",
+        "to"
+      ],
+      "choice_feedback": {
+        "from": "From — от Оли, а сообщение отправляют ей.",
+        "past": "Past — мимо, не получатель."
+      },
+      "feedback_explanation": "To указывает получателя: сообщение отправляют Оле.",
+      "correct_sentence": "Forward the voice message to Olya.",
+      "correct_display": "Forward the voice message to Olya.",
+      "word_hints": [
+        [
+          "Перешли",
+          "forward",
+          "переслать"
+        ],
+        [
+          "голосовое сообщение",
+          "voice message",
+          "голосовое сообщение"
+        ]
+      ],
+      "explain_skip": true
+    },
+    {
+      "id": "movement-mix-10",
+      "mode": "choice",
+      "practiceFocus": "change",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "Sales went ___ from 30 to 50 orders.",
+      "translation": "Продажи выросли с 30 до 50 заказов.",
+      "answer": "up",
+      "answers": [
+        "up"
+      ],
+      "options": [
+        "up",
+        "down",
+        "out"
+      ],
+      "choice_feedback": {
+        "down": "Down — снизились, но здесь число стало больше.",
+        "out": "Went out не означает рост числа."
+      },
+      "feedback_explanation": "Go up — расти, повышаться: заказов стало больше.",
+      "correct_sentence": "Sales went up from 30 to 50 orders.",
+      "correct_display": "Sales went up from 30 to 50 orders.",
+      "word_hints": [
+        [
+          "заказов",
+          "orders",
+          "заказы"
+        ]
+      ],
+      "explain_skip": true,
+      "study_expressions": [
+        [
+          "go up",
+          "расти, повышаться"
+        ]
+      ]
+    },
+    {
+      "id": "movement-mix-11",
+      "mode": "choice",
+      "practiceFocus": "change",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "Battery use went ___ after the update.",
+      "translation": "После обновления расход батареи снизился.",
+      "answer": "down",
+      "answers": [
+        "down"
+      ],
+      "options": [
+        "up",
+        "down",
+        "out"
+      ],
+      "choice_feedback": {
+        "up": "Up — вырос, но здесь расход стал меньше.",
+        "out": "Went out не означает снижение расхода."
+      },
+      "feedback_explanation": "Go down — снижаться: теперь батарея расходуется медленнее.",
+      "correct_sentence": "Battery use went down after the update.",
+      "correct_display": "Battery use went down after the update.",
+      "word_hints": [
+        [
+          "расход батареи",
+          "battery use",
+          "расход батареи"
+        ],
+        [
+          "обновления",
+          "update",
+          "обновление"
+        ]
+      ],
+      "explain_skip": true,
+      "study_expressions": [
+        [
+          "go down",
+          "снижаться, уменьшаться"
+        ]
+      ]
+    },
+    {
+      "id": "movement-mix-12",
+      "mode": "choice",
+      "practiceFocus": "along",
+      "instruction": "Выбери только предлог или частицу",
+      "material": "The water runs ___ the edge of the roof.",
+      "translation": "Вода течёт вдоль края крыши, не переливаясь через него.",
+      "answer": "along",
+      "answers": [
+        "along"
+      ],
+      "options": [
+        "off",
+        "across",
+        "along"
+      ],
+      "choice_feedback": {
+        "off": "Off — с крыши. Вода пока не падает.",
+        "across": "Across — поперёк, а вода движется по линии края."
+      },
+      "feedback_explanation": "Along показывает путь вдоль линии, здесь — вдоль края крыши.",
+      "correct_sentence": "The water runs along the edge of the roof.",
+      "correct_display": "The water runs along the edge of the roof.",
+      "word_hints": [
+        [
+          "края",
+          "edge",
+          "край"
+        ],
+        [
+          "крыши",
+          "roof",
+          "крыша"
+        ]
+      ],
+      "explain_skip": true
+    }
+  ]
+};
+  const byId=new Map(window.TRAINING_TOPICS.flatMap(t=>t.exercises).map(q=>[q.id,q]));
+  for(const [id,p] of Object.entries(patch.exercises)){
+    const q=byId.get(id);if(!q)continue;
+    if(p.practiceFocus)q.practiceFocus=p.practiceFocus;
+    if(p.hints){
+      const hints=new Map((q.word_hints||[]).map(h=>[h[0],h]));
+      for(const h of p.hints)hints.set(h[0],h);
+      q.word_hints=[...hints.values()];
+    }
+    if(p.extraAnswers?.length){
+      if(q.mode==='full')q.full_translation_accepted_answers=[...new Set([...(q.full_translation_accepted_answers||q.accepted_alternatives||[]),...p.extraAnswers])];
+      else q.answers=[...new Set([...q.answers,...p.extraAnswers])];
+    }
+    if(p.feedback)q.feedback_explanation=p.feedback;
+  }
+  const motion=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-of-movement-new');
+  motion?.exercises.push(...patch.additions);
+  window.KokoraPracticeWordLinks=patch.links;
 })();

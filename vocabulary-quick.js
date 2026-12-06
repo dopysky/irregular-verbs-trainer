@@ -267,8 +267,11 @@
     const labels=new Map();
     const add=(name,score)=>{const label=norm(name);if(label)labels.set(label,Math.max(labels.get(label)||0,score));};
     const en=norm(w.word).replace(/^(a|an|the) /,''),ru=norm(w.translation);
-    for(const candidate of bank())if(key(candidate)===key(w))add(candidate.block,95);
-    add(w.block,90);
+    const lessonNames=new Set((window.TRAINING_TOPICS||[]).map(t=>norm(t.title)));
+    // A word used in an exercise does not belong to the exercise's grammar category.
+    const semanticSource=(name,score)=>{if(!lessonNames.has(norm(name)))add(name,score);};
+    for(const candidate of bank())if(key(candidate)===key(w))semanticSource(candidate.block,95);
+    semanticSource(w.block,90);
     if(/^(cat|cats|kitten|kittens|dog|dogs|puppy|puppies|rabbit|rabbits|hamster|hamsters)$/.test(en)||/^(кот|коты|кошка|кошки|котенок|котята|собака|собаки|щенок|щенки|кролик|кролики|хомяк|хомяки)$/.test(ru))add('Животные',100);
     if(/^(train station|bus stop|boarding pass|airport|railway station|ticket office)$/.test(en)){
       add('Движение и транспорт',90);add('Путешествия',80);

@@ -433,3 +433,10 @@ Object.assign(window.KokoraRuleMedia,{
     640
   ]
 });
+
+/* These existing approved scenes illustrate the same physical contrasts in the movement lesson. */
+Object.assign(window.KokoraRuleNoteArt,{
+  'PM-R01:0':{src:'assets/grammar/place/inside-outside.webp',alt:'Синий шар уже в коробке, коралловый рядом.',captions:[['The blue ball is in the box.','Синий шар в коробке.']],description:'Шар уже внутри, поэтому in. Если бы он закатился внутрь, мы бы сказали into.'},
+  'PM-R04:0':{src:'assets/grammar/place/on-couch.webp',alt:'Жёлтая курочка уже сидит на синем диване.',captions:[['The chick is on the sofa.','Курочка сидит на диване.']],description:'Курочка уже на диване, поэтому on. Onto показывает движение на поверхность.'},
+  'PM-R05:0':{src:'assets/grammar/place/horse-over-hurdle.webp',alt:'Лошадь перепрыгивает через перекладину.',captions:[['The horse is jumping over the hurdle.','Лошадь перепрыгивает через препятствие.']],description:'Лошадь пересекает препятствие сверху, поэтому over.'}
+});

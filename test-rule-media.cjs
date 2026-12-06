@@ -22,17 +22,21 @@ const sw=fs.readFileSync('sw.js','utf8');
 assert.match(sw,/r\.destination==='image'/);
 for(const [file,script] of [['index.html','topics.js'],['account.html','topics-account-test.js']]){
  const s=fs.readFileSync(file,'utf8');
- assert(s.indexOf('rule-media.js?v=2')>0&&s.indexOf('rule-media.js?v=2')<s.indexOf(script+'?v=54.48'),file);
+ assert(s.indexOf('rule-media.js?v=3')>0&&s.indexOf('rule-media.js?v=3')<s.indexOf(script+'?v=54.49'),file);
 }
 console.log(all.size+' scenes have dimensions; '+optimized+' optimized; '+old+' → '+newSize+' bytes.');
-assert.deepEqual(Object.keys(window.KokoraRuleNoteArt).sort(),['P14:0','P14:1','P14:2','P15:1','P15:2','P15:3']);
+const requiredArt=['P14:0','P14:1','P14:2','P15:1','P15:2','P15:3','PM-R01:0','PM-R04:0','PM-R05:0'];
+for(const key of requiredArt)assert(window.KokoraRuleNoteArt[key],key);
 for(const [key,figure] of Object.entries(window.KokoraRuleNoteArt)){
  const [card,index]=key.split(':');
- const topic=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-time');
- const rule=topic.cards.find(c=>c.id===card).visibleNotes[Number(index)];
+ const rule=window.TRAINING_TOPICS.flatMap(t=>t.cards).find(c=>c.id===card).visibleNotes[Number(index)];
  assert(figure.alt&&figure.description&&figure.captions.length===1,key);
- assert.equal(figure.captions[0].join(' / '),rule.examples[0].join(' / '),key);
- assert(fs.statSync(figure.src).size<200000,key);
+ assert(rule.examples.some(pair=>pair.join(' / ')===figure.captions[0].join(' / ')),key);
+ assert(fs.existsSync(figure.src),key);
  const [url,w,h]=window.KokoraRuleMedia[figure.src];
- assert.equal(url,figure.src);assert.equal(w,960);assert.equal(h,640);
+ assert(url&&w&&h);
+ if(figure.src.includes('/note-scenes/')){
+   assert(fs.statSync(figure.src).size<200000,key);
+   assert.equal(w,960);assert.equal(h,640);
+ }
 }

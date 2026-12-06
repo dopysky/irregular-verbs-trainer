@@ -39,6 +39,9 @@
       ['arrival','прибытие'], ['reception','стойка регистрации | ресепшен'],
       ['stir','помешивать | мешать','stirring'], ['thicken','густеть | загустевать','thickens'],
       ['take notes','делать заметки | записывать','took notes'],
+      ['stay put','оставаться на месте','',true],
+      ['get back','вернуться','gets back|got back'],
+      ['get back to someone','ответить кому-то | связаться с кем-то','get back to me|get back to you|get back to us'],
       ['be due','ожидаться по расписанию | быть назначенным на определённое время','is due|are due|was due'],
       ['be born','родиться','was born|were born'],
       ['delivery','доставка'],
@@ -135,51 +138,52 @@
   // Each ranked group contains equivalent names a learner might give a folder.
   const categoryProfiles={
     connective:[['Связки в речи','Служебные слова и связки','Связки'],['Готовые фразы','Разговорные выражения']],
-    time:[['Время и частота','Время и даты','Предлоги времени','Время']],
+    time:[['Время и частота','Время и даты','Время']],
     conversation:[['Общение и отношения','Общение','Разговорные выражения'],['Готовые фразы']],
-    phrases:[['Готовые фразы','Разговорные выражения'],['Общение и отношения']],
-    routine:[['Дом и бытовые дела','Дом и быт'],['Действия','Общие действия']],
+    phrases:[['Готовые фразы','Разговорные выражения']],
+    actions:[['Действия','Общие действия']],
     food:[['Еда и готовка','Кулинария']],
-    place:[['Место и направление','Предлоги и расположение','Предлоги'],['Движение и транспорт']],
-    travel:[['Движение и транспорт','Путешествия','Поездки'],['Место и направление']],
+    place:[['Место и направление','Предлоги и расположение','Предлоги']],
+    transport:[['Движение и транспорт','Транспорт','Поездки','Путешествия']],
     traffic:[['Выражения движения'],['Движение и транспорт','Движение']],
     feelings:[['Чувства и эмоции','Восприятие и чувства'],['Готовые фразы']],
     events:[['События и обстоятельства'],['Готовые фразы']],
-    work:[['Работа и профессии','Работа'],['Действия','Общие действия']],
-    technology:[['Техника и технологии','Технологии','Техника'],['Работа и профессии','Работа']],
-    things:[['Вещи и предметы','Дом и бытовые дела']],
+    work:[['Работа и профессии','Работа']],
+    technology:[['Техника и технологии','Технологии','Техника']],
+    things:[['Вещи и предметы','Дом и бытовые дела','Дом и быт']],
     clothes:[['Одежда и аксессуары','Одежда']],
     money:[['Деньги и покупки','Финансы']],
     description:[['Свойства и описание','Количество и сравнение','Описание']],
     discussion:[['Для обсуждения','Мысли и решения'],['Общение и отношения','Общение']],
-    learning:[['Учёба и язык','Учёба'],['Работа и профессии','Работа']]
+    learning:[['Учёба и язык','Учёба']]
   };
+  // Topic origins say where a word occurs, never where it belongs in a dictionary.
   const themed={
-    connective:['after all'],
-    time:['as soon as possible','at the moment','before long'],
-    conversation:['on the phone','let someone know','lend someone a hand','if you like'],
-    phrases:['as good as done','there is no point in','there is no need to'],
-    routine:['repair','shelf','drawer','come off','bend','go out','break out of a routine'],
-    food:['stir','thicken','until the sauce thickens'],
+    connective:['after all','in fact'],
+    time:['at night','in no time','on time','in time','at the same time','at the moment','at first','at last','on schedule','at short notice','from time to time','since then','until six','until noon','until then','until the end comes out','until you can see it','until you get here','by six','by noon','by then','by the time','from start to finish','be due','public holiday','as soon as possible','before long'],
+    conversation:['on the phone','let someone know','lend someone a hand','if you like','on hold','say goodbye','voice message','get through to','keep in touch','check with someone','watch out','get back to someone'],
+    phrases:['as good as done','there is no point in','there is no need to','take your time','call it a day','get something out of the way','not a soul'],
+    actions:['repair','come off','bend','make sure','recognise','go for a walk','hurry','take a break','start over','put something off','break out of a routine','keep an eye on','stay put','get back','deal with','stand out','sort out'],
+    food:['stir','thicken','until the sauce thickens','kettle'],
     clothes:['scarf'],
-    things:['lid','surface'],
-    place:['entrance','room','fence','come out'],
-    travel:['arrival','reception','tunnel','bridge','hurdle','climb','address'],
+    things:['lid','surface','shelf','drawer'],
+    place:['entrance','room','fence','address'],
+    transport:['arrival','delivery','board the plane','bike lane','van','courier','bridge','tunnel','reception'],
+    traffic:['come out','get there','hurdle','climb','go over something','turn into something','go down','go up'],
     feelings:['feel like doing something','go through a lot','go through a difficult period','get through a difficult period'],
-    events:['get into trouble','get out of trouble','in trouble','fall into the wrong hands','run into a problem','come across','spread through'],
-    work:['at work','print a copy','set up','form','walk someone through a process','read through'],
-    technology:['back up','microphone','setup'],
-    money:['affordable'],
+    events:['be born','get into trouble','get out of trouble','in trouble','fall into the wrong hands','run into a problem','come across','come across something','spread through','a way out'],
+    work:['at work','interview','prototype','be valid','paperwork','print a copy','set up','form','walk someone through a process','walk someone through','read through'],
+    technology:['back up','microphone','setup','buzz','go black','go out','update','turn off','upload','tab','charged','battery use'],
+    money:['affordable','stick to a budget'],
     description:['crowded','quiet'],
-    discussion:['argue','reconsider',"won't budge"],
-    learning:['take notes','move on to the next question']
+    discussion:['argue','reconsider',"won't budge",'speech'],
+    learning:['take notes','move on to the next question','book club']
   };
   const byWord=new Map(Object.entries(themed).flatMap(([group,words])=>words.map(word=>[word,group])));
-  const defaults={
-    'prepositions-place':'place','prepositions-time':'time',comparison:'description',
-    'like-would-like':'conversation','present-continuous-now':'routine','future-will-going-to':'routine',
-    'there-is-there-are':'phrases','prepositions-of-movement-new':'traffic'
-  };
+  for(const [topic,rows] of Object.entries(window.KokoraPracticeWordLinks||{})){
+    if(!definitions[topic])continue;
+    for(const row of rows)if(!definitions[topic].some(existing=>existing[0]===row[0]))definitions[topic].push(row);
+  }
   const idByName=new Map(),entries=[];
   const topics={};
   for(const [topic,rows] of [...Object.entries(definitions),[null,independent]]){
@@ -189,7 +193,7 @@
       const ruleKey=word+'\n'+translation;
       if(!idByName.has(ruleKey)){
         idByName.set(ruleKey,entries.length);
-        entries.push({word,translation,meaningAliases,fixed,topicIds:[],forms:[],categoryGroups:categoryProfiles[byWord.get(word)||defaults[topic]]});
+        entries.push({word,translation,meaningAliases,fixed,topicIds:[],forms:[],categoryGroups:categoryProfiles[byWord.get(word)]||[]});
       }
       const id=idByName.get(ruleKey);
       if(topic)entries[id].topicIds.push(topic);

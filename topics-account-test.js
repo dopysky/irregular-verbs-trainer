@@ -242,15 +242,17 @@
   }
   function practiceQueue(t,review=false,size=18){
     const all=views(t),now=Date.now(),step=learningStep();
-    if(!review&&t.id==='prepositions-time')return scheduler.selectMixedPracticeBatch(all,state.results,state.reviewV1,{now,step,size});
-    if(!review&&t.practiceBatch)return scheduler.selectPracticeBatch(all,state.results,state.reviewV1,Math.min(size,t.practiceBatch));
+    if(!review&&findTopic(t.id)){
+      const focusReserve=t.id==='prepositions-time'?['during','while']:t.id==='prepositions-of-movement-new'?['through','figurative-through']:[];
+      return scheduler.selectMixedPracticeBatch(all,state.results,state.reviewV1,{now,step,size:Math.min(size,t.practiceBatch||18),focusReserve});
+    }
     return scheduler.select(all,state.reviewV1,now,review,{balanceModes:true,step});
   }
   function start(t, review) {
     navigateHash(t.id);
     selectNav(t.id);
     const queue=practiceQueue(t,review);
-    if(!queue.length)return review?showReview(t.id,t.id!=='all'):t.practiceBatch||t.id==='prepositions-time'?showPracticeDone(t):detail(t);
+    if(!queue.length)return review?showReview(t.id,t.id!=='all'):showPracticeDone(t);
     session = { topic:t, queue, index:0, correct:0, answered:false, review:!!review };
     question();
   }
@@ -342,7 +344,7 @@
     const previous = state.results[q.id] || { attempts:0,correct:0 };
     state.results[q.id] = { ...previous,attempts:previous.attempts+1,correct:previous.correct+Number(ok),error:!ok,lastAnswer:Array.isArray(value)?value.join(' / '):value,updatedAt:new Date().toISOString() };
     state.reviewV1[q.id]=scheduler.record(state.reviewV1[q.id],{now:Date.now(),step:learningStep(),ok,hint:s.wordHelp});
-    if(!ok && (s.review||s.topic.id!=='prepositions-time') && s.queue.length-s.index-1>=3){const offset=4+Math.floor(Math.random()*3);s.queue.splice(Math.min(s.queue.length,s.index+offset),0,q);}
+    if(!ok && s.review && s.queue.length-s.index-1>=3){const offset=4+Math.floor(Math.random()*3);s.queue.splice(Math.min(s.queue.length,s.index+offset),0,q);}
     if(s.wordHelp)state.results[q.id].wordHelpAttempts=(previous.wordHelpAttempts||0)+1;
     save();
     if(!skipped)window.TrainingSound?.result(ok);
@@ -394,15 +396,14 @@
   }
   function showPracticeDone(t){
     page={kind:'practice-done',topic:t.id};session=null;
-    const time=t.id==='prepositions-time';
-    const title=time?'На сейчас заданий больше нет':'Все задания решены';
-    const note=time?'Ты уже видела все задания этого блока. Следующие повторы откроются после дальнейшей практики.':'Новых заданий в этом блоке пока нет. Пройденное доступно в разделе повторения.';
+    const title='На сейчас заданий больше нет';
+    const note='Ты уже видела все задания этого блока. Следующие повторы откроются после дальнейшей практики.';
     show(breadcrumb(t)+'<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>'+title+'</h2><p>'+note+'</p><div class="practice-actions">'+button('Пора повторить','review-start:'+t.id,true)+button('К правилам','topic:'+t.id)+'</div></section>');
   }
   function summary(){
     page={kind:'result'};
     const s=session;
-    const continuePractice=!s.review&&(s.topic.practiceBatch||s.topic.id==='prepositions-time')&&practiceQueue(s.topic).length>0;
+    const continuePractice=!s.review&&!!findTopic(s.topic.id)&&practiceQueue(s.topic).length>0;
     show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p><div class="practice-actions">${continuePractice?button('Продолжить практику','start:'+s.topic.id,true):''}${button('Пора повторить','review-start:'+(s.topic===legacyPrepositions?(exerciseVocabularyTopic(s,s.queue.at(-1))?.id||defaultTopic.id):s.topic.id),!continuePractice)}${button('К блокам','home')}</div></section>`);
   }
   function navigateHash(id) {

@@ -69,9 +69,9 @@
     }
     return chosen;
   }
-  // Ordinary time practice mixes mostly unseen scenarios with a small number of due reviews.
+  // Grammar practice mixes mostly unseen scenarios with a small number of due reviews.
   // Never bring a correct answer forward merely to fill the batch.
-  function selectMixedPracticeBatch(items,results,states,{now=Date.now(),step,size=18}={}){
+  function selectMixedPracticeBatch(items,results,states,{now=Date.now(),step,size=18,focusReserve=['during','while']}={}){
     const source=q=>q.source?.id||q.id;
     const known=q=>Boolean(states[q.id]||results[q.id]?.attempts||results[q.id]?.error);
     const seenSources=new Set(items.filter(known).map(source));
@@ -79,7 +79,8 @@
     const focus=q=>{
       if(q.source?.practiceFocus)return q.source.practiceFocus;
       const answer=String(q.answers?.[0]||'').trim().toLowerCase();
-      if(/^(at|in|on|during|while|before|after|by|until|till|for|since)$/.test(answer))return answer==='till'?'until':answer;
+      if(/^(at|in|on|during|while|before|after|by|until|till|for|since|into|out of|towards?|to|up|down|onto|off|across|along|through|past|around|over|under|between|behind|near)$/.test(answer))
+        return {till:'until',toward:'towards'}[answer]||answer;
       if(/^from(?:\s*\/\s*to)?$/.test(answer))return 'from-to';
       if(/^(on time|in time|by then|until then)$/.test(answer))return answer.replace(' then','');
       if(q.source?.rule_id==='P16')return answer.includes('during ')?'during':answer.includes('while ')?'while':q.source.rule_id;
@@ -100,7 +101,7 @@
       if(!reviewing){
         const newScenarios=pool.filter(q=>!seenSources.has(source(q)));
         if(newScenarios.length)pool=newScenarios;
-        const reserved=newCount===2?'during':newCount===6?'while':null;
+        const reserved=newCount===2?focusReserve[0]:newCount===(size<=10?4:6)?focusReserve[1]:null;
         if(reserved&&!focusCounts.has(reserved)){
           const relevant=pool.filter(q=>focus(q)===reserved);
           const contrasted=relevant.filter(q=>q.source?.practiceFocus===reserved);

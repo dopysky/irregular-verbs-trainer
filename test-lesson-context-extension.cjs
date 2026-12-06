@@ -7,7 +7,7 @@ load('lesson-context-extension');
 const core=require('./topics-core');
 let number=0,withExpressions=0;
 for(const t of window.TRAINING_TOPICS){
- const n=counts.get(t.id),added=t.exercises.slice(n);
+ const n=counts.get(t.id),added=t.exercises.slice(n).filter(q=>q.id.startsWith('extra-context-'));
  assert.equal(added.length,t.id==='prepositions-time'?9:8,t.id);
  assert.equal(new Set(t.exercises.map(q=>q.id)).size,t.exercises.length,t.id);
  assert.equal(new Set(added.map(e=>core.normalize(e.material))).size,added.length,t.id);
@@ -39,7 +39,7 @@ for(const t of window.TRAINING_TOPICS){
 assert.equal(number,65);
 assert(withExpressions>=24,withExpressions);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['lesson-context-extension.js?v=6','vocabulary-quick.js?v=20','topics.css?v=54.42'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+ for(const asset of ['lesson-context-extension.js?v=7','vocabulary-quick.js?v=21','topics.css?v=54.42'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 for(const file of ['index.html','account.html']){
  const html=fs.readFileSync(file,'utf8');
  assert(html.indexOf('prepositions-of-movement-new.js')<html.indexOf('lesson-context-extension.js'));
@@ -83,3 +83,9 @@ assert(onSchedule.word_hints.some(([,word])=>word==='go without a hitch'));
 assert(core.accepts(core.task(onSchedule),'on'));
 assert(movement.exercises.find(q=>q.id==='prepositions-of-movement-new-42').study_expressions.length>0);
 console.log('On-schedule terms remain in the vocabulary source data.');
+const waitForReturn=timeBank.find(q=>q.id==='extra-context-prepositions-time-05');
+assert.equal(core.task(waitForReturn).material,'Stay put ___ I get back');
+assert(core.accepts(core.task(waitForReturn),'until'));
+assert(core.accepts(core.task(waitForReturn),'till'));
+assert(!core.accepts(core.task(waitForReturn),'get'));
+assert(waitForReturn.word_hints.some(([,en])=>en==='get back'));
