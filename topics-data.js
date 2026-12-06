@@ -4335,13 +4335,20 @@ const isTime = exercise => exercise.id.startsWith('prepositions-time-') || origi
 const { blocks, exercises, feedback, wordHints, dinnerFeedback } = window.GrammarCards;
 const figuresByRule = new Map(Object.values(blocks).flat().map(card => [card.id, card.figures]));
 figuresByRule.set('P16', [...figuresByRule.get('P16'), ...dinnerFeedback]);
-const perfectExplanation = {
-  'prepositions-14': 'Я всё ещё живу здесь, поэтому используем Present Perfect: have lived.',
-  'prepositions-time-21': 'Он всё ещё здесь работает, поэтому используем Present Perfect: has worked.',
-  'prepositions-time-22': 'Я всё ещё её знаю, поэтому используем Present Perfect: have known.'
+// Keep the full-form view IDs for saved progress, but test only the time phrase.
+const shortTimeTranslation = {
+  'prepositions-14': {ru:'с 2020 года',en:'since 2020'},
+  'prepositions-time-21': {ru:'с 2022 года',en:'since 2022'},
+  'prepositions-time-22': {ru:'с детства',en:'since childhood'}
 };
+const musicLessonAnswers = [
+  'have music','have a music lesson','have music lessons','have the music lesson','have our music lesson',
+  'have music class','have a music class','have music classes','have the music class','have our music class'
+].flatMap(verb=>['on Tuesdays','every Tuesday','each Tuesday'].flatMap(day=>
+  ['We '+verb+' '+day, day+', we '+verb, day+' we '+verb]));
 // Equivalent ways to identify the same item in full-sentence translations.
 const extraFullAnswers = {
+  'prepositions-time-11': musicLessonAnswers,
   'comparison-5': ['This dress is the most expensive in the shop'],
   'comparison-context-17': ['This room is the smallest in the hotel'],
   'comparison-context-18': ['This bag is the biggest in the shop','This bag is the biggest in the store'],
@@ -4377,16 +4384,26 @@ function prepareExercises(block, existing) {
   return [...existing, ...exercises[block], ...added].map(exercise => {
     const data = feedback[exercise.id] || exercise;
     const figure = data.scene && figuresByRule.get(data.rule_id)?.find(image => image.src.endsWith('/' + data.scene));
-    const fullNote = perfectExplanation[exercise.id];
+    const short = shortTimeTranslation[exercise.id];
+    const hints = wordHints[exercise.id] || additionalWordHints[exercise.id];
     return {
       ...exercise,
       ...(extraFullAnswers[exercise.id] ? { full_translation_accepted_answers: [...(exercise.full_translation_accepted_answers || exercise.accepted_alternatives || []), ...extraFullAnswers[exercise.id]] } : {}),
       rule_id: data.rule_id,
       correct_display: exercise.correct_display || exercise.correct_sentence,
       feedback_explanation: data.feedback_explanation,
-      ...(fullNote ? { full_feedback_explanation: data.feedback_explanation + ' ' + fullNote } : {}),
+      ...(exercise.id==='prepositions-time-11' ? {
+        full_feedback_explanation: 'Music lesson тоже правильно. «По вторникам» означает регулярно: on Tuesdays или every Tuesday. Например: We have a music lesson on Tuesdays.'
+      } : {}),
+      ...(short ? {
+        full_translation_prompt: short.ru,
+        full_translation_answer: short.en,
+        full_translation_accepted_answers: [],
+        full_translation_instruction: 'Переведи короткую фразу на английский'
+      } : {}),
       ...(figure ? { feedback_image: { src: figure.src, alt: figure.alt } } : {}),
-      ...(wordHints[exercise.id] || additionalWordHints[exercise.id] ? { word_hints: wordHints[exercise.id] || additionalWordHints[exercise.id] } : {})
+      ...(hints ? { word_hints: short ? hints.filter(([word])=>short.ru.includes(word)) : exercise.id==='prepositions-time-11'
+        ? [['вторникам','Tuesday','вторник'],['урок музыки','music lesson','урок музыки']] : hints } : {})
     };
   });
 }

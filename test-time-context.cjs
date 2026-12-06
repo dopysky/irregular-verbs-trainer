@@ -59,3 +59,26 @@ const arrival=arrivalCard.timeSectionFigures[4];
 assert(fs.existsSync(arrival.src));
 assert.deepEqual(Array.from(arrival.captions[0]),['Show your ticket on arrival.','По прибытии покажи билет.']);
 assert.equal(arrivalCard.sections[4].title,'On + событие');
+const sincePrompts={
+ 'prepositions-14':['с 2020 года','since 2020','I have lived here ___ 2020'],
+ 'prepositions-time-21':['с 2022 года','since 2022','He has worked here ___ 2022'],
+ 'prepositions-time-22':['с детства','since childhood','I have known her ___ childhood']
+};
+for(const [id,[ru,en,readySentence]] of Object.entries(sincePrompts)){
+ const source=topic.exercises.find(q=>q.id===id);
+ const short=core.task(source,'full'),given=core.task(source);
+ assert.equal(short.id,id+'::full','keep the stored progress key');
+ assert.equal(short.material,ru);
+ assert.equal(short.instruction,'Переведи короткую фразу на английский');
+ assert(core.accepts(short,en));
+ assert(!core.accepts(short,en.replace('since','for')));
+ assert.equal(given.material,readySentence);
+ assert(core.accepts(given,'since'));
+ assert(!/present perfect/i.test(core.explanation(short)));
+}
+const music=topic.exercises.find(q=>q.id==='prepositions-time-11');
+const musicFull=core.task(music,'full');
+for(const a of ['We have a music lesson on Tuesdays','We have music lessons every Tuesday','We have the music lesson on Tuesdays','On Tuesdays, we have music class','Every Tuesday we have a music lesson'])assert(core.accepts(musicFull,a),a);
+for(const a of ['We have the music lesson on Tuesday','We have a music lesson on every Tuesday','We have a music lesson in Tuesdays'])assert(!core.accepts(musicFull,a),a);
+assert.match(core.explanation(musicFull),/Music lesson тоже правильно/);
+assert(core.accepts(core.task(music),'on'));
