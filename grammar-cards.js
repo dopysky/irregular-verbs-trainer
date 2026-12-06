@@ -1155,6 +1155,11 @@ window.GrammarCards = {
         ['Leave your keys at reception by noon.', 'Оставь ключи на стойке регистрации не позднее полудня.'],
         ['You can stay in the room until noon.', 'Ты можешь оставаться в номере до полудня.']
       ]),
+      section('Until: до времени или до события', 'После until можно назвать время (until six) или сказать, что должно произойти (until the end comes out). В первом случае это предлог, во втором он связывает две части предложения. Продолжай действие, пока событие не наступит. В русском «пока не» обычно есть «не», а в английском здесь оно не нужно: ждём, чтобы событие произошло. Если речь о будущем, после until обычно ставим настоящее время: until you get here, не until you will get here.', [
+        ['Feed the cable through the hole until the end comes out on the other side.', 'Протягивай кабель сквозь отверстие, пока его конец не покажется с другой стороны.'],
+        ['Keep stirring until the sauce thickens.', 'Продолжай мешать, пока соус не загустеет.'],
+        ['I’ll wait until you get here.', 'Я подожду, пока ты не придёшь.']
+      ]),
       section('Знакомые слова в новых сочетаниях', 'By then значит «к тому моменту». Not until значит «только тогда», не раньше. В отрицании until показывает, как долго ничего не происходило.', [
         ['The tour starts at ten. Be at the entrance by then.', 'Экскурсия начинается в десять. К этому времени будь у входа.'],
         ['We didn’t hear back until Wednesday.', 'Мы получили ответ только в среду.']

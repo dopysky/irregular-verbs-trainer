@@ -13,9 +13,31 @@
     [0, 'Письмо или сообщение может попасть куда-то не буквально: The email went into the spam folder — Письмо попало в папку «Спам». We ran into a problem while booking the tickets — При покупке билетов мы столкнулись с проблемой.'],
     [1, 'To и from указывают не только место, но и получателя и отправителя: This message is from Mia to Leo — Это сообщение от Мии для Лео. I sent Leo a message — Я отправила Лео сообщение; при таком порядке слов to не нужен.'],
     [2, 'Up и down могут описывать изменение числа: Rent goes up every year — Аренда дорожает каждый год. The temperature went down after sunset — После заката температура снизилась.'],
-    [5, 'Through бывает не про маршрут: We went through a lot last year — В прошлом году мы многое пережили. She walked me through the form — Она объяснила мне, как заполнить форму, шаг за шагом.']
+    [5, 'Through бывает не про маршрут: можно пройти через трудный период или провести кого-то через шаги задачи. Ниже видно, чем эти конструкции отличаются.']
   ];
   for (const [i,text] of nonLiteral) cards[i].sections.push({title:'Не только про движение',text});
+  cards[5].extraSections=[
+    {
+      title:'Через что мы «проходим»?',
+      text:'В прямом смысле through показывает путь внутри: можно пройти через тоннель. В переносном смысле вместо тоннеля представь период или процесс. Путь остаётся, но он состоит из событий или шагов, а не метров.',
+      examples:[['They walked through the tunnel.','Они прошли через тоннель.']]
+    },
+    {
+      title:'Go through: самому что-то переживать',
+      text:'В go through something сам человек проходит через ситуацию. В went through a lot слова a lot означают «многое», обычно о трудностях. Went — прошедшая форма go. Если важно подчеркнуть, что справились и трудный период позади, подойдёт get through.',
+      examples:[['We went through a lot last year.','В прошлом году мы многое пережили.'],['She’s going through a tough time right now.','Сейчас у неё непростой период.'],['We got through it together.','Мы вместе с этим справились.']]
+    },
+    {
+      title:'Walk someone through: объяснить человеку по шагам',
+      text:'Здесь она не идёт сама и никого не ведёт пешком: она помогает ему пройти все шаги. После walk ставим того, кому объясняем (me), а после through — то, что разбираем (the form). Она показала, что вписывать, а не обязательно заполнила анкету за него.',
+      examples:[['Can you walk me through the setup?','Можешь по шагам объяснить мне, как это настроить?']],
+      figure:{
+        src:base+'walk-through-a-form.webp',
+        alt:'Девушка показывает, какую строку анкеты заполнить следующей. Парень записывает ответ.',
+        captions:[['She walked me through the form.','Она объяснила мне, как заполнить форму, шаг за шагом.']]
+      }
+    }
+  ];
   const rows=[
     ['choice','Котёнок снаружи и входит в комнату','The kitten walks ___ the room',['into'],['into','out of','past'],'Into показывает движение внутрь',['Out of означает движение наружу','Past означает движение мимо']],
     ['gap','Котёнок выходит из коробки','The kitten climbs ___ the box',['out of'],null,'Out of показывает движение изнутри наружу'],
@@ -46,7 +68,7 @@
     ['choice','Ветер погнал пустой стаканчик в сторону двери. Он остановился на полпути','The wind blew the empty cup ___ the door, but it stopped halfway',['towards'],['towards','out of','through'],'Towards / toward указывает направление, даже если стаканчик не долетел до двери',['Out of: изнутри наружу, а не по направлению к двери','Through: сквозь дверь, но стаканчик до неё не добрался'],[['полпути','halfway','на полпути']]],
     ['full','Ветер унёс мой билет на другую сторону улицы','',['The wind blew my ticket across the street','The wind carried my ticket across the street','The wind blew my ticket to the other side of the street','The wind carried my ticket to the other side of the street','The wind swept my ticket across the street','The wind blew my ticket across the road','The wind carried my ticket across the road','The wind blew my ticket to the other side of the road','The wind carried my ticket to the other side of the road'],null,'Across показывает движение поперёк улицы. To the other side прямо называет место, где оказался билет.',null,[['унёс','blow','уносить ветром'],['билет','ticket']]],
     ['gap','Вода стекала по канавке вдоль дорожки','Water flowed ___ the channel beside the path',['along','down','through'],null,'Along подчёркивает путь вдоль канавки. Down и through тоже возможны: вниз по ней или по её руслу.',null,[['канавке','channel','канавка']]],
-    ['choice','Протяни кабель сквозь отверстие, чтобы конец оказался с другой стороны','Feed the cable ___ the hole until the end comes out on the other side',['through'],['through','past','around'],'Through показывает путь сквозь отверстие',['Past: мимо отверстия, без входа в него','Around: в обход отверстия'],[['отверстие','hole']]],
+    ['choice','Протягивай кабель сквозь отверстие, пока его конец не покажется с другой стороны','Feed the cable ___ the hole until the end comes out on the other side',['through'],['through','past','around'],'Through показывает, куда проходит кабель: сквозь отверстие. Until показывает, когда остановиться: продолжай тянуть, пока конец не покажется с другой стороны. По-английски здесь comes out без not.',['Past: мимо отверстия, без входа в него','Around: в обход отверстия'],[['отверстие','hole'],['пока','until','до тех пор, пока не','Продолжай тянуть до момента, когда покажется конец кабеля: the end — «конец», comes out — «показывается». По-русски «пока не покажется», но по-английски comes out без not.']]],
     ['gap','Лифт доставляет подносы с первого этажа на второй','The lift carries the trays ___ the first floor to the second floor',['from'],null,'В связке from X to Y предлог from показывает, откуда отправляются подносы',null,[['подносы','tray','поднос']]],
     ['choice','На ярлыке написали адрес получателя. Посылка должна попасть в Осло','Send the parcel ___ Oslo',['to'],['to','from','past'],'To называет пункт назначения',['From означало бы отправить из Осло','Past означало бы пронести мимо Осло'],[['ярлыке','label','ярлык']]],
     ['gap','Листья не застряли у решётки: их пронесло мимо неё','The leaves floated ___ the grate without touching it',['past','by','right past','right by'],null,'Past и by показывают движение мимо объекта; листья не прошли сквозь решётку',null,[['решётки','grate','решётка']]],
@@ -82,5 +104,11 @@
     if(mode==='full')Object.assign(item,{full_translation_prompt:context,full_translation_answer:answer,full_translation_accepted_answers:answers.slice(1)});
     return item;
   });
-  window.TRAINING_TOPICS.push({id:'prepositions-of-movement-new',title:'Предлоги движения',description:'Направление и путь',practiceBatch:10,words:['into','out of','towards','across','through'],cards,exercises});
+  const phraseTopics=[
+    ['Цифры растут и снижаются','Up и down описывают не только физическое движение. В прошедшем go превращается в went: go down → went down.'],
+    ['Не только про маршрут','Into, out of и to встречаются в устойчивых выражениях: можно столкнуться с проблемой, выйти из рутины или перейти к следующему вопросу.'],
+    ['Через период, шаги или пространство','Through может описывать трудный период, объяснение шаг за шагом или то, как новость разошлась по школе.']
+  ];
+  const lessonVocab=phraseTopics.map(([title,text],i)=>({title,text,vocabulary:(window.KOKORA_MOVEMENT_PHRASES||[]).filter(p=>p.section===i)}));
+  window.TRAINING_TOPICS.push({id:'prepositions-of-movement-new',title:'Предлоги движения',description:'Направление и путь',practiceBatch:10,lessonVocab,words:['into','out of','towards','across','through'],cards,exercises});
 })();

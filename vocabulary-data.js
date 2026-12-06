@@ -10721,3 +10721,23 @@ window.VOCABULARY_READY = [
     ]
   }
 ];
+
+/* Original Kokora examples, one learnable entry per expression. */
+window.KOKORA_MOVEMENT_PHRASES = [
+  ['01','go down','снижаться','went down',['goes down','going down','gone down'],['снизиться','снизились','снизилась','падать','упали'],'о цене, продажах или другом показателе','Sales went down by 10% in a month','Продажи снизились на 10% за месяц',0],
+  ['02','go up','расти','went up',['goes up','going up','gone up'],['выросли','поднялись','подорожали','повышаться'],'о ценах и числах','Ticket prices went up','Цены на билеты выросли',0],
+  ['03','run into a problem','столкнуться с проблемой','ran into a problem',['runs into a problem','running into a problem'],['столкнулись с проблемой','наткнуться на проблему'],'','We ran into a problem during the update','Во время обновления мы столкнулись с проблемой',1],
+  ['04','fall into the wrong hands','попасть не в те руки','fell into the wrong hands',['falls into the wrong hands','fallen into the wrong hands'],['попало не в те руки'],'','The letter fell into the wrong hands','Письмо попало не в те руки',1],
+  ['05','go through a difficult period','переживать непростой период','went through a difficult period',['going through a difficult period','go through a hard time','went through a hard time'],['переживать трудный период','переживать трудные времена'],'','The team is going through a difficult period','Команда переживает непростой период',2],
+  ['06','move on to the next question','перейти к следующему вопросу','moved on to the next question',['move on to','moved on to'],['переходим к следующему вопросу'],'','Let’s move on to the next question','Давай перейдём к следующему вопросу',1],
+  ['07','break out of a routine','вырваться из рутины','broke out of a routine',['break out of my routine','break out of your routine','break out of the routine'],['выйти из рутины','вырваться из привычного распорядка'],'','This book helped me break out of my routine','Эта книга помогла мне вырваться из рутины',1],
+  ['08','walk someone through a process','пошагово объяснить кому-то процесс','',['walk me through','walk you through','walked me through','walk me through the whole process','walk someone through','walk someone through a form','walked me through the form','she walked me through the form'],['провести через весь процесс','объяснить пошагово'],'','Can you walk me through the whole process step by step?','Можешь объяснить мне весь процесс шаг за шагом?',2],
+  ['09','spread through','распространяться по','',['spreads through','spreading through','spread through the school','spread through the whole school'],['разошлась по всей школе','распространилась по'],'например, о новости или слухе','The news spread through the whole school','Новость разошлась по всей школе',2],
+  ['10','go through a lot','многое пережить','went through a lot',['going through a lot','we went through a lot last year'],['многое пережили','через многое пройти'],'обычно о трудностях','We went through a lot last year','В прошлом году мы многое пережили',2],
+  ['11','get through a difficult period','пережить непростой период','got through a difficult period',['get through a tough time','got through a tough time','got through a difficult time'],['справиться с трудным периодом','пережить трудные времена'],'удалось справиться, период позади','We got through a difficult period together','Мы вместе справились с трудным периодом',2],
+  ['12','read through','прочитать целиком','',['reading through','read through the form','read through the instructions'],['прочитать до конца','прочитать от начала до конца'],'прочитать текст от начала до конца','Read through the instructions before you start','Прочитай инструкцию целиком, прежде чем начать',2]
+].map(([n,english,russian,past,forms,ruAliases,note,example,exampleRu,section])=>({
+  id:'KPM'+n,block:'Выражения движения',topicId:'prepositions-of-movement-new',english,russian,past,
+  aliases:[...(past?[past]:[]),...forms],ruAliases,note,example,exampleRu,section,sources:[]
+}));
+window.VOCABULARY_READY.push(...window.KOKORA_MOVEMENT_PHRASES);

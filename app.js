@@ -293,7 +293,7 @@ function visibleFolderWords(id){
   const records=group?group.words.split(' ').map(word=>verbs.find(v=>v.inf===word)).filter(Boolean).map(v=>({id:window.VerbVocabulary.wordId(v.n),verbNumber:v.n,preset:true})):window.VocabularyImport.visibleWords(state,id);
   const words=records.map(record=>window.VerbVocabulary.resolve(record,verbs,window.VocabularyPronunciation)).filter(Boolean);
   if(!folder?.managed&&!folder?.sourceBlock)return words;
-  const key=w=>[w.word,w.translation].map(x=>String(x??'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ')).join('\n');
+  const key=window.KokoraVocabQuick?.recordKey||(w=>[w.word,w.translation].map(x=>String(x??'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ')).join('\n'));
   const added=new Set(words.filter(w=>w.personalVocab).map(key));
   return words.filter(w=>w.personalVocab||!added.has(key(w)));
 }

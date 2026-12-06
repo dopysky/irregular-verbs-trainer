@@ -1,0 +1,57 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const roots={my:{name:'Личный словарь',words:[{id:'p1',word:'went down',translation:'снижаться',personalVocab:true}]}};
+const one={dataset:{},addEventListener(){},setAttribute(){},appendChild(){}};
+const verbs=[{inf:'go',ru:'идти',n:1},{inf:'run',ru:'бежать',n:2}];
+const window={KokoraVocabBridge:{verbs:()=>verbs,folders:()=>roots,destinations:()=>Object.entries(roots),root:()=>'my'}};
+const box=vm.createContext({window,document:{createElement:()=>({...one}),body:one,getElementById:()=>null}});
+const read=n=>fs.readFileSync(n+'.js','utf8');
+for(const n of ['vocabulary-frequency','vocabulary-data','vocabulary-search-extra','vocabulary-sense-groups','vocabulary-edited-senses','grammar-cards','new-exercises','topics-data','like-would-like','present-continuous-now','future-will-going-to','there-is-there-are','prepositions-of-movement-new'])vm.runInContext(read(n),box);
+vm.runInContext(read('vocabulary-quick').replace('  bindInlineSearch();','  window.testSearch={search,lessonLabels,locate};'),box);
+const a=window.testSearch;
+for(const q of ['went down','go down','снизились','WENT DOWN.']){
+ const result=a.search(q),row=result[0];
+ assert.equal(row.word,'go down',q);
+ assert.equal(row.exact,true,q);
+ assert.equal(row.options.length,1,q);
+ assert.equal(row.options[0].id,'p1','preserve existing alias and progress');
+ assert(row.origins.includes('Предлоги движения'),q);
+ assert(!result.some(x=>x.word==='went down'),q);
+}
+assert.equal(a.locate({word:'go down',translation:'снижаться'})[0].record.id,'p1');
+assert(a.lessonLabels('on time').includes('Предлоги времени'));
+assert(a.lessonLabels('during').includes('Предлоги времени'));
+assert(a.lessonLabels('tunnel').includes('Предлоги движения'));
+assert(a.lessonLabels('go').includes('Неправильные глаголы'));
+assert.equal(a.lessonLabels('greenhouse').length,0);
+const lesson=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-of-movement-new');
+assert.equal(lesson.lessonVocab.flatMap(s=>s.vocabulary).length,12);
+assert.equal(lesson.exercises.length,49,'preserve all existing exercise progress identifiers');
+const state={customFolders:{my:{name:'Личный словарь',words:[]}},myWordsFolder:'my'};
+const importer=require('./vocabulary-import');
+importer.apply(state,[],window.KOKORA_MOVEMENT_PHRASES);
+assert.equal(state.customFolders.my.words.length,0);
+const folder=Object.values(state.customFolders).find(x=>x.name==='Выражения движения');
+assert.equal(folder.words.length,12);
+assert(folder.words.some(w=>w.word==='go down'&&w.sourceCardId==='KPM01'));
+importer.apply(state,[],window.KOKORA_MOVEMENT_PHRASES);
+assert.equal(folder.words.length,12);
+console.log('Twelve expressions, exact EN/RU aliases, lesson origins, saved-record dedup and catalogue import verified.');
+assert.equal(a.search('went through a lot')[0].word,'go through a lot');
+assert.equal(a.search('walked me through the form')[0].word,'walk someone through a process');
+assert(a.lessonLabels('go through a lot').includes('Предлоги движения'));
+const form=lesson.cards.at(-1).extraSections.find(s=>s.figure);
+assert(fs.existsSync(form.figure.src));
+assert.match(form.text,/После walk ставим того, кому объясняем/);
+assert.match(form.figure.captions[0][0],/walked me through the form/);
+for(const file of ['index.html','account.html','sw.js'])
+ for(const asset of ['vocabulary-quick.js?v=15','vocabulary-import.js?v=54.17.3','vocabulary-data.js?v=54.20','prepositions-of-movement-new.js?v=6'])
+  assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+const cable=lesson.exercises.find(q=>q.material.startsWith('Feed the cable'));
+assert.equal(cable.id,'prepositions-of-movement-new-29');
+assert.equal(cable.answer,'through');
+const until=cable.word_hints.find(([,word])=>word==='until');
+assert.equal(until[0],'пока');
+assert.match(until[3],/comes out без not/);
+assert.match(cable.translation,/пока его конец не покажется/);
+const rule=window.GrammarCards.blocks.time.find(c=>c.id==='P15');
+assert(rule.sections.some(s=>s.title==='Until: до времени или до события'&&s.examples.some(([en])=>en.includes('cable through the hole'))));

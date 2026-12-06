@@ -195,3 +195,21 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
  .time-original-row.has-copy,.time-caption-row{grid-template-columns:minmax(0,1fr)}
  .time-expanded-rule[data-rule="P10"] .time-original-row.has-copy .time-original-figures,.time-expanded-rule[data-rule="P10"] .time-caption-text .rule-sections,.time-expanded-rule[data-rule="P16"] .time-caption-text .rule-sections{grid-template-columns:minmax(0,1fr)}
 }
+
+.lesson-vocab-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.lesson-vocab-item>div:first-child{min-width:0;overflow-wrap:anywhere}
+.lesson-vocab-actions{display:flex;gap:4px;align-items:center}
+.lesson-vocab-list .lesson-vocab-translation{font-size:14px;color:var(--sub)}
+.lesson-vocab-example{margin-top:7px}
+.lesson-vocab-example span{font-size:15px}
+@media(max-width:380px){.lesson-vocab-item{gap:4px}.lesson-vocab-actions{gap:2px}}
+.rule-followups{margin-top:14px}
+.rule-illustrated-section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:14px}
+.rule-illustrated-section .grammar-scene{aspect-ratio:3/2;object-fit:contain}
+@media(max-width:700px){.rule-illustrated-section{grid-template-columns:minmax(0,1fr)}}
+
+.lesson-vocab-section{margin-top:20px}
+
+/* Optional short grammar note in a vocabulary hint. */
+.word-hint-card.has-usage-note{width:min(100%,520px);align-items:flex-start}
+.word-hint-card .word-hint-note:not([hidden]){display:block;color:var(--sub);font-size:13px;line-height:1.45;margin-top:5px}

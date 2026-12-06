@@ -14,7 +14,12 @@
   const display=s=>String(s??'').trim().toLowerCase();
   const translationText=s=>colourForms.get(head(s))||display(s);
   const sense=s=>head(translationText(s));
-  const key=w=>head(w.word)+'\n'+sense(w.translation);
+  const phraseRows=window.KOKORA_MOVEMENT_PHRASES||[];
+  const byPhrase=new Map(phraseRows.map(x=>[head(x.english),x]));
+  const byForm=new Map(phraseRows.flatMap(x=>[x.english,...x.aliases].map(form=>[head(form),x])));
+  const canonical=word=>{const k=head(word);return byForm.get(k)?.english||k;};
+  const key=w=>canonical(w.word)+'\n'+sense(w.translation);
+
   const edited=window.KOKORA_EDITED_SENSES||{};
   const sourceSynonyms=window.KOKORA_SHARED_SENSES||{};
   const plain=s=>sense(s).replace(/\u0301/gu,'');
@@ -92,6 +97,53 @@
     catalogue=[...unique.values()];
     return catalogue;
   }
+  let originIndex;
+  function lessonLabels(word){
+    if(!originIndex){
+      originIndex=new Map();
+      const skip=new Set('a an the i my your our their his her its he she it we you they me him them is am are was were be been being have has had do does did will can could should would and or but not this that these those'.split(' '));
+      const mark=(term,label)=>{
+        const id=canonical(term);if(!id||!label)return;
+        if(!originIndex.has(id))originIndex.set(id,new Set());
+        originIndex.get(id).add(label);
+      };
+      function infer(value,label){
+        if(typeof value!=='string')return;
+        for(const piece of value.split(/_{2,}|[.!?;:…]/u)){
+          const words=head(piece).match(/[a-z]+(?:'[a-z]+)*/g)||[];
+          for(let index=0;index<words.length;index++){
+            const limit=Math.min(words.length-index,8);
+            for(let len=1;len<=limit;len++){
+              if(len===1&&skip.has(words[index]))continue;
+              mark(words.slice(index,index+len).join(' '),label);
+            }
+          }
+        }
+      }
+      for(const v of bridge.verbs())mark(v.inf,'Неправильные глаголы');
+      for(const t of window.TRAINING_TOPICS||[]){
+        for(const term of t.words||[])mark(term,t.title);
+        for(const p of phraseRows)if(p.topicId===t.id)mark(p.english,t.title);
+        const eachExamples=rows=>{for(const pair of rows||[])if(Array.isArray(pair))infer(pair[0],t.title);};
+        const eachSections=sections=>{for(const s of sections||[]){eachExamples(s.examples);for(const pair of s.pairs||[])eachExamples([pair.left,pair.right]);}};
+        eachSections(t.intro);
+        for(const card of t.cards||[]){
+          eachExamples(card.examples);
+          eachSections(card.sections);eachSections(card.extraSections);
+          for(const sec of card.extraSections||[])eachExamples(sec.figure?.captions);
+          for(const figure of card.figures||[])eachExamples(figure.captions);
+        }
+        for(const e of t.exercises||[]){
+          for(const [,en] of e.word_hints||[])mark(en,t.title);
+          if(e.mode!=='full')infer(e.material,t.title);
+          infer(e.correct_sentence||e.correct_display,t.title);
+          infer(e.full_translation_answer,t.title);
+          if(e.mode!=='full'&&typeof e.answer==='string'&&!e.answer.includes('/'))mark(e.answer,t.title);
+        }
+      }
+    }
+    return [...(originIndex.get(canonical(word))||[])];
+  }
   function groupOptions(en,rows){
     const ordered=rows.sort((a,b)=>b.hit-a.hit||Number(!!a.w.hintOnly)-Number(!!b.w.hintOnly)||
       Number(!!a.w.external)-Number(!!b.w.external));
@@ -145,15 +197,17 @@
     const q=head(query),qr=plain(query);if(!q)return [];
     const tokens=x=>x.split(/[\s,;()/-]+/u);
     const score=(text,parts,needle)=>text===needle?5:text.startsWith(needle)?4:parts.includes(needle)?3:parts.some(t=>t.startsWith(needle))?2:0;
-    const project=w=>{const en=head(w.word),ru=plain(w.translation);return {w,en,ru,et:tokens(en),rt:tokens(ru)};};
+    const project=w=>{const en=canonical(w.word),ru=plain(w.translation);return {w,en,ru,et:tokens(en),rt:tokens(ru),phrase:byPhrase.get(en)};};
     if(!queryIndex)queryIndex=bank().map(project);
     const groups=new Map();
-    function add({w,en,ru,et,rt},personal=false){
+    function add({w,en,ru,et,rt,phrase},personal=false){
       const hand=preferred.get(en),ruAlias=hand?.get(ru)?.label,queryAlias=hand?.get(qr)?.label;
       const hit=Math.max(score(en,et,q),score(ru,rt,qr),ruAlias?score(plain(ruAlias),tokens(plain(ruAlias)),qr):0,
-        ruAlias&&ruAlias===queryAlias?5:0);
+        ruAlias&&ruAlias===queryAlias?5:0,
+        ...(phrase?.aliases||[]).map(alias=>{const term=head(alias);return term===q?5:term.startsWith(q)&&q.includes(' ')?4:0;}),
+        ...(phrase&&ru===plain(phrase.russian)?phrase.ruAliases:[]).map(alias=>{const term=plain(alias);return term===qr?5:term.startsWith(qr)?4:0;}));
       if(!hit)return;
-      if(!groups.has(en))groups.set(en,{word:w.word,options:new Map(),hit,rank:w.rank||0});
+      if(!groups.has(en))groups.set(en,{word:phrase?.english||w.word,options:new Map(),hit,rank:w.rank||0});
       const g=groups.get(en);if(hit>g.hit){g.hit=hit;g.rank=w.rank||0;}
       else if(hit===g.hit)g.rank=Math.min(g.rank,w.rank||0);
       const current=g.options.get(ru);
@@ -175,7 +229,7 @@
         g.options.set(item.ru,{w:item.w,hit:g.hit,personal:true});
     }
     return [...groups.values()].sort((a,b)=>b.hit-a.hit||a.rank-b.rank||a.word.length-b.word.length).slice(0,20)
-      .map(g=>({word:g.word,exact:g.hit===5,options:groupOptions(head(g.word),[...g.options.values()])})).filter(g=>g.options.length);
+      .map(g=>({word:g.word,exact:g.hit===5,origins:lessonLabels(g.word),options:groupOptions(head(g.word),[...g.options.values()])})).filter(g=>g.options.length);
   }
   function recommend(w,context,options){
     const labels=new Map();
@@ -264,6 +318,8 @@
   function entry(w,showNotes=false){
     const x=el('div','vquick-entry');
     const title=el('strong','',display(w.word));title.lang='en';x.append(title);
+    const phrase=byPhrase.get(canonical(w.word));
+    if(phrase?.past&&head(w.word)!==head(phrase.past))x.append(el('small','vquick-phrase-form','Прошедшее: '+phrase.past));
     const meanings=w.options||[w];
     const visible=w.options?meanings.slice(0,3):meanings;
     if(visible.every(s=>!showNotes||!usefulNote(s))){
@@ -276,6 +332,13 @@
         lines.append(line);
       }
       x.append(lines);
+    }
+    if(phrase?.note&&!visible.some(item=>usefulNote(item)===phrase.note))
+      x.append(el('small','vquick-sense-note',phrase.note));
+    if(w.origins?.length){
+      const label=el('small','vquick-origins','В блоках: '+w.origins.join(' · '));
+      label.setAttribute('aria-label','В учебных блоках: '+w.origins.join(', '));
+      x.append(label);
     }
     if(meanings.length>visible.length)x.append(el('small','vquick-sense-note','Ещё значений: '+(meanings.length-visible.length)));
     return x;
@@ -476,5 +539,25 @@
     const close=card.querySelector(':scope > button');card.insertBefore(tools,close);
     refreshOpenHint=()=>{if(card.isConnected&&!card.hidden)update();};
   }
-  window.KokoraVocabQuick={openSearch,openCategories,mountHint,membershipLabel,keyboardOptions};
+  function mountLessonVocab(container){
+    const refresh=[];
+    for(const slot of container.querySelectorAll('[data-lesson-vocab]')){
+      const p=phraseRows.find(item=>item.id===slot.dataset.lessonVocab);
+      if(!p)continue;
+      const w={word:p.english,translation:p.russian,block:p.block};
+      const speaker=audio(w),add=action('+','Добавить '+w.word);
+      const sync=()=>{
+        const saved=locate(w).length>0;
+        if(saved)add.innerHTML=checkIcon;else add.textContent='+';
+        add.classList.toggle('vquick-saved',saved);
+        const label=saved?membershipLabel(w)+'. Изменить место хранения':'Добавить '+w.word;
+        add.setAttribute('aria-label',label);add.title=label;
+      };
+      add.setAttribute('aria-haspopup','dialog');
+      add.onclick=()=>openCategories(w);
+      sync();slot.append(speaker,add);refresh.push(sync);
+    }
+    refreshOpenHint=()=>{for(const fn of refresh)fn();};
+  }
+  window.KokoraVocabQuick={openSearch,openCategories,mountHint,mountLessonVocab,membershipLabel,keyboardOptions,recordKey:key};
 })();

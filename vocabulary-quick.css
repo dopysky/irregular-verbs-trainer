@@ -123,3 +123,7 @@
 .vquick-glosses{display:grid;gap:7px}
 .vquick-entry .vquick-gloss{display:block;color:var(--ink,#30263b)}
 .vquick-gloss+.vquick-gloss{border-top:1px solid var(--line,#e6dced);padding-top:6px}
+
+/* Lesson names are metadata, not dictionary categories or additional meanings. */
+.vquick-entry .vquick-origins,.vquick-entry .vquick-phrase-form{display:block;color:var(--sub);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.vquick-entry .vquick-origins{margin-top:4px}

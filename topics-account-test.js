@@ -101,14 +101,17 @@
     return '<span lang="en">'+words+'</span><small>'+esc(translation)+'</small>';
   }
   function renderRuleSections(sections){
-    return '<div class="rule-sections">'+sections.map(section=>
-      '<section class="rule-section"><h4>'+esc(section.title)+'</h4>'+
-      (section.formula?'<div class="rule-formula">'+esc(section.formula)+'</div>':'')+
+    return '<div class="rule-sections">'+sections.map(section=>{
+      const content=(section.formula?'<div class="rule-formula">'+esc(section.formula)+'</div>':'')+
       (section.text?'<p>'+esc(section.text)+'</p>':'')+
       (section.examples?.length?'<ul class="rule-example-list" aria-label="Примеры">'+section.examples.map(pair=>'<li>'+exampleText(pair)+'</li>').join('')+'</ul>':'')+
+      (section.vocabulary?.length?'<ul class="rule-example-list lesson-vocab-list" aria-label="Выражения">'+section.vocabulary.map(p=>'<li class="lesson-vocab-item"><div><strong lang="en">'+esc(p.english)+'</strong><span class="lesson-vocab-translation">'+esc(p.russian)+'</span>'+(p.note?'<small>'+esc(p.note)+'</small>':'')+'<div class="lesson-vocab-example">'+exampleText([p.example,p.exampleRu])+'</div></div><div class="lesson-vocab-actions" data-lesson-vocab="'+esc(p.id)+'"></div></li>').join('')+'</ul>':'')+
       (section.chips?'<div class="rule-form-chips">'+section.chips.map(([subject,form])=>'<div><span>'+esc(subject)+'</span><strong>'+esc(form)+'</strong></div>').join('')+'</div>':'')+
       (section.pairs?'<div class="rule-pairs">'+section.pairs.map(pair=>'<div class="rule-pair"><div class="rule-pair-examples"><div><b>Состояние</b>'+emphasizedExample(pair.left,pair.focus[0])+'</div><div><b>Действие</b>'+emphasizedExample(pair.right,pair.focus[1])+'</div></div><p>'+esc(pair.note)+'</p></div>').join('')+'</div>':'')+
-      '</section>').join('')+'</div>';
+      '';
+      return '<section class="rule-section"><h4>'+esc(section.title)+'</h4>'+
+        (section.figure?'<div class="rule-illustrated-section">'+renderFigure(section.figure)+'<div>'+content+'</div></div>':content)+'</section>';
+    }).join('')+'</div>';
   }
   function renderTimeExampleRule(card){
     const isDinner=card.id==='P16', all=card.sections;
@@ -153,12 +156,14 @@
           ${card.sections ? renderRuleSections(card.sections) : `<p>${esc(card.rule)}</p>`}${card.note?`<p class="rule-card-note">${esc(card.note)}</p>`:''}
         </div>
       </div>
+      ${card.extraSections?'<div class="rule-followups">'+renderRuleSections(card.extraSections)+'</div>':''}
     </article>`;
   }
   function detail(t) {
     page={kind:'rules',topic:t.id};
     session=null;selectedTopic=t.id;save();
-    show(breadcrumb(t)+'<div class="practice-heading"><div><h2>Правила и примеры</h2><p class="muted">'+esc(t.title)+' · Карточки: '+t.cards.length+'</p></div>'+button('Начать практику','start:'+t.id,true)+'</div>'+(t.intro?'<div class="rule-intro">'+renderRuleSections(t.intro)+'</div>':'')+'<div class="rule-list">'+t.cards.map(renderRule).join('')+'</div><div class="practice-actions">'+button('Перейти к практике','start:'+t.id,true)+'</div>');
+    show(breadcrumb(t)+'<div class="practice-heading"><div><h2>Правила и примеры</h2><p class="muted">'+esc(t.title)+' · Карточки: '+t.cards.length+'</p></div>'+button('Начать практику','start:'+t.id,true)+'</div>'+(t.intro?'<div class="rule-intro">'+renderRuleSections(t.intro)+'</div>':'')+'<div class="rule-list">'+t.cards.map(renderRule).join('')+'</div>'+(t.lessonVocab?'<section class="rule-intro lesson-vocab-section"><h3>Выражения из блока</h3>'+renderRuleSections(t.lessonVocab)+'</section>':'')+'<div class="practice-actions">'+button('Перейти к практике','start:'+t.id,true)+'</div>');
+    window.KokoraVocabQuick?.mountLessonVocab(app);
   }
   function start(t, review) {
     navigateHash(t.id);
@@ -192,9 +197,12 @@
         if(session!==s||s.answered)return;
         if(target===openButton){close();return;}
         close();
-        const [word,english,russian=word]=q.source.word_hints[Number(target.dataset.wordHint)];
+        const [word,english,russian=word,usage]=q.source.word_hints[Number(target.dataset.wordHint)];
         card.querySelector('strong').textContent=english;
         card.querySelector('span').textContent=russian;
+        const note=card.querySelector('.word-hint-note');
+        note.textContent=usage||'';note.hidden=!usage;
+        card.classList.toggle('has-usage-note',!!usage);
         window.KokoraVocabQuick?.mountHint(card,{word:english,translation:russian,block:s.topic.title});
         target.setAttribute('aria-expanded','true');
         openButton=target;card.hidden=false;s.wordHelp=true;
@@ -231,7 +239,7 @@
     const fields = q.fields || [q.mode==='full'?'Твой перевод':'Твой ответ'];
     const textInputs = fields.map((label,i)=>`<label class="answer-label" for="answer${i||''}">${esc(label)}</label>${q.mode==='full'?`<textarea id="answer${i||''}" rows="1" data-answer-part class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напиши на английском…" required></textarea>`:`<input id="answer${i||''}" data-answer-part class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напиши на английском…" required>`}`).join('');
     const hasHints=(q.mode==='full'||q.source.hints_on_prompt||(['gap','choice'].includes(q.mode)&&q.translation)) && q.source.word_hints?.length;
-    const hintArea=hasHints?'<div class="word-hint-slot"><div id="word-hint-card" class="word-hint-card" hidden><div aria-live="polite"><strong lang="en"></strong><span></span></div><button type="button" aria-label="Закрыть подсказку">×</button></div></div>':'';
+    const hintArea=hasHints?'<div class="word-hint-slot"><div id="word-hint-card" class="word-hint-card" hidden><div aria-live="polite"><strong lang="en"></strong><span></span><small class="word-hint-note" hidden></small></div><button type="button" aria-label="Закрыть подсказку">×</button></div></div>':'';
     show(`${breadcrumb(s.topic)}<section class="exercise-panel"><div class="exercise-top"><span>${esc(s.topic.title)}</span><span>${s.index+1} / ${s.queue.length}</span></div><progress value="${s.index}" max="${s.queue.length}" aria-label="Прогресс тренировки"></progress><span class="practice-eyebrow">${esc(q.instruction)}</span><h2 class="question${q.mode==='full'&&hasHints?' question-with-hints':''}" lang="${q.mode==='full'?'ru':'en'}">${promptWithHints(q)}</h2>${q.mode==='full'||q.source.hints_on_prompt?hintArea:''}${q.translation?'<p class="question-translation">'+(hasHints?window.TrainingUI.hintWords(q.translation,q.source.word_hints):esc(q.translation))+'</p>':''}${q.mode!=='full'&&!q.source.hints_on_prompt?hintArea:''}<form id="answer-form">${q.options?.length ? `<div class="practice-options">${q.options.map(o=>`<button type="button" data-answer="${esc(o)}" lang="en">${esc(o)}</button>`).join('')}</div>` : textInputs}</form><div id="feedback" aria-live="polite"></div><div class="training-footer"><button type="button" class="exit-training" data-action="home">Закончить тренировку</button><div id="question-actions" class="practice-actions answer-controls">${button('Не знаю','skip')}${!q.options?.length?'<button type="button" class="primary" id="complete-answer" disabled>Готово</button>':''}</div></div></section>`);
     if(hasHints)hintDispose=bindWordHints(q,s);
     if(!q.options?.length)inputDispose=window.TrainingUI.bindReady(app.querySelectorAll('[data-answer-part]'),{button:app.querySelector('#complete-answer'),active:()=>session===s&&!s.answered,commit:values=>answer(q.fields?values:values[0])});

@@ -50,7 +50,7 @@
       } // Сохраняем также удаления, перемещения и правки после импорта.
       let match;
       for(const [folderId,folder]of Object.entries(folders)){
-        const word=(folder.words||[]).find(w=>normalize(w.word)===key);
+        const word=(folder.words||[]).find(w=>normalize(w.word)===key&&(!card.topicId||normalize(w.translation)===normalize(card.russian)));
         if(word){match={folderId,word};break;}
       }
       if(match){entries[card.id]={status:'merged',kind:'word',folderId:match.folderId,targetId:match.word.id,reason:'Уже есть в словаре; пользовательский вариант сохранён'};continue;}
