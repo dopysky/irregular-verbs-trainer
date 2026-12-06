@@ -3497,3 +3497,75 @@
   motion?.exercises.push(...patch.additions);
   window.KokoraPracticeWordLinks=patch.links;
 })();
+
+/* Support vocabulary for complete translations. Keep these separate from gap
+   hints: what is useful in a full sentence can be the answer in a gap. */
+(() => {
+  const fullSupport = {
+    'prepositions-17': [['висит','hang','висеть','Если важно только расположение, достаточно The picture is …']],
+    'prepositions-place-9': [['стоят','be','находиться','В этом предложении достаточно are: The cups are …']],
+    'prepositions-place-10': [['висят','be','находиться','В этом предложении достаточно is: The clock is …']],
+    'prepositions-place-12': [['стоят','be','находиться','В этом предложении достаточно are: The plates are …']],
+    'prepositions-place-32': [['чувствует себя','feel','чувствовать себя']],
+    'extra-context-prepositions-place-07': [['У входа','entrance','вход']],
+    'extra-context-prepositions-place-08': [['сидели','sat','сидели'],['друга','each other','друг друга']],
+    'prepositions-4': [['следующей неделе','next week','на следующей неделе']],
+    'prepositions-time-4': [['обеденный перерыв','lunchtime','обеденное время']],
+    'prepositions-time-12': [['день рождения','birthday','день рождения']],
+    'prepositions-time-17': [['приедет','come / arrive','приехать']],
+    'prepositions-time-24': [['Не шумите','keep quiet','не шумите; соблюдайте тишину']],
+    'prepositions-time-30': [['отчёт','report','отчёт']],
+    'prepositions-time-38': [['фильмы','films / movies','фильмы']],
+    'new-time-10': [['телефоном','phone','телефон']],
+    'time-mix-14': [['разговаривали','talk','разговаривать']],
+    'comparison-7': [['внимательнее','carefully','внимательно']],
+    'comparison-10': [['участников','runners','бегуны; участники забега']],
+    'comparison-context-13': [['усерднее','hard','усердно']],
+    'comparison-context-15': [['аккуратнее','carefully','аккуратно']],
+    'new-comparison-07': [['шире','wide','широкий']],
+    'new-comparison-09': [['счастливее','happy','счастливый']],
+    'extra-context-comparison-07': [['раньше','soon','скоро; в ближайшее время']],
+    'extra-context-comparison-08': [['как можно скорее','as soon as possible','как можно скорее']],
+    'extra-context-like-would-like-07': [['проверила','check','проверить']],
+    'extra-context-like-would-like-08': [['завтра','tomorrow','завтра']],
+    'present-continuous-now-T02': [['смотрим телевизор','watch TV','смотреть телевизор']],
+    'extra-context-present-continuous-now-06': [['имею дела с','deal with','иметь дело с']],
+    'extra-context-present-continuous-now-08': [['шёл дождь','rain','идти (о дожде)','Здесь дождь передаётся глаголом rain; предложение начинается с it.']],
+    'future-will-going-to-F35': [['приготовить ужин','cook dinner','приготовить ужин']],
+    'future-will-going-to-F36': [['купить билет','buy a ticket','купить билет']],
+    'future-will-going-to-F40': [['Посмотри на','look at','посмотри на'],['пойдёт дождь','rain','идти (о дожде)','В английском для погоды используем it.']],
+    'extra-context-future-will-going-to-06': [
+      ['Не волнуйся','don’t worry','не волнуйся'],
+      ['присмотрю за','look after','присмотреть за','Здесь также подойдёт take care of.'],
+      ['твоей собакой','your dog','твоя собака']
+    ],
+    'extra-context-future-will-going-to-08': [
+      ['Как думаешь','do you think','как думаешь'],
+      ['поддерживать связь','keep in touch','поддерживать связь']
+    ],
+    'there-is-there-are-T01': [['лежит','be','находиться','В таком задании «лежит» отдельно не переводим.']],
+    'there-is-there-are-T06': [['парк','park','парк']],
+    'extra-context-there-is-there-are-06': [['выход','a way out','выход из ситуации']],
+    'extra-context-there-is-there-are-08': [['двери','door','дверь']],
+    'prepositions-of-movement-new-6': [['домой','home','домой']],
+    'prepositions-of-movement-new-19': [['пробегает','run','бежать']],
+    'prepositions-of-movement-new-27': [['улицы','street','улица']],
+    'prepositions-of-movement-new-45': [['школе','school','школа']],
+    'extra-context-prepositions-of-movement-new-07': [['прошлась','walked','прошлась; шла пешком']]
+  };
+  const omitFull = {
+    'prepositions-of-movement-new-19':['через тоннель'],
+    'prepositions-of-movement-new-9':['поднимается']
+  };
+  const qById = new Map(window.TRAINING_TOPICS.flatMap(t=>t.exercises).map(q=>[q.id,q]));
+  for (const [id, additions] of Object.entries({...fullSupport,'prepositions-of-movement-new-9':[['поднимается','walk','идти пешком']]})) {
+    const q=qById.get(id);
+    if(!q) continue;
+    const prompt=q.full_translation_prompt||q.russian;
+    if(!prompt) continue;
+    const original=(q.word_hints||[]).filter(([surface])=>
+      prompt.includes(surface) && !omitFull[id]?.includes(surface) &&
+      !additions.some(([phrase])=>phrase.includes(surface)));
+    q.full_word_hints=[...additions,...original];
+  }
+})();

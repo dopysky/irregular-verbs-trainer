@@ -97,9 +97,10 @@ html[data-theme="dark"] body.unified-site{--ink:#f6effb;--sub:#b8abc6;--surface:
 .dinner-frames{display:none}
 .review-scene{width:min(100%,360px);margin-top:12px}
 #practice .question-with-hints{margin-bottom:8px}
-#practice :is(.question,.question-translation) .word-hint{display:inline;color:#7442af;background:none;border:0;border-radius:4px;min-height:0;padding:0;font:inherit;line-height:inherit}
+#practice :is(.question,.question-translation) .word-hint{display:inline;color:#7442af;background:none;border:0;border-radius:4px;min-height:0;padding:0;font:inherit;line-height:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.18em}
 html[data-theme="dark"] #practice :is(.question,.question-translation) .word-hint{color:#ceaaff}
 #practice :is(.question,.question-translation) .word-hint:focus-visible{outline-offset:2px}
+.practice-vocab-tip{display:block;color:var(--sub);font-size:12px;line-height:1.4;margin:-6px 0 10px}
 .word-hint-slot{height:auto;margin:0 0 7px}
 .word-hint-card{width:min(100%,365px);min-height:52px;padding:7px 10px 7px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--page);border:1px solid var(--line);border-radius:12px}
 .word-hint-card[hidden]{display:none}
