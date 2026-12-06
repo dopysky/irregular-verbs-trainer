@@ -51,5 +51,23 @@
     take(dueItems,8);take(fresh,6);take(early,4);take(dueItems,18);take(fresh,18);take(early,18);
     return chosen;
   }
-  const api={record,migrate,due,select};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ReviewSchedule=api;
+  function selectPracticeBatch(items,results,states,limit){
+    const fresh=[],retry=[],counts={choice:0,short:0,full:0};
+    for(const q of items){
+      const result=results[q.id],state=states[q.id];
+      if(!(result?.attempts>0)&&!(state?.attempts>0)&&!result?.error&&!state?.error)fresh.push(q);
+      else if(result?.error===true||(!result&&state?.error===true))retry.push(q);
+    }
+    const kind=q=>q.mode==='choice'?'choice':q.mode==='full'?'full':'short';
+    const chosen=[];
+    for(const pool of [fresh,retry]){
+      for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+      while(pool.length&&chosen.length<limit){
+        const i=pool.reduce((best,q,index)=>counts[kind(q)]<counts[kind(pool[best])]?index:best,0);
+        const [q]=pool.splice(i,1);chosen.push(q);counts[kind(q)]++;
+      }
+    }
+    return chosen;
+  }
+  const api={record,migrate,due,select,selectPracticeBatch};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ReviewSchedule=api;
 })(typeof window!=='undefined'?window:globalThis);

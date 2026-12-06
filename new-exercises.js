@@ -1033,3 +1033,48 @@ window.NEW_EXERCISES = [
     "rule_id": "C08"
   }
 ];
+
+/* Extra practice for the broader time examples; existing exercise IDs stay unchanged. */
+(() => {
+  const rows = [
+    ['P10','gap','У тебя целое лето на подготовку. Тест будет в октябре','You have all summer to prepare. The test is ___ October',['in'],null,'In подходит для месяца, если конкретный день не назван.',[['подготовку','prepare','готовиться']]],
+    ['P10','choice','На разгрузку понадобилось всего двадцать минут','We unloaded the van ___ twenty minutes',['in'],['for','since'],'In показывает, за сколько времени завершили разгрузку.',[['разгрузку','unload','разгружать']]],
+    ['P11','choice','Врач ждёт тебя в среду утром, не во вторник','The doctor is expecting you ___ Wednesday morning',['on'],['in','at'],'On используется с утром конкретного дня, а не с утром вообще.',[['ждёт','expect','ждать, ожидать']]],
+    ['P11','choice','Рейс был запланирован на шесть утра. Самолёт вылетел ровно в шесть','The plane took off ___',['on time'],['ahead of schedule','late'],'On time значит «точно по расписанию». In time подчёркивало бы, что люди успели что-то сделать. Здесь мы говорим о расписании.',[['вылетел','take off','взлетать']]],
+    ['P11','gap','На регистрации вас попросят показать паспорт по прибытии','Please show your passport ___ arrival',['on','upon'],null,'On arrival и более формальное upon arrival означают «по прибытии».',[['прибытии','arrival','прибытие']]],
+    ['P12','choice','Я проверяю все двери и окна перед ночным дежурством. Ночью я работаю одна','I check all the doors and windows before my shift. I work alone ___ night',['at'],['on','in'],'At night значит «ночью вообще». С конкретным днём можно сказать on Wednesday night.',[['дежурством','shift','смена']]],
+    ['P12','full','В данный момент она занята','',['She is busy at the moment',"She's busy at the moment",'At the moment she is busy',"At the moment she's busy",'At the moment, she is busy',"At the moment, she's busy",'She is busy right now',"She's busy right now",'She is busy now',"She's busy now",'She is currently busy',"She's currently busy",'She is busy at present',"She's busy at present",'At present, she is busy',"At present, she's busy"],null,'At the moment значит «в данный момент». Right now, currently и at present здесь тоже передают смысл.',[['занята','busy','занятая']]],
+    ['P12','gap','Два телефона зазвонили одновременно','Two phones rang ___ the same time',['at'],null,'At the same time — устойчивое выражение «одновременно».',[['зазвонили','ring','звонить']]],
+    ['P12','choice','Поначалу я не узнала её, но потом вспомнила имя','___, I didn’t recognise her, but then I remembered her name',['At first'],['At last','At the same time'],'At first обозначает исходную ситуацию, которая потом меняется.',[['узнала','recognise','узнавать']]],
+    ['P14','choice','Мы дружим с тех пор, как познакомились на той выставке','We’ve been friends ___ we met at that exhibition',['since'],['for','during'],'Since указывает момент начала периода. Здесь это встреча на выставке.',[['выставке','exhibition','выставка']]],
+    ['P14','gap','Я снимала студию три месяца, а потом съехала','I rented the studio ___ three months, then I moved out',['for'],null,'For показывает длительность. Период может быть уже закончен.',[['снимала','rent','арендовать'],['съехала','move out','съехать']]],
+    ['P15','choice','К пятнице прототип уже должен быть готов: показать его можно и раньше','We need to have the prototype ready ___ Friday',['by'],['until','after'],'By обозначает крайний срок, раньше тоже можно. Until описывало бы, как долго прототип должен оставаться готовым, а не срок его подготовки.',null],
+    ['P15','full','Они ответили только в понедельник','',["They didn't reply until Monday",'They did not reply until Monday',"They didn't answer until Monday",'They did not answer until Monday',"They didn't respond until Monday",'They did not respond until Monday','They only replied on Monday','They replied only on Monday','They only responded on Monday','They responded only on Monday','They only answered on Monday','They answered only on Monday','It was not until Monday that they replied',"It wasn't until Monday that they replied"],null,'Not until Monday здесь значит «только в понедельник, не раньше». Смысл можно выразить и через only on Monday.',[['ответили','reply','отвечать']]],
+    ['P16','choice','Пока шёл концерт, несколько раз выключался свет','The lights went out several times ___ the concert',['during'],['before','after'],'During показывает, что сбои случились внутри периода, пока шёл концерт.',[['выключался','go out','гаснуть']]],
+    ['P16','choice','Пока чайник закипал, я достала две кружки','I took out two mugs ___ the kettle was boiling',['while'],['during','until'],'While подходит перед частью с действием the kettle was boiling. После during назвали бы событие или период без отдельного действия.',[['чайник','kettle','чайник'],['кружки','mug','кружка']]],
+    ['P17','gap','Абонемент действует с марта по май','The pass is valid ___ March to May',['from'],null,'From называет начало интервала, to — конец.',[['Абонемент','pass','абонемент'],['действует','be valid','быть действительным']]],
+    ['P17','full','Мы посмотрели фильм от начала до конца','',['We watched the film from start to finish','We watched the movie from start to finish','We watched the film from beginning to end','We watched the movie from beginning to end','We watched the film from the beginning to the end','We watched the movie from the beginning to the end','We watched the whole film','We watched the whole movie','We watched the entire film','We watched the entire movie'],null,'From start to finish и from beginning to end описывают обе границы события: мы посмотрели весь фильм.',[['посмотрели','watch','смотреть']]]
+  ];
+  const wrongWhy={
+    'P10': {for:'For измеряет, как долго продолжалось действие, а здесь важна скорость достижения результата: за сколько разгрузили полностью.',since:'Since нужна исходная точка, не длительность.'},
+    'P11': {in:'In the morning описывает утро без уточнения дня.',at:'At подходит к точному времени, например к 9:00, а не к утру конкретного дня.','ahead of schedule':'Это «раньше запланированного», а самолёт вылетел ровно по графику.',late:'Это «с опозданием», но здесь опоздания не было.'},
+    'P12': {on:'On нужен с конкретным днём: on Tuesday night.',in:'В устойчивом «ночью вообще» используется at night, а не in night.','At last':'Это «наконец» после ожидания, но здесь описано первое впечатление.','At the same time':'Это «одновременно», а дальше «потом»: события идут последовательно.'},
+    'P14': {for:'For ставят перед длительностью. Здесь названо событие, с которого всё началось.',during:'During показывает, что событие происходило в течение периода, а не началось в этот момент и продолжилось.'},
+    'P15': {until:'Until обозначает длительность состояния или действия, а здесь нужен крайний срок.',after:'After Friday означает «после пятницы», то есть позже срока.'},
+    'P16': {before:'Before значит «перед событием»; свет гас, пока концерт уже шёл.',after:'After значит «после события»; здесь концерт ещё шёл.',during:'После during называют событие или период, а не целую часть с действием.',until:'Until означало бы, что я продолжала доставать кружки вплоть до момента закипания.'}
+  };
+  window.NEW_EXERCISES.push(...rows.map(([rule_id,mode,ru,en,answers,decoys,feedback_explanation,word_hints],i)=>{
+    const answer=answers[0],sentence=mode==='full'?answer:en.replace('___',answer);
+    const item={id:'time-context-'+String(i+1).padStart(2,'0'),section:'Предлоги времени',rule_id,mode,
+      instruction:mode==='full'?'Переведи предложение на английский':mode==='gap'?'Впиши ответ':'Выбери ответ',
+      material:mode==='full'?ru:en,answer,answers,correct_sentence:sentence,correct_display:sentence,
+      feedback_explanation,word_hints:word_hints||[],explain_skip:true};
+    if(mode==='full')Object.assign(item,{full_translation_prompt:ru,full_translation_answer:answer,full_translation_accepted_answers:answers.slice(1)});
+    else item.translation=ru;
+    if(decoys){
+      item.options=[...decoys];item.options.splice(i%3,0,answer);
+      item.choice_feedback=Object.fromEntries(decoys.map(x=>[x,wrongWhy[rule_id][x]]));
+    }
+    return item;
+  }));
+})();

@@ -1088,3 +1088,110 @@ window.GrammarCards = {
   },
   dinnerFeedback: [{"src":"assets/grammar/time/before-dinner.webp","alt":"Девушка моет руки.","captions":[["before dinner","перед ужином"]]},{"src":"assets/grammar/time/during-dinner.webp","alt":"Двое ужинают.","captions":[["during dinner","во время ужина"]]},{"src":"assets/grammar/time/after-dinner.webp","alt":"Девушка моет тарелку.","captions":[["after dinner","после ужина"]]}]
 };
+
+/* These examples illustrate patterns, not an exhaustive list of combinations. */
+(() => {
+  const section = (title, text, examples) => ({title, text, examples});
+  const timeExamples = {
+    P10: [
+      section('Внутри периода', 'In подходит, когда речь о месяце, году, сезоне или обычной части дня, а не об одном конкретном дне. Но «ночью» обычно at night.', [
+        ['We usually go away in September.', 'Мы обычно уезжаем в сентябре.'],
+        ['I answer emails in the evening.', 'Я отвечаю на письма вечером.']
+      ]),
+      section('Через сколько или за сколько?', 'С will be ready in … отсчитываем время до результата. С finished in … измеряем, сколько заняла работа. Смотри на весь смысл фразы.', [
+        ['The soup will be ready in half an hour.', 'Суп будет готов через полчаса.'],
+        ['She finished the puzzle in half an hour.', 'Она собрала пазл за полчаса.']
+      ]),
+      section('Устойчивое выражение', 'In no time — «очень быстро», а не буквально «за ноль минут».', [
+        ['You’ll be back on your feet in no time.', 'Ты очень скоро поправишься.']
+      ])
+    ],
+    P11: [
+      section('Конкретный день, даже без даты', 'Используй on, если день назван прямо или его определяет событие. Когда указываем часть дня, сравни: in the morning вообще, но on Monday morning — в конкретное утро.', [
+        ['We’re flying on Monday morning.', 'Мы вылетаем в понедельник утром.'],
+        ['Please bring your ID on the day of the exam.', 'Пожалуйста, принеси удостоверение в день экзамена.']
+      ]),
+      section('Когда on не нужен', 'Перед next, last, this, every обычно предлог не нужен: next Tuesday, last Friday, this Sunday, every Monday.', [
+        ['She works from home every Monday.', 'Она работает из дома каждый понедельник.']
+      ]),
+      section('On time и in time — не одно и то же', 'On time значит «точно по расписанию, без опоздания». In time — «успеть, пока ещё не поздно», даже если расписания нет.', [
+        ['The meeting started on time.', 'Встреча началась вовремя, по расписанию.'],
+        ['We got there in time to catch the last bus.', 'Мы добрались туда и успели на последний автобус.']
+      ]),
+      section('On + событие', 'В инструкциях on arrival значит «по прибытии»: здесь указываем момент, когда что-то надо сделать.', [
+        ['Show your ticket on arrival.', 'По прибытии покажи билет.']
+      ])
+    ],
+    P12: [
+      section('Не только время на часах', 'At употребляют и с устойчивыми обозначениями времени: at night — ночью вообще, at lunchtime — во время обеденного перерыва, at the same time — одновременно.', [
+        ['The bakery is quiet at night.', 'Ночью в пекарне тихо.'],
+        ['The two lifts arrived at the same time.', 'Оба лифта приехали одновременно.']
+      ]),
+      section('Праздничный период или конкретный день?', 'At Christmas и at Easter говорят о праздничном периоде. Если важен сам конкретный день, употребляем on: on Christmas Day, on Easter Sunday. На выходных: at the weekend в британском английском, on the weekend в американском.', [
+        ['We often visit our grandparents at Easter.', 'На Пасху мы часто навещаем бабушку и дедушку.'],
+        ['They invited us for lunch on Easter Sunday.', 'Они пригласили нас на обед в пасхальное воскресенье.']
+      ]),
+      section('Фразы, которые лучше запомнить целиком', 'At the moment — сейчас; at first — сначала, до того как всё изменилось; at last — наконец, после ожидания.', [
+        ['I’m working from home at the moment.', 'Сейчас я работаю из дома.'],
+        ['At first, the app felt confusing.', 'Поначалу приложение казалось непонятным.'],
+        ['The lift is working again at last!', 'Лифт наконец-то снова работает!']
+      ])
+    ],
+    P14: [
+      section('Длительность или начало?', 'For отвечает «как долго?», since — «с какого момента?». Исходной точкой может быть и событие, а не только дата.', [
+        ['We’ve known each other for six years.', 'Мы знакомы шесть лет.'],
+        ['We’ve known each other since we started school.', 'Мы знакомы с тех пор, как пошли в школу.'],
+        ['The shop closed in May and has been empty since then.', 'Магазин закрылся в мае и с тех пор пустует.']
+      ]),
+      section('For не обязательно означает «до сих пор»', 'Если период уже закончился, for всё равно указывает его длину. Смысл зависит и от времени глагола.', [
+        ['I worked there for a year, then I left.', 'Я проработала там год, а потом ушла.']
+      ]),
+      section('Since иногда значит «раз уж»', 'В этом случае since объясняет причину, а не указывает, с какого момента. Такое since соединяет две части предложения.', [
+        ['Since you’re already here, let’s get started.', 'Раз уж ты здесь, давай начнём.']
+      ])
+    ],
+    P15: [
+      section('К сроку или всё время до?', 'By = не позднее этого момента, можно раньше. Until = действие или состояние продолжается до указанного момента.', [
+        ['Leave your keys at reception by noon.', 'Оставь ключи на стойке регистрации не позднее полудня.'],
+        ['You can stay in the room until noon.', 'Ты можешь оставаться в номере до полудня.']
+      ]),
+      section('Знакомые слова в новых сочетаниях', 'By then значит «к тому моменту». Not until значит «только тогда», не раньше. В отрицании until показывает, как долго ничего не происходило.', [
+        ['The tour starts at ten. Be at the entrance by then.', 'Экскурсия начинается в десять. К этому времени будь у входа.'],
+        ['We didn’t hear back until Wednesday.', 'Мы получили ответ только в среду.']
+      ])
+    ],
+    P16: [
+      section('До, во время и после одного события', 'Before и after ставят действие по разные стороны события. During означает, что оно произошло внутри этого периода, но не обязательно длилось весь период.', [
+        ['Turn off your phone before the film.', 'Выключи телефон перед фильмом.'],
+        ['My phone rang during the film.', 'Во время фильма у меня зазвонил телефон.'],
+        ['We talked about the ending after the film.', 'Мы обсудили концовку после фильма.']
+      ]),
+      section('During или while?', 'После during называем событие или период: during the call. Если дальше говорим, кто что делал, удобно использовать while: while I was talking.', [
+        ['I took notes during the call.', 'Я делала заметки во время звонка.'],
+        ['I took notes while she was speaking.', 'Я делала заметки, пока она говорила.']
+      ]),
+      section('Не всегда про конкретное событие', 'Before long значит «вскоре». After all в примере ниже значит «всё-таки», а не «после всего».', [
+        ['Before long, we felt at home.', 'Вскоре мы почувствовали себя как дома.'],
+        ['It didn’t rain after all.', 'Дождя всё-таки не было.']
+      ])
+    ],
+    P17: [
+      section('Обе границы периода', 'From … to … называет и начало, и конец. Это могут быть часы, дни или части года. В расписании часто используют и between … and …, но не смешивают связки.', [
+        ['I’m away from Tuesday to Thursday.', 'Меня не будет со вторника по четверг.'],
+        ['The library is closed from noon to one.', 'Библиотека закрыта с двенадцати до часа.']
+      ]),
+      section('Границы процесса, а не часы', 'From start to finish значит «от начала до конца». В from planning to launch началом и концом становятся этапы работы.', [
+        ['I read the report from start to finish.', 'Я прочитала отчёт от начала до конца.'],
+        ['She led the project from planning to launch.', 'Она вела проект от планирования до запуска.']
+      ])
+    ]
+  };
+  for (const card of window.GrammarCards.blocks.time) {
+    if (timeExamples[card.id]) card.sections = [
+      {title:'Когда используем', text:card.rule},
+      ...timeExamples[card.id]
+    ];
+    // Existing notes are folded into the examples to avoid showing them twice.
+    if (card.id === 'P11' || card.id === 'P12') delete card.note;
+  }
+})();

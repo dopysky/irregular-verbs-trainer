@@ -105,6 +105,7 @@
       '<section class="rule-section"><h4>'+esc(section.title)+'</h4>'+
       (section.formula?'<div class="rule-formula">'+esc(section.formula)+'</div>':'')+
       (section.text?'<p>'+esc(section.text)+'</p>':'')+
+      (section.examples?.length?'<ul class="rule-example-list" aria-label="Примеры">'+section.examples.map(pair=>'<li>'+exampleText(pair)+'</li>').join('')+'</ul>':'')+
       (section.chips?'<div class="rule-form-chips">'+section.chips.map(([subject,form])=>'<div><span>'+esc(subject)+'</span><strong>'+esc(form)+'</strong></div>').join('')+'</div>':'')+
       (section.pairs?'<div class="rule-pairs">'+section.pairs.map(pair=>'<div class="rule-pair"><div class="rule-pair-examples"><div><b>Состояние</b>'+emphasizedExample(pair.left,pair.focus[0])+'</div><div><b>Действие</b>'+emphasizedExample(pair.right,pair.focus[1])+'</div></div><p>'+esc(pair.note)+'</p></div>').join('')+'</div>':'')+
       '</section>').join('')+'</div>';
@@ -130,10 +131,11 @@
   function start(t, review) {
     navigateHash(t.id);
     selectNav(t.id);
-    const shuffle=pool=>{for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return pool;};
-    const all=views(t),queue=scheduler.select(all,state.reviewV1,Date.now(),review,{balanceModes:true,step:learningStep()});
-    if (!queue.length) return review?showReview(t.id):detail(t);
-    session = { topic:t, queue, index:0, correct:0, answered:false };
+    const all=views(t),queue=!review&&t.practiceBatch
+      ? scheduler.selectPracticeBatch(all,state.results,state.reviewV1,t.practiceBatch)
+      : scheduler.select(all,state.reviewV1,Date.now(),review,{balanceModes:true,step:learningStep()});
+    if(!queue.length)return review?showReview(t.id):t.practiceBatch?showPracticeDone(t):detail(t);
+    session = { topic:t, queue, index:0, correct:0, answered:false, review:!!review };
     question();
   }
   function promptWithHints(q){
@@ -259,10 +261,15 @@
     if (++session.index < session.queue.length) return question();
     summary();
   }
+  function showPracticeDone(t){
+    page={kind:'practice-done',topic:t.id};session=null;
+    show(breadcrumb(t)+'<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Все задания решены</h2><p>Новых заданий в этом блоке пока нет. Пройденное доступно в разделе повторения.</p><div class="practice-actions">'+button('Пора повторить','review-screen:'+t.id,true)+button('К правилам','topic:'+t.id)+'</div></section>');
+  }
   function summary(){
     page={kind:'result'};
     const s=session;
-    show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p><div class="practice-actions">${button('Пора повторить',`review-screen:${s.topic.id}`,true)}${button('К блокам','home')}</div></section>`);
+    const continuePractice=s.topic.practiceBatch&&!s.review&&scheduler.selectPracticeBatch(views(s.topic),state.results,state.reviewV1,1).length>0;
+    show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p><div class="practice-actions">${continuePractice?button('Продолжить практику','start:'+s.topic.id,true):''}${button('Пора повторить','review-screen:'+s.topic.id,!continuePractice)}${button('К блокам','home')}</div></section>`);
   }
   function navigateHash(id) {
     const hash = id==='all'?'':`#${id}`;
@@ -329,7 +336,7 @@
   window.englishPractice = { navigate, renderDashboard, refreshGlobalStats };
   function captureTopicPage(){
     const data={page};
-    if(session){data.session={topic:session.topic.id,queue:session.queue.map(q=>q.id),index:session.index,correct:session.correct,answered:session.answered,response:session.response,wordHelp:session.wordHelp};if(page.kind==='question')data.draft=session.answered?session.draft:window.TrainingUI.captureDraft(app);}
+    if(session){data.session={topic:session.topic.id,queue:session.queue.map(q=>q.id),review:!!session.review,index:session.index,correct:session.correct,answered:session.answered,response:session.response,wordHelp:session.wordHelp};if(page.kind==='question')data.draft=session.answered?session.draft:window.TrainingUI.captureDraft(app);}
     return data;
   }
   function restoreTopicPage(data){
@@ -339,10 +346,11 @@
     const t=id==='prepositions'?(data.session?legacyPrepositions:defaultTopic):reviewTopic(id);if(!t)return false;
     if(data.page.kind==='review'){showReview(id);return true;}
     if(data.page.kind==='rules'){detail(t);return true;}
+    if(data.page.kind==='practice-done'){showPracticeDone(t);return true;}
     if(data.page.kind==='empty'){showEmptyErrors(t);return true;}
     const saved=data.session,bank=new Map(views(t).map(q=>[q.id,q]));
     if(!saved||!Array.isArray(saved.queue)||!saved.queue.length||saved.queue.length>1000||!Number.isInteger(saved.index)||saved.index<0||saved.index>saved.queue.length||saved.queue.some(id=>!bank.has(id)))return false;
-    session={topic:t,queue:saved.queue.map(id=>bank.get(id)),index:saved.index,correct:Number(saved.correct)||0,answered:!!saved.answered,response:saved.response};
+    session={topic:t,queue:saved.queue.map(id=>bank.get(id)),review:!!saved.review,index:saved.index,correct:Number(saved.correct)||0,answered:!!saved.answered,response:saved.response};
     if(data.page.kind==='result'){summary();return true;}
     if(data.page.kind!=='question'||!session.queue[session.index])return false;
     const response=saved.response;question();session.wordHelp=!!saved.wordHelp;window.TrainingUI.restoreDraft(app,data.draft);

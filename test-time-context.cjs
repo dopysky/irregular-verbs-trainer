@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const core=require('./topics-core');
+const window={};
+for(const file of ['grammar-cards.js','new-exercises.js','topics-data.js'])vm.runInNewContext(fs.readFileSync(file,'utf8'),{window});
+const topic=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-time');
+const additions=topic.exercises.filter(x=>x.id.startsWith('time-context-'));
+assert.equal(additions.length,17);
+assert.equal(new Set(topic.exercises.map(x=>x.id)).size,topic.exercises.length);
+const ruleExamples=new Set();
+for(const c of topic.cards){
+  assert(c.figures.length>0&&c.figures.every(f=>fs.existsSync(f.src)),c.id);
+  const examples=c.sections.flatMap(s=>s.examples||[]);
+  assert(examples.length>=4,c.id);
+  assert(additions.filter(q=>q.rule_id===c.id).length>=2,c.id);
+  for(const [en,ru] of examples){assert(en&&ru,c.id);ruleExamples.add(core.normalize(en));}
+}
+for(const q of additions){
+ const view=core.task(q);
+ assert(q.feedback_explanation&&q.correct_display);
+ assert(!ruleExamples.has(core.normalize(view.correctSentence)),q.id);
+ assert(!view.material.endsWith('.'),q.id);
+ for(const a of q.answers)assert.equal(core.accepts(view,a+'.'),true,q.id+': '+a);
+ if(q.options){
+  assert.equal(q.options.filter(a=>core.accepts(view,a)).length,1,q.id);
+  for(const a of q.options.filter(a=>!core.accepts(view,a)))assert.ok(q.choice_feedback[a],q.id+': '+a);
+ }
+ for(const [ru,en] of q.word_hints){assert((q.translation||q.material).includes(ru),q.id+': '+ru);if(q.mode!=='full')assert(!q.answers.includes(en),q.id+': '+en);}
+}
+for(const file of ['index.html','account.html','sw.js'])for(const asset of ['grammar-cards.js?v=54.11','new-exercises.js?v=54.17','topics.css?v=54.27'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+console.log('All 7 time rules are covered; '+ruleExamples.size+' distinct examples and '+additions.length+' exercises validated.');
