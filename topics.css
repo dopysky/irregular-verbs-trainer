@@ -338,7 +338,7 @@ html[data-theme="dark"] body.home-page .home-heading a.personal-caption { backgr
 }
 
 /* The caption belongs to its picture; rules and examples continue in reading order. */
-#practice .visual-rule-row>.grammar-figure{grid-template-rows:minmax(0,1fr) auto;align-content:stretch;background:var(--surface)}
+#practice .visual-rule-row>.grammar-figure{grid-template-rows:minmax(0,1fr) auto;align-content:stretch;background:transparent}
 #practice .visual-rule-row .scene-captions{margin:0;padding:7px 10px 9px;min-width:0;gap:6px}
 #practice .visual-rule-row .scene-captions>div{padding:4px 5px;background:none}
 #practice .visual-rule-row .scene-captions span{font-size:clamp(13px,1.35vw,16px)}

@@ -45,7 +45,6 @@ for(let run=0;run<30;run++){
  assert(!states[current[0].id]&&!states[current[1].id],'lead with new tasks');
  assert(old.every(q=>states[q.id].dueStep<=18),'no early review');
  assert.equal(new Set(current.map(q=>q.source.id)).size,18,'no alternative modes of the same question');
- assert(current.some(q=>q.source.id.startsWith('time-mix-')),'new content reaches practice');
  const endStates=Object.fromEntries(bank.slice(0,-2).map(q=>[q.id,{dueStep:0}]));
  const end=scheduler.selectMixedPracticeBatch(bank,{},endStates,{step:18});
  assert.equal(end.filter(q=>!endStates[q.id]).length,2);
@@ -56,3 +55,7 @@ for(let run=0;run<30;run++){
  assert.equal(scheduler.selectMixedPracticeBatch(bank,{},fullySeen,{step:18}).length,18);
 }
 console.log('18 new time exercises, 12 new + 6 due after a first round, diverse queues and no premature reviews.');
+const seenOlder=Object.fromEntries(bank.filter(q=>!q.source.id.startsWith('time-mix-')).map(q=>[q.id,{dueStep:99}]));
+const newContent=scheduler.selectMixedPracticeBatch(bank,{},seenOlder,{step:18});
+assert.equal(newContent.length,18);
+assert(newContent.every(q=>q.source.id.startsWith('time-mix-')),'new content reaches practice without depending on random order');
