@@ -16,6 +16,11 @@
     [5, 'Through бывает не про маршрут: можно пройти через трудный период или провести кого-то через шаги задачи. Ниже видно, чем эти конструкции отличаются.']
   ];
   for (const [i,text] of nonLiteral) cards[i].sections.push({title:'Не только про движение',text});
+  cards[0].extraSections=[{
+    title:'Не в те руки: устойчивое выражение',
+    text:'Fall into the wrong hands значит «попасть не в те руки». The wrong hands — человек или люди, которым это не предназначалось. Fell — прошедшая форма fall; буквально падать письмо не должно.',
+    examples:[['The letter fell into the wrong hands.','Письмо попало не в те руки.']]
+  }];
   cards[5].extraSections=[
     {
       title:'Через что мы «проходим»?',
@@ -29,7 +34,7 @@
     },
     {
       title:'Walk someone through: объяснить человеку по шагам',
-      text:'Здесь она не идёт сама и никого не ведёт пешком: она помогает ему пройти все шаги. После walk ставим того, кому объясняем (me), а после through — то, что разбираем (the form). Она показала, что вписывать, а не обязательно заполнила анкету за него.',
+      text:'Здесь она не идёт сама и никого не ведёт пешком: она помогает ему пройти все шаги. После walk ставим того, кому объясняем (me), а после through — то, что разбираем (the form). Она показала, что вписывать, а не обязательно заполнила анкету за него. Whole значит «весь», а step by step — «шаг за шагом»; эти уточнения не входят в сам оборот.',
       examples:[['Can you walk me through the setup?','Можешь по шагам объяснить мне, как это настроить?']],
       figure:{
         src:base+'walk-through-a-form.webp',
@@ -81,7 +86,7 @@
     ['full','Перенеси кресло из кухни в гостиную','',['Move the armchair from the kitchen to the living room','Move the armchair from the kitchen into the living room','Carry the armchair from the kitchen to the living room','Carry the armchair from the kitchen into the living room','Move the armchair out of the kitchen and into the living room','Carry the armchair out of the kitchen and into the living room','Move the chair from the kitchen to the living room','Carry the chair from the kitchen to the living room','Move the chair from the kitchen into the living room','Move the chair out of the kitchen and into the living room'],null,'From … to … показывает начало и конец пути. Into подчёркивает, что кресло заносят внутрь другой комнаты.',null,[['Перенеси','move','перемещать'],['кресло','armchair'],['кухни','kitchen','кухня'],['гостиную','living room','гостиная']]],
     ['choice','Цены выросли: билеты теперь стоят дороже','Ticket prices went ___',['up'],['up','down','through'],'Go up в переносном смысле: цена, число или уровень растут',['Go down означало бы, что цены снизились','Through здесь требует продолжения и не означает рост цены'],[['стоят','cost','стоить']]],
     ['gap','Продажи снизились на 10% за месяц','Sales went ___ by 10% in a month',['down'],null,'Go down здесь не физическое движение: показатель продаж снизился',null,[['Продажи','sales','продажи']]],
-    ['full','Письмо попало не в те руки','',['The letter fell into the wrong hands','The letter got into the wrong hands','The letter ended up in the wrong hands','The letter landed in the wrong hands','The letter went to the wrong person','The letter reached the wrong person','The letter was received by the wrong person'],null,'Fall into the wrong hands — устойчивый оборот: письмо оказалось у того, кому не предназначалось. End up in описывает итог.',null,[['Письмо','letter','письмо'],['руки','hands','руки']]],
+    ['gap','Письмо попало не в те руки','The letter fell ___ the wrong hands',['into'],null,'Fall into the wrong hands — цельное выражение: письмо оказалось у того, кому не предназначалось. The wrong hands уже означает «не в те руки», вписать нужно только into.',null,[['Письмо','letter','письмо'],['не в те руки','the wrong hands','не в те руки']]],
     ['choice','Во время обновления мы столкнулись с проблемой','We ran ___ a problem during the update',['into'],['into','out of','past'],'Run into a problem: неожиданно столкнуться с проблемой',['Run out of означает, что что-то закончилось','Run past в прямом смысле: пробежать мимо'],[['обновления','update','обновление']]],
     ['gap','Команда переживает непростой период','The team is going ___ a difficult period',['through'],null,'Go through a difficult period: переживать период, мысленно проходя через него',null,[['непростой','difficult','сложный']]],
     ['full','Новость разошлась по всей школе','',['The news spread throughout the school','The news spread through the whole school','The news spread all over the school','The news spread across the whole school','The news spread around the whole school','The news spread through the entire school','The news spread across the entire school','The news spread through the school','The news spread across the school','The news spread around the school'],null,'Здесь движется не предмет, а информация. Through и throughout описывают её распространение внутри школы; across, around и all over — охват всей школы.',null,[['Новость','news','новость'],['разошлась','spread','распространилась']]],
@@ -105,6 +110,8 @@
     return item;
   });
   exercises[28].instruction='Выбери только предлог движения';
+  exercises[41].instruction='Впиши только предлог';
+  exercises[41].study_expressions=[['fall into the wrong hands','попасть не в те руки']];
   exercises[48].instruction='Впиши только предлог';
   exercises[48].study_expressions=[['walk someone through a process','пошагово объяснить кому-то процесс']];
   const phraseTopics=[

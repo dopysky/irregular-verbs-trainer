@@ -56,3 +56,10 @@ assert.equal(processExercise.material,'Can you walk me ___ the process?');
 assert.deepEqual(Array.from(processExercise.answers),['through']);
 assert.equal(processExercise.study_expressions.length,1);
 assert.equal(movement.exercises[28].instruction,'Выбери только предлог движения');
+
+const letter=movement.exercises.find(q=>q.id==='prepositions-of-movement-new-42');
+assert.equal(letter.material,'The letter fell ___ the wrong hands');
+assert.equal(letter.mode,'gap');
+assert.equal(letter.answers[0],'into');
+assert.equal(letter.study_expressions[0][0],'fall into the wrong hands');
+assert(letter.word_hints.some(([ru,en])=>ru==='не в те руки'&&en==='the wrong hands'));
