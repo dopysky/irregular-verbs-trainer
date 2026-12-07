@@ -7,7 +7,7 @@ const active=[
   'present-continuous-now.js','future-will-going-to.js','there-is-there-are.js',
   'prepositions-of-movement-new.js','to-be.js','lesson-context-extension.js','real-life-practice-v1.js',
 ];
-const target='practice-expansion.js?v=1';
+const target='practice-expansion.js?v=2';
 const layouts=[
   ['index.html',/<script src="([^"]+)"><\/script>/g,/^topics\.js\?/],
   ['account.html',/data-account-src="([^"]+)"/g,/^topics-account-test\.js\?/],
@@ -100,3 +100,20 @@ for(const [layout,regex,ui] of layouts){
 assert(fs.readFileSync('sw.js','utf8').includes("'./"+target+"'"),'the new script must be in the PWA precache');
 assert.equal(problems.length,0,[...new Set(problems.map(p=>p.replace(/^(index|account)\.html /,'')))].join('\n'));
 console.log('Guest/account parity, all 236 new exercises checked, to be 48 total, prior data preserved:',guestCounts);
+
+const feedbackContext=vm.createContext({window:{TRAINING_TOPICS:[]}});
+for(const name of active)run(name,feedbackContext);
+run('practice-expansion.js',feedbackContext);
+const corrected=id=>core.task(feedbackContext.window.TRAINING_TOPICS.flatMap(t=>t.exercises).find(q=>q.id==='practice-extra-01-'+id));
+for(const [id,good,bad] of [
+  ['like-18','Does your brother like comic books?','Do your brother like comic books?'],
+  ['there-04','There are six windows in the dance hall','There is six windows in the dance hall'],
+]){
+  const item=corrected(id);
+  assert(core.accepts(item,good),id+' valid vocabulary alternative');
+  assert(core.accepts(item,item.answers[0]),id+' original answer');
+  assert(!core.accepts(item,bad),id+' invalid agreement');
+}
+const tea=corrected('future-18');
+assert.deepEqual(JSON.parse(JSON.stringify(tea.source.en_word_hints)),[['no tea left','no tea left','чая больше нет']]);
+assert(tea.material.includes('no tea left')&&core.accepts(tea,'will'));
