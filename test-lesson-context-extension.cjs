@@ -39,7 +39,7 @@ for(const t of window.TRAINING_TOPICS){
 assert.equal(number,65);
 assert(withExpressions>0&&withExpressions<24,withExpressions);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['lesson-context-extension.js?v=10','vocabulary-quick.js?v=24','topics.css?v=54.46'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
+ for(const asset of ['lesson-context-extension.js?v=11','vocabulary-quick.js?v=24','topics.css?v=54.46'])assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 for(const file of ['index.html','account.html']){
  const html=fs.readFileSync(file,'utf8');
  assert(html.indexOf('prepositions-of-movement-new.js')<html.indexOf('lesson-context-extension.js'));
@@ -87,3 +87,15 @@ assert(core.accepts(core.task(waitForReturn),'until'));
 assert(core.accepts(core.task(waitForReturn),'till'));
 assert(!core.accepts(core.task(waitForReturn),'get'));
 assert(waitForReturn.word_hints.some(([,en])=>en==='come back'));
+
+const parkTopic=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-of-movement-new');
+const parkItem=parkTopic.exercises.find(q=>q.id==='prepositions-of-movement-new-45');
+const parkCore=require('./topics-core.js');
+const parkView=parkCore.task(parkItem);
+assert.equal(parkView.id,'prepositions-of-movement-new-45');
+assert.equal(parkView.material,'We’re walking ___ the park');
+assert.equal(parkView.mode,'gap');
+assert.equal(parkItem.available_modes.join(','),'gap');
+assert(parkCore.accepts(parkView,'across')&&parkCore.accepts(parkView,'through'));
+assert(!parkCore.accepts(parkView,'in')&&!parkCore.accepts(parkView,'to'));
+assert.equal(parkItem.en_word_hints.map(row=>row[0]).join(','),'walking,park');
