@@ -25,6 +25,6 @@ const styles=fs.readFileSync('training.css','utf8');
 assert.match(styles,/\.answer-confirmation\{[^}]*font-style:normal/);
 for(const file of ['index.html','account.html','sw.js']){
  const source=fs.readFileSync(file,'utf8');
- for(const asset of ['training-ui.js?v=54.16.5','training.css?v=54.15.1'])assert(source.includes(asset),file+': '+asset);
+ for(const asset of ['training-ui.js?v=54.16.5','training.css?v=54.15.2'])assert(source.includes(asset),file+': '+asset);
 }
 console.log('Exercise confirmation uses the same SVG check as the dictionary; label is not italic.');

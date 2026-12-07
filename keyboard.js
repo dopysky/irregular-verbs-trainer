@@ -330,7 +330,38 @@ wouldn't:wouldnt`,
           attrs.forEach((name,index)=>old[index]===null?field.removeAttribute(name):field.setAttribute(name,old[index]));
         };
       });
-      return ()=>restore.forEach(fn=>fn());
+      const viewport=root.visualViewport,footer=options.trainingFooter;
+      let frame=0,active=false;
+      const clean=()=>{
+        doc.body.classList.remove('training-native-keyboard');
+        doc.documentElement.style.removeProperty('--native-keyboard-gap');
+        active=false;
+      };
+      const measure=()=>{
+        frame=0;
+        const field=doc.activeElement;
+        const keyboardHeight=root.innerHeight-viewport.height;
+        if(!fields.includes(field)||!footer?.isConnected||keyboardHeight<100){clean();return;}
+        doc.body.classList.add('training-native-keyboard');
+        doc.documentElement.style.setProperty('--native-keyboard-gap',keyboardHeight+'px');
+        const card=footer.parentElement.getBoundingClientRect();
+        const actions=footer.getBoundingClientRect();
+        const rect=field.getBoundingClientRect();
+        const top=viewport.offsetTop+10,bottom=viewport.offsetTop+viewport.height-10;
+        const entering=!active;
+        active=true;
+        const clipped=actions.bottom>bottom||rect.top<top;
+        const y=exerciseScrollDelta({card,actions,field:rect,top,bottom,initial:entering||clipped});
+        if(Math.abs(y)>1)root.scrollBy({top:y,behavior:'instant'});
+      };
+      const schedule=()=>{if(!frame)frame=root.requestAnimationFrame(measure);};
+      if(footer&&viewport&&root.matchMedia?.('(max-width: 700px)').matches)viewport.addEventListener('resize',schedule);
+      return ()=>{
+        if(footer&&viewport)viewport.removeEventListener('resize',schedule);
+        if(frame)root.cancelAnimationFrame?.(frame);
+        if(active)clean();
+        restore.forEach(fn=>fn());
+      };
     }
     let currentLanguage=language;
     const dictionaries=new Map();
@@ -354,9 +385,10 @@ wouldn't:wouldnt`,
     const listeners=[];function on(el,event,fn,opts){el.addEventListener(event,fn,opts);listeners.push(()=>el.removeEventListener(event,fn,opts));}
     const trainingFooter=options.trainingFooter;
     const narrow=root.matchMedia?.('(max-width: 700px)');
-    let positioned=false,scrollFrame=0;
+    let positioned=false,scrollFrame=0,settleTimer=0;
     function close(){
       panel.hidden=true;positioned=false;
+      root.clearTimeout(settleTimer);settleTimer=0;
       if(scrollFrame)root.cancelAnimationFrame?.(scrollFrame);
       scrollFrame=0;
       doc.body.classList.remove('english-keyboard-open');
@@ -372,9 +404,19 @@ wouldn't:wouldnt`,
       const viewport=root.visualViewport;
       const top=(viewport?.offsetTop||0)+10;
       const bottom=Math.min(panel.getBoundingClientRect().top,viewport?viewport.offsetTop+viewport.height:root.innerHeight)-10;
-      const y=exerciseScrollDelta({card,actions,field,top,bottom,initial});
+      const clipped=actions.bottom>bottom||field.top<top;
+      const y=exerciseScrollDelta({card,actions,field,top,bottom,initial:initial||clipped});
       if(Math.abs(y)>1)root.scrollBy({top:y,behavior:'instant'});
       positioned=true;
+    }
+    function settleExercise(){
+      root.clearTimeout(settleTimer);
+      settleTimer=root.setTimeout(()=>{
+        settleTimer=0;
+        if(panel.hidden||!trainingFooter?.isConnected)return;
+        const card=trainingFooter.parentElement.getBoundingClientRect();
+        if(card.bottom>panel.getBoundingClientRect().top-10)revealExercise(true);
+      },140);
     }
     function fit(){
       if(panel.hidden)return;
@@ -383,7 +425,13 @@ wouldn't:wouldnt`,
         doc.body.classList.toggle('training-keyboard-scroll',Boolean(narrow?.matches));
         if(narrow?.matches){
           if(scrollFrame)root.cancelAnimationFrame?.(scrollFrame);
-          scrollFrame=root.requestAnimationFrame?.(()=>{scrollFrame=0;revealExercise(!positioned);})||0;
+          scrollFrame=root.requestAnimationFrame?.(()=>{
+            if(!positioned){
+              // A restored exercise can set the old page scroll in its first
+              // frame; align the now-sized keyboard/card after that restore.
+              scrollFrame=root.requestAnimationFrame(()=>{scrollFrame=0;revealExercise(true);settleExercise();});
+            }else{scrollFrame=0;revealExercise(false);}
+          })||0;
           return;
         }
       }
@@ -590,7 +638,7 @@ wouldn't:wouldnt`,
       on(key,'pointerup',stop);on(key,'pointercancel',stop);if(action!=='space'&&!alt)on(key,'pointerleave',stop);on(key,'contextmenu',e=>e.preventDefault());
       on(key,'click',e=>{if(pressed&&e.detail!==0){pressed=false;return;}pressed=false;perform(action,action==='text'?label:text);});line.appendChild(key);
     }
-    fields.forEach(el=>{on(el,'focus',()=>{if(target!==el){lastCorrection=skippedCorrection=null;target=el;const preferred=options.languageForField?.(el);if(preferred)changeLanguage(preferred);showPredictions();}else target=el;if(!native&&panel.hidden){panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();loadLanguage(currentLanguage);}else if(trainingFooter&&narrow?.matches&&positioned)revealExercise(false);});on(el,'click',()=>{if(target===el)showPredictions();});on(el,'input',()=>{if(target===el&&!panel.hidden){if(!writing)showPredictions();if(trainingFooter&&positioned&&narrow?.matches&&el.getBoundingClientRect().bottom>panel.getBoundingClientRect().top-10)revealExercise(false);}});on(el,'keydown',e=>{if(e.isTrusted&&!e.isComposing&&e.key!=='Unidentified'&&e.key!=='Process'&&e.key!=='Tab'&&e.key!=='Shift'&&e.key!=='Control'&&e.key!=='Alt'&&e.key!=='Meta'){native=true;fields.forEach(f=>f.setAttribute('inputmode','text'));close();}});});
+    fields.forEach(el=>{on(el,'focus',()=>{if(target!==el){lastCorrection=skippedCorrection=null;target=el;const preferred=options.languageForField?.(el);if(preferred)changeLanguage(preferred);showPredictions();}else target=el;if(!native&&panel.hidden){panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();loadLanguage(currentLanguage);}else if(trainingFooter&&narrow?.matches&&positioned)revealExercise(false);});on(el,'click',()=>{if(target===el)showPredictions();});on(el,'input',()=>{if(target===el&&!panel.hidden){if(!writing)showPredictions();if(trainingFooter&&positioned&&narrow?.matches&&(el.getBoundingClientRect().bottom>panel.getBoundingClientRect().top-10||trainingFooter.getBoundingClientRect().bottom>panel.getBoundingClientRect().top-10))revealExercise(true);}});on(el,'keydown',e=>{if(e.isTrusted&&!e.isComposing&&e.key!=='Unidentified'&&e.key!=='Process'&&e.key!=='Tab'&&e.key!=='Shift'&&e.key!=='Control'&&e.key!=='Alt'&&e.key!=='Meta'){native=true;fields.forEach(f=>f.setAttribute('inputmode','text'));close();}});});
     if(options.bilingual)fields.forEach(el=>on(el,'beforeinput',e=>{
       if(!e.cancelable||e.isComposing||e.inputType!=='insertText'||!boundary.test(e.data??''))return;
       const start=el.selectionStart,end=el.selectionEnd;
@@ -602,6 +650,7 @@ wouldn't:wouldnt`,
       lastCorrection={field:el,...correction};showPredictions();
     }));
     on(doc,'keydown',e=>{if(e.key==='Tab')doc.body.classList.add('keyboard-navigation');});on(doc,'pointerdown',()=>doc.body.classList.remove('keyboard-navigation'));
+    if(trainingFooter)on(doc,'pointerdown',()=>{root.clearTimeout(settleTimer);settleTimer=0;},true);
     on(root,'resize',fit);on(root,'orientationchange',fit);(options.parent||doc.body).appendChild(panel);target=fields[0];panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();
     loadLanguage(currentLanguage);
     return ()=>{close();root.clearTimeout(hold);root.clearInterval(repeat);listeners.forEach(off=>off());fields.forEach((el,i)=>original[i]===null?el.removeAttribute('inputmode'):el.setAttribute('inputmode',original[i]));panel.remove();};
