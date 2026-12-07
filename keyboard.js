@@ -31,6 +31,7 @@ friend:freind firend
 people:poeple peopel
 English:engilsh englsh
 Canada:kanada cananda canadda canaada caanda
+out:oyt otu oit
 parcel:parcle parcell parecl percel
 arrived:arived arrvied
 please:plese pelase plaese
@@ -197,18 +198,79 @@ wouldn't:wouldnt`,
     return word;
   }
   const boundary=/^[ .,!?;:]$/;
+  const phraseRows=[
+    ['out','of'],['because','of'],['instead','of'],['in front','of'],['on top','of'],['next','to']
+  ];
+  const enKeys=['qwertyuiop','asdfghjkl','zxcvbnm'];
+  const coords=new Map(enKeys.flatMap((row,y)=>[...row].map((c,x)=>[c,[x+[0,.25,.65][y],y]])));
+  function shortSlip(typed,word){
+    if(typed.length!==word.length)return false;
+    const differences=[...typed].map((c,i)=>c!==word[i]?i:-1).filter(i=>i>=0);
+    if(differences.length===2){
+      const [a,b]=differences;
+      return b===a+1&&typed[a]===word[b]&&typed[b]===word[a];
+    }
+    if(differences.length!==1)return false;
+    const i=differences[0],a=coords.get(typed[i]),b=coords.get(word[i]);
+    return Boolean(a&&b&&Math.abs(a[0]-b[0])<=1&&Math.abs(a[1]-b[1])<=1);
+  }
+  function phraseCandidate(value,start,end,text,options){
+    const before=value.slice(0,start);
+    const match=before.match(/[a-z]+(?: +[a-z]+){1,2}$/i);
+    if(!match)return null;
+    const typed=match[0].toLowerCase().split(/ +/);
+    const last=typed.at(-1);
+    for(const [lead,word] of phraseRows){
+      const leading=lead.split(' '),len=leading.length+1;
+      if(typed.length<len)continue;
+      const actual=typed.slice(-len,-1);
+      const leadMatches=leading.every((part,i)=>part===actual[i]||(part.length===3&&shortSlip(actual[i],part)));
+      if(!leadMatches)continue;
+      const tailSlip=shortSlip(last,word)||last===word+'z';
+      const leadSlip=actual.join(' ')!==lead;
+      const partial=last.length<word.length&&(word.startsWith(last)||shortSlip(last,word.slice(0,last.length)));
+      if(!tailSlip&&!(options.preview&&(partial||leadSlip&&last===word)))continue;
+      const token=match[0].split(/ +/).slice(-len).join(' ');
+      const rawSuffix=before.match(new RegExp(token.split(' ').join(' +')+'$','i'))?.[0];
+      if(!rawSuffix)continue;
+      const from=start-rawSuffix.length;
+      const head=before.slice(0,from);
+      if(/[a-z]/i.test(before[from-1]||''))continue;
+      // A standalone "out if" is a common adjacent-key slip for "out of".
+      // Don't rewrite real words in prose: "I'll go out if …", "because if …".
+      const validLast=['if','do','or','is','it','on','in','as','at','so','by'].includes(last)||
+        options.isKnown?.('en',last)||root.KokoraSpellcheck?.isKnown?.('en',last);
+      const shortOut=!head.trim()&&lead==='out'&&last==='if';
+      if(!options.preview&&validLast&&!shortOut)continue;
+      const replacement=formatCase(lead+' '+word,rawSuffix===rawSuffix.toUpperCase(),rawSuffix[0]===rawSuffix[0].toUpperCase());
+      return {result:edit(value,from,end,replacement+text),undo:edit(value,from,end,rawSuffix),
+        from,replacement,token:rawSuffix,alternatives:[],separator:text};
+    }
+    return null;
+  }
   function autocorrect(value,start,end,text,language,options={}){
     if(start!==end||!boundary.test(text)||/^[\p{L}\p{M}'’\d]/u.test(value.slice(end)))return null;
     const token=value.slice(0,start).match(/[\p{L}\p{M}\d'’_-]+$/u)?.[0];
     if(!token || !/^[a-zа-яё]+(?:['’][a-z]+)?$/iu.test(token))return null;
+    if(language==='en'){
+      const phrase=phraseCandidate(value,start,end,text,options);
+      if(phrase)return phrase;
+    }
     const lower=token.toLowerCase();
-    if(options.isKnown?.(language,lower))return null;
+    if(options.isKnown?.(language,lower)||root.KokoraSpellcheck?.isKnown?.(language,lower))return null;
     const exact=corrections[language]?.get(lower.replaceAll('’',"'"));
     const strict=typeof options.strictCorrection==='function'?options.strictCorrection(language):options.strictCorrection;
     const ranked=strict?[]:root.KokoraSpellcheck?.options(language,lower,{preview:!!options.preview})??[];
     const tailored=options.corrections?.(language,lower,{preview:!!options.preview})??[];
     const seen=new Set();
-    const candidates=[exact,...tailored,...ranked].filter(word=>{
+    const withoutZ=language==='en'&&lower.endsWith('z')&&lower.length>=3?lower.slice(0,-1):'';
+    const zKnown=withoutZ&&(
+      ['of','to','in','on','at','up','it','is','out','off','the','for'].includes(withoutZ)||
+      options.isKnown?.(language,withoutZ)||root.KokoraSpellcheck?.isKnown?.(language,withoutZ));
+    const shortEn=language==='en'&&lower.length===3&&!ranked.length?
+      ['and','are','but','can','for','had','has','her','him','how','not','off','out','see','she','the','too','was','who','why','you'].filter(word=>shortSlip(lower,word)):[];
+    const shortBest=shortEn.length===1||options.preview?shortEn:[];
+    const candidates=[exact,zKnown?withoutZ:null,...tailored,...ranked,...shortBest].filter(word=>{
       if(!word||seen.has(word.toLowerCase()))return false;
       seen.add(word.toLowerCase());return true;
     });
@@ -346,8 +408,9 @@ wouldn't:wouldnt`,
       const seed=(predictionWords[predictionLanguage]||[]).filter(word=>p.lower.length>=3&&word.length>p.lower.length&&word.toLowerCase().startsWith(p.lower));
       const completions=[...seed,...(options.completions?.(predictionLanguage,p.lower)??[]),...(root.KokoraSpellcheck?.completions(predictionLanguage,p.lower)??[])].map(format);
       const shortFallback=predictionLanguage==='en'?['zero','zebra','zone','xylophone','xenon','yoga','quiz','quick','queen']:[];
+      const phrase=liveCorrection?.from<p.from?liveCorrection:null;
       const candidates=[
-        automatic?.replacement,...completions.slice(0,1),liveCorrection?.replacement,...completions.slice(1),
+        automatic?.replacement,phrase?.replacement,...completions.slice(0,1),liveCorrection?.replacement,...completions.slice(1),
         ...shortFallback.filter(word=>word.length>p.lower.length&&word.startsWith(p.lower)).map(format),
         ...(liveCorrection?.alternatives??[])
       ].filter(word=>word&&word.toLowerCase()!==p.lower);
@@ -356,7 +419,8 @@ wouldn't:wouldnt`,
         if(seen.has(key))return false;
         seen.add(key);return true;
       }).slice(0,2);
-      [token,...predicted].forEach((word,index)=>{
+      [phrase?.token||token,...predicted].forEach((word,index)=>{
+        const from=phrase&&(index===0||word===phrase.replacement)?phrase.from:p.from;
         const btn=doc.createElement('button');btn.type='button';btn.className='kokora-suggestion';
         btn.textContent=index===0?'«'+word+'»':word;
         btn.setAttribute('aria-label',(index===0?'Оставить: ':'Вставить: ')+word);
@@ -366,11 +430,11 @@ wouldn't:wouldnt`,
           lastCorrection=skippedCorrection=null;
           const tail=p.value.slice(p.end);
           if(tail.startsWith(' ')){
-            const result=edit(p.value,p.from,p.end,word);
+            const result=edit(p.value,from,p.end,word);
             result.position++;
             write(target,result);
           }else{
-            write(target,edit(p.value,p.from,p.end,word+(tail?'':' ')));
+            write(target,edit(p.value,from,p.end,word+(tail?'':' ')));
           }
           showPredictions();
         };
@@ -382,7 +446,7 @@ wouldn't:wouldnt`,
       panel.replaceChildren();
       panel.setAttribute('aria-label',currentLanguage==='ru'?'Русская клавиатура':'Английская клавиатура');
       panel.dataset.language=currentLanguage;
-      if(root.KokoraSpellcheck||options.completions){
+      if(root.KokoraSpellcheck||options.completions||options.bilingual){
         suggestionRow=doc.createElement('div');suggestionRow.className='kokora-suggestions';
         suggestionRow.setAttribute('aria-label','Подсказки слов');
         panel.appendChild(suggestionRow);showPredictions();

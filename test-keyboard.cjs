@@ -21,3 +21,18 @@ for(const [typo,lang,corrected] of [
 for(const word of ['Canada','parcel','package','came','arrived']){
   assert.equal(keyboard.autocorrect(word,word.length,word.length,' ','en',{strictCorrection:true}),null);
 }
+const correctPhrase=(text,preview=false)=>keyboard.autocorrect(text,text.length,text.length,' ','en',{preview,isKnown:(_,w)=>['if','do','out','of','from','quiz'].includes(w)});
+assert.equal(correctPhrase('oyt')?.result.value,'out ');
+assert.equal(correctPhrase('oyt if')?.result.value,'out of ');
+assert.equal(correctPhrase('out if')?.result.value,'out of ');
+assert.equal(correctPhrase('go out if'),null,'a real if in a full sentence is not silently rewritten');
+assert.equal(correctPhrase('go out if',true)?.result.value,'go out of ');
+assert.equal(correctPhrase('if'),null);
+assert.equal(correctPhrase('ofz')?.result.value,'of ');
+assert.equal(correctPhrase('fromz')?.result.value,'from ');
+assert.equal(correctPhrase('quiz'),null);
+assert.equal(correctPhrase('z'),null);
+assert.equal(correctPhrase('because if'),null);
+assert.equal(correctPhrase('go out or'),null);
+assert.equal(correctPhrase('next do'),null);
+assert.equal(correctPhrase('oyt i',true)?.result.value,'out of ');
