@@ -311,6 +311,27 @@ wouldn't:wouldnt`,
     const doc=root.document,media=root.matchMedia?.('(pointer: coarse)');
     const fields=[...inputs].filter(el=>el.type!=='hidden'&&!el.disabled&&'inputMode' in el&&typeof el.setSelectionRange==='function');
     if(!doc||!media?.matches||!fields.length)return ()=>{};
+    // Opt-in comparison only. Keep the existing Kokora keyboard by default.
+    if(new URLSearchParams(root.location?.search||'').get('keyboard')==='native'){
+      const attrs=['inputmode','autocomplete','autocorrect','autocapitalize','spellcheck','lang','enterkeyhint'];
+      const restore=fields.map(field=>{
+        const old=attrs.map(name=>field.getAttribute(name));
+        const lang=options.languageForField?.(field)||language;
+        const values=['text','off','on','off','true',lang,ready||options.onDone?'done':'search'];
+        attrs.forEach((name,index)=>field.setAttribute(name,values[index]));
+        const done=e=>{
+          if(e.key!=='Enter'||e.isComposing||e.defaultPrevented)return;
+          if(!options.onDone)return;
+          e.preventDefault();options.onDone(field);
+        };
+        if(options.onDone)field.addEventListener('keydown',done);
+        return ()=>{
+          if(options.onDone)field.removeEventListener('keydown',done);
+          attrs.forEach((name,index)=>old[index]===null?field.removeAttribute(name):field.setAttribute(name,old[index]));
+        };
+      });
+      return ()=>restore.forEach(fn=>fn());
+    }
     let currentLanguage=language;
     const dictionaries=new Map();
     let target=null,lastCorrection=null,skippedCorrection=null,shift=false,symbols=false,native=false,repeat=null,hold=null;
