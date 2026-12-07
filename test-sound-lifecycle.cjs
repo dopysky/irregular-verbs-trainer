@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 async function testSignals(){
   const events={},started=[],stopped=[];let resolveResume,context;
-  class Audio{pause(){} play(){return Promise.resolve()}}
+  class Audio{constructor(src){if(src.endsWith('/correct.mp3'))throw Error('test the Web Audio fallback')}pause(){} play(){return Promise.resolve()}}
   class AudioContext{constructor(){context=this;this.state='suspended';this.currentTime=0;this.destination={}}resume(){return new Promise(resolve=>{resolveResume=()=>{this.state='running';resolve()}})}createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}}}createOscillator(){return {frequency:{setValueAtTime(){}},connect(){},disconnect(){},start(){started.push(1)},stop(){stopped.push(1)}}}}
   const document={hidden:false,addEventListener(name,fn){events[name]=fn}},window={Audio,AudioContext,setTimeout,clearTimeout,addEventListener(name,fn){events['window:'+name]=fn}};
   vm.runInNewContext(fs.readFileSync(__dirname+'/training-sound.js','utf8'),{window});const sound=window.bindTrainingSound(document,()=>true);
