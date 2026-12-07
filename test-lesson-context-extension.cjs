@@ -47,7 +47,13 @@ for(const file of ['index.html','account.html']){
 }
 const movement=window.TRAINING_TOPICS.find(t=>t.id==='prepositions-of-movement-new');
 const extract=movement.exercises.find(q=>q.material.startsWith('Вытащи зарядку'));
-assert.deepEqual(Array.from(extract.word_hints.find(([x])=>x==='Вытащи')),['Вытащи','take out','вытащить','Здесь подходят take out и pull out.']);
+assert.deepEqual(Array.from(extract.word_hints.find(([x])=>x==='Вытащи')),['Вытащи','take','достань','Начни с take the charger. Потом укажи, откуда.']);
+const extractView=core.task(extract);
+assert(core.accepts(extractView,'Take the charger out of the backpack'));
+assert(core.accepts(extractView,'Pull the charger out of the backpack'));
+assert(core.accepts(extractView,'Take the charger from the backpack'));
+assert(!core.accepts(extractView,'Take out the charger out of the backpack'));
+assert.match(core.explanation(extractView),/out пишется один раз/);
 console.log(number+' new exercises in all eight blocks, '+withExpressions+' with saveable expressions.');
 
 const processExercise=movement.exercises.find(q=>q.id==='prepositions-of-movement-new-49');
