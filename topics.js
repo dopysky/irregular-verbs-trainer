@@ -414,13 +414,13 @@
     page={kind:'practice-done',topic:t.id};session=null;
     const title='На сейчас заданий больше нет';
     const note='Ты уже видела все задания этого блока. Следующие повторы откроются после дальнейшей практики.';
-    show(breadcrumb(t)+'<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>'+title+'</h2><p>'+note+'</p><div class="practice-actions">'+button('Пора повторить','review-start:'+t.id,true)+button('К правилам','topic:'+t.id)+'</div></section>');
+    show(breadcrumb(t)+'<section class="exercise-panel result-summary">'+window.TrainingUI.celebration(false)+'<h2>'+title+'</h2><p>'+note+'</p><div class="practice-actions">'+button('Пора повторить','review-start:'+t.id,true)+button('К правилам','topic:'+t.id)+'</div></section>');
   }
-  function summary(){
+  function summary(animate=true){
     page={kind:'result'};
     const s=session;
     const continuePractice=!s.review&&!!findTopic(s.topic.id)&&practiceQueue(s.topic).length>0;
-    show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary"><span class="result-check" aria-hidden="true">✓</span><h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p><div class="practice-actions">${continuePractice?button('Продолжить практику','start:'+s.topic.id,true):''}${button('Пора повторить','review-start:'+(s.topic===legacyPrepositions?(exerciseVocabularyTopic(s,s.queue.at(-1))?.id||defaultTopic.id):s.topic.id),!continuePractice)}${button('К блокам','home')}</div></section>`);
+    show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary">${window.TrainingUI.celebration(animate&&s.correct>0)}<h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p><div class="practice-actions">${continuePractice?button('Продолжить практику','start:'+s.topic.id,true):''}${button('Пора повторить','review-start:'+(s.topic===legacyPrepositions?(exerciseVocabularyTopic(s,s.queue.at(-1))?.id||defaultTopic.id):s.topic.id),!continuePractice)}${button('К блокам','home')}</div></section>`);
   }
   function navigateHash(id) {
     const hash = id==='all'?'':`#${id}`;
@@ -502,7 +502,7 @@
     const saved=data.session,bank=new Map(views(t).map(q=>[q.id,q]));
     if(!saved||!Array.isArray(saved.queue)||!saved.queue.length||saved.queue.length>1000||!Number.isInteger(saved.index)||saved.index<0||saved.index>saved.queue.length||saved.queue.some(id=>!bank.has(id)))return false;
     session={topic:t,queue:saved.queue.map(id=>bank.get(id)),review:!!saved.review,index:saved.index,correct:Number(saved.correct)||0,answered:!!saved.answered,response:saved.response};
-    if(data.page.kind==='result'){summary();return true;}
+    if(data.page.kind==='result'){summary(false);return true;}
     if(data.page.kind!=='question'||!session.queue[session.index])return false;
     const response=saved.response;question();session.wordHelp=!!saved.wordHelp;window.TrainingUI.restoreDraft(app,data.draft);
     if(saved.answered){inputDispose?.();inputDispose=null;session.answered=true;session.response=response;session.draft=data.draft;presentAnswer(response?.value,response?.ok===true);}

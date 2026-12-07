@@ -271,7 +271,7 @@ window.document?.addEventListener('visibilitychange',()=>{if(window.document.hid
 window.addEventListener?.('pagehide',stopPronunciation);
 function autoSpeakForQuestion(q){if(!soundOn||!q)return;const mode=q.mode;const english=q.v?.inf||q.v?.word;if(!english)return;const modes=['write','letters','cloze','enToRu','listen','enToRuWrite','customEnToRu','customEnToRuWrite','customListen'];if(modes.includes(mode))autoSpeakCurrent(english)}
 function playFeedbackSound(ok){window.TrainingSound.result(ok);}
-function finishSession(){
+function finishSession(animate=true){
   const total=session.items.length,score=session.score,folderId=session.folderId;
   const current=folderId?folderPercent(folderId):(session.group?groupPercent(session.group):0), before=session.startedPercent||0;
   const diff=current-before;
@@ -279,6 +279,7 @@ function finishSession(){
   const initial=session.folder?(session.initialCount||total):total;
   const retryCount=session.folder?Math.max(0,initial-uniqueDone):Math.max(0,total-score);
   const complete=uniqueDone>=initial;
+  document.getElementById('result-celebration').innerHTML=window.TrainingUI.celebration(animate&&complete&&initial>0);
   document.getElementById('result-title').textContent=complete?'Супер!':'Так держать!';
   document.getElementById('result-text').innerHTML=session.folder?`<strong>${uniqueDone} из ${initial}</strong> слов закреплено`:`<strong>${score} из ${total}</strong> правильных ответов`;
   document.getElementById('result-grid').innerHTML=`<div class="result-box result-main"><span>${session.folder?'Закреплено':'Правильно'}</span><b>${session.folder?uniqueDone:score}</b></div><div class="result-box"><span>Осталось</span><b>${retryCount}</b></div><div class="result-box"><span>Прогресс</span><b>${current}%</b></div><div class="result-box"><span>Изменение</span><b class="${diff>0?'result-up':''}">${diff>0?'+'+diff+'%':diff===0?'—':'0%'}</b></div>`;
@@ -778,7 +779,7 @@ function restoreLegacyPage(data){
   if(data.view==='quiz'||data.view==='result'){
     const restored=decodeStudySession(data.session);if(!restored||data.view==='quiz'&&!restored.items[restored.index])return false;
     session=restored;
-    if(data.view==='result'){finishSession();return true;}
+    if(data.view==='result'){finishSession(false);return true;}
     const answered=!!restored.answered,response=restored.response;
     show('quiz');if(session.folder)renderQFolder(false);else renderQ(false);
     window.TrainingUI.restoreDraft(document.getElementById('q-body'),data.draft);

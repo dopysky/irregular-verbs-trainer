@@ -57,7 +57,6 @@ html[data-theme="dark"] .unified-site{--control-bg:#413254;--control-border:#856
 .confirmed-answer{position:relative;border-radius:12px}
 .confirmed-answer input{margin:0}
 .answer-confirmation{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;font-style:normal;border-radius:inherit;background:var(--answer-good-bg);border:1px solid var(--answer-good-border);color:var(--answer-good-text);font-size:16px;font-weight:600;pointer-events:none}
-.answer-confirmation svg{width:18px;height:18px;flex:none}
 #practice .practice-options button.confirmed-answer:disabled{opacity:1}
 #quiz .quiz-actions{gap:10px}
 @media(prefers-reduced-motion:reduce){.unified-site button{transition:none!important}}
@@ -132,3 +131,25 @@ html[data-theme="dark"] .unified-site #folders .folder-card:nth-child(even){back
  .unified-site:is(.training-keyboard-scroll,.training-native-keyboard) #quiz .mode-title{margin-block:8px 4px}
  .unified-site:is(.training-keyboard-scroll,.training-native-keyboard) #quiz .training-footer{margin-top:8px;padding-top:6px;gap:4px}
 }
+
+/* A tiny, local celebration, never on top of a button or the score. */
+.kokora-celebration{
+ --celebration-0:var(--accent,#7951cb);--celebration-1:#f06cae;--celebration-2:#f6c75c;
+ width:88px;height:60px;margin:0 auto 10px;display:grid;place-items:center;position:relative;isolation:isolate;pointer-events:none
+}
+.kokora-celebration>svg{width:62px;height:56px;display:block}
+.celebration-glow{fill:var(--celebration-0)}
+.celebration-small{fill:var(--celebration-1)}
+.celebration-gold{fill:var(--celebration-2)}
+.kokora-confetti{
+ position:absolute;top:48%;left:50%;width:5px;height:9px;border-radius:2px;background:var(--piece);
+ opacity:0;animation:kokora-confetti-pop .85s cubic-bezier(.15,.55,.42,1) var(--delay) both
+}
+.kokora-confetti:nth-of-type(3n){border-radius:50%;height:5px}
+@keyframes kokora-confetti-pop{
+ 0%{opacity:0;transform:translate(0,0) scale(.5)}
+ 16%{opacity:1}
+ 65%{opacity:1}
+ 100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--turn))}
+}
+@media(prefers-reduced-motion:reduce){.kokora-confetti{display:none;animation:none}}
