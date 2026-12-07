@@ -1,8 +1,13 @@
 .english-keyboard{
-  --kb-surface:#eee8f5;--kb-cap:#fff;--kb-ink:#211b28;--kb-action:#dfd3ed;--kb-active:#c9b6de;--kb-rule:#d8cde0;
+  --kb-surface:#efe5fb;--kb-cap:var(--surface,#fff);--kb-ink:var(--ink,#2c2533);
+  --kb-action:#e5d6fa;--kb-active:#d6c3ef;--kb-rule:var(--line,#e8e0ee);
+  --kb-primary:var(--accent,#7951cb);--kb-primary-ink:#fff;
+  --kb-surface:color-mix(in srgb,var(--accent,#7951cb) 10%,var(--page,#faf7fd));
+  --kb-action:color-mix(in srgb,var(--accent,#7951cb) 17%,var(--surface,#fff));
+  --kb-active:color-mix(in srgb,var(--accent,#7951cb) 26%,var(--surface,#fff));
   position:fixed;z-index:1000;left:0;right:0;bottom:0;
   padding:4px max(3px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));
-  background:var(--kb-surface);box-shadow:0 -4px 16px #2b203522;border-radius:20px 20px 0 0;
+  background:var(--kb-surface);box-shadow:0 -4px 16px color-mix(in srgb,var(--accent,#7951cb) 18%,transparent);border-radius:20px 20px 0 0;
   display:grid;gap:0;max-height:58dvh;overflow-y:auto;touch-action:manipulation
 }
 .english-keyboard[hidden]{display:none}
@@ -26,14 +31,14 @@
 .english-keyboard .english-key-symbols,.english-keyboard .english-key-language{flex:1.35 1 0}
 .english-keyboard .english-key-space{flex:5 1 0;position:relative;touch-action:none}
 .english-keyboard .english-key-space span{position:absolute;right:9px;bottom:6px;color:var(--kb-ink);font-size:9px;letter-spacing:.06em;opacity:.38;pointer-events:none}
-.english-keyboard .english-key-submit{flex:1.65 1 0;background-color:var(--kb-action);font-size:24px}
+.english-keyboard .english-key-submit{flex:1.65 1 0;background-color:var(--kb-primary);color:var(--kb-primary-ink);font-size:24px}
 .english-keyboard button:focus-visible{outline:2px solid #7954b2;outline-offset:-3px}
 .english-keyboard-open{padding-bottom:calc(var(--keyboard-height, 240px) + 12px)}
 .english-keyboard-open input,.english-keyboard-open textarea{scroll-margin-bottom:calc(var(--keyboard-height, 240px) + 16px)}
 .english-keyboard-open:not(.keyboard-navigation) #practice .answer-input:focus-visible,.english-keyboard-open:not(.keyboard-navigation) #quiz input:focus-visible{outline:none;box-shadow:none}
 .english-keyboard-open .ambient-bg,.english-keyboard-open .practice-breadcrumb{display:none}
 html[data-theme=dark] .english-keyboard{
-  --kb-surface:#2b2236;--kb-cap:#474052;--kb-ink:#f7f5ff;--kb-action:#554763;--kb-active:#776687;--kb-rule:#594963;
+  --kb-primary-ink:#241a34;
   box-shadow:0 -5px 24px #0008
 }
 button,[role="button"],summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

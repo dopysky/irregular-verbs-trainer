@@ -307,12 +307,53 @@ wouldn't:wouldnt`,
     if(field.top<top)return field.top-top;
     return 0;
   }
+  const fuzzyCache=new Map(),fuzzyRequests=new Map();
+  let fuzzyWorker=null,fuzzyLanguage=null,fuzzyId=0,fuzzyUnavailable=false;
+  function fuzzyLexicon(lang){
+    const frequent=lang==='ru'?root.KOKORA_RU_PREDICTIONS:(root.KOKORA_FREQUENCY_RU||[]).map(row=>row[0]);
+    const lexicon=(root.VOCABULARY_READY||[]).flatMap(row=>
+      (lang==='ru'?row.russian:row.english)?.toLowerCase().match(lang==='ru'?/[а-яё]+/giu:/[a-z]+/gi)||[]);
+    const ruleWords=(root.KokoraLessonWordLinks?.entries||[]).flatMap(row=>
+      (lang==='ru'?row.translation:row.word)?.toLowerCase().match(lang==='ru'?/[а-яё]+/giu:/[a-z]+/gi)||[]);
+    const letters=lang==='ru'?/^[а-яё]{6,22}$/u:/^[a-z]{6,22}$/;
+    return [...new Set([...(frequent||[]).slice(0,3500),...lexicon,...ruleWords].filter(word=>letters.test(word)))];
+  }
+  function fuzzySuggestions(doc,lang,word,refresh){
+    if(fuzzyUnavailable||!root.Worker||word.length<7||word.length>22)return [];
+    const key=lang+':'+word;
+    if(fuzzyCache.has(key))return fuzzyCache.get(key);
+    if(fuzzyRequests.has(key)){fuzzyRequests.get(key).refresh=refresh;return [];}
+    try{
+      if(!fuzzyWorker){
+        fuzzyWorker=new root.Worker(new URL('spell-fuzzy-worker.js?v=1',doc.baseURI));
+        fuzzyWorker.onmessage=({data})=>{
+          for(const [key,r] of fuzzyRequests)if(r.id===data?.id){
+            fuzzyRequests.delete(key);
+            if(fuzzyCache.size>=128)fuzzyCache.delete(fuzzyCache.keys().next().value);
+            fuzzyCache.set(key,Array.isArray(data.items)?data.items:[]);
+            if(data.reset)fuzzyLanguage=null;
+            r.refresh();break;
+          }
+        };
+        fuzzyWorker.onerror=()=>{
+          fuzzyUnavailable=true;fuzzyWorker?.terminate();fuzzyWorker=null;fuzzyRequests.clear();
+        };
+      }
+      if(fuzzyRequests.size>=24)return [];
+      const msg={id:++fuzzyId,lang,word};
+      if(fuzzyLanguage!==lang){msg.words=fuzzyLexicon(lang);fuzzyLanguage=lang;}
+      fuzzyRequests.set(key,{id:msg.id,refresh});
+      fuzzyWorker.postMessage(msg);
+    }catch{fuzzyUnavailable=true;fuzzyWorker?.terminate();fuzzyWorker=null;fuzzyRequests.clear();}
+    return [];
+  }
   function attach(inputs,ready,language='en',options={}){
     const doc=root.document,media=root.matchMedia?.('(pointer: coarse)');
     const fields=[...inputs].filter(el=>el.type!=='hidden'&&!el.disabled&&'inputMode' in el&&typeof el.setSelectionRange==='function');
     if(!doc||!media?.matches||!fields.length)return ()=>{};
-    // Opt-in comparison only. Keep the existing Kokora keyboard by default.
-    if(new URLSearchParams(root.location?.search||'').get('keyboard')==='native'){
+    // Opt-in comparisons only. Keep the existing Kokora keyboard by default.
+    const keyboardMode=new URLSearchParams(root.location?.search||'').get('keyboard');
+    if(keyboardMode==='native'){
       const attrs=['inputmode','autocomplete','autocorrect','autocapitalize','spellcheck','lang','enterkeyhint'];
       const restore=fields.map(field=>{
         const old=attrs.map(name=>field.getAttribute(name));
@@ -486,8 +527,14 @@ wouldn't:wouldnt`,
       const completions=[...seed,...(options.completions?.(predictionLanguage,p.lower)??[]),...(root.KokoraSpellcheck?.completions(predictionLanguage,p.lower)??[])].map(format);
       const shortFallback=predictionLanguage==='en'?['zero','zebra','zone','xylophone','xenon','yoga','quiz','quick','queen']:[];
       const phrase=liveCorrection?.from<p.from?liveCorrection:null;
+      const known=options.isKnown?.(predictionLanguage,p.lower)||root.KokoraSpellcheck?.isKnown?.(predictionLanguage,p.lower);
+      const extras=keyboardMode==='symspell'&&!automatic&&!phrase&&!known&&completions.length<2?
+        fuzzySuggestions(doc,predictionLanguage,p.lower,()=>{
+          if(panel.isConnected&&!panel.hidden&&target===p.field&&target.value===p.value&&target.selectionStart===p.start&&target.selectionEnd===p.end)
+            showPredictions();
+        }).map(format):[];
       const candidates=[
-        automatic?.replacement,phrase?.replacement,...completions.slice(0,1),liveCorrection?.replacement,...completions.slice(1),
+        automatic?.replacement,phrase?.replacement,...completions.slice(0,1),liveCorrection?.replacement,...extras,...completions.slice(1),
         ...shortFallback.filter(word=>word.length>p.lower.length&&word.startsWith(p.lower)).map(format),
         ...(liveCorrection?.alternatives??[])
       ].filter(word=>word&&word.toLowerCase()!==p.lower);
