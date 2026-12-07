@@ -7,7 +7,7 @@ const active=[
   'present-continuous-now.js','future-will-going-to.js','there-is-there-are.js',
   'prepositions-of-movement-new.js','to-be.js','lesson-context-extension.js','real-life-practice-v1.js',
 ];
-const target='practice-expansion.js?v=2';
+const target='practice-expansion.js?v=3';
 const layouts=[
   ['index.html',/<script src="([^"]+)"><\/script>/g,/^topics\.js\?/],
   ['account.html',/data-account-src="([^"]+)"/g,/^topics-account-test\.js\?/],
@@ -117,3 +117,22 @@ for(const [id,good,bad] of [
 const tea=corrected('future-18');
 assert.deepEqual(JSON.parse(JSON.stringify(tea.source.en_word_hints)),[['no tea left','no tea left','чая больше нет']]);
 assert(tea.material.includes('no tea left')&&core.accepts(tea,'will'));
+
+const balloon=corrected('move-11');
+assert.equal(balloon.mode,'gap');
+assert.equal(balloon.material,'The balloon went ___');
+assert(core.accepts(balloon,'up'));
+assert(!core.accepts(balloon,'above'));
+assert(!core.accepts(balloon,'down'));
+
+const parcel=core.task(feedbackContext.window.TRAINING_TOPICS.find(t=>t.id==='prepositions-of-movement-new').exercises.find(q=>q.id==='prepositions-of-movement-new-25'));
+assert.equal(parcel.correctSentence,'The parcel arrived from Canada');
+for(const [anchor,word,contextual] of [['Посылка','parcel'],['пришла','arrive','arrived'],['Канады','Canada']]){
+  const h=parcel.source.word_hints.find(row=>row[0]===anchor);
+  assert.equal(h?.[1],word);
+  assert.equal(h?.[5],contextual);
+}
+assert(core.accepts(parcel,'the parcel arrived from Canada'));
+assert(core.accepts(parcel,'the parcel came from Canada'));
+assert(!core.accepts(parcel,'the parcel arrives from Canada'));
+assert(!core.accepts(parcel,'the parcel arrived to Canada'));

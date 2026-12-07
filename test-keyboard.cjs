@@ -9,3 +9,15 @@ assert.equal(keyboard.layout(false,'ru')[0].join(''),'йцукенгшщзхъ')
 assert(keyboard.layout(true).flat().includes("'"));
 assert(keyboard.layout(true).flat().includes('!'));
 console.log('Keyboard editing and layouts OK');
+for(const [typo,lang,corrected] of [
+  ['Kanada','en','Canada'],['kanada','en','Canada'],['KANADA','en','CANADA'],
+  ['parcle','en','parcel'],['parcell','en','parcel'],['arived','en','arrived'],
+  ['кнаада','ru','Канада'],['псоылка','ru','посылка']
+]){
+  const correction=keyboard.autocorrect(typo,typo.length,typo.length,' ',lang,{strictCorrection:true});
+  assert.equal(correction?.result.value,corrected+' ');
+  assert.equal(correction?.undo.value,typo);
+}
+for(const word of ['Canada','parcel','package','came','arrived']){
+  assert.equal(keyboard.autocorrect(word,word.length,word.length,' ','en',{strictCorrection:true}),null);
+}

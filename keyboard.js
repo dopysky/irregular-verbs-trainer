@@ -30,6 +30,9 @@ school:shcool shool schol
 friend:freind firend
 people:poeple peopel
 English:engilsh englsh
+Canada:kanada cananda canadda canaada caanda
+parcel:parcle parcell parecl percel
+arrived:arived arrvied
 please:plese pelase plaese
 thanks:thnaks tahnks thankss
 should:shoudl shold
@@ -172,14 +175,27 @@ wouldn't:wouldnt`,
 телефон:телфеон телефно
 слово:солво словво
 сказать:сказтаь скаазть
-яблоко:яблко ябокло`
+яблоко:яблко ябокло
+Канада:кнаада канадада канадда
+Канады:кнаады каннады
+посылка:псоылка посылкаа послыка посылкка`
   };
   const corrections=Object.fromEntries(Object.entries(spellings).map(([lang,lines])=>[
     lang,new Map(lines.split('\n').flatMap(line=>{
       const [to,from]=line.split(':');
-      return from.split(' ').map(typo=>[typo,to.toLowerCase()]);
+      return from.split(' ').map(typo=>[typo,to]);
     }))
   ]));
+  // Curated words that may be missing from the frequency/learner banks.
+  const predictionWords={
+    en:['Canada','Canadian','parcel','parcels','arrive','arrived','arrives','arriving'],
+    ru:['Канада','Канады','Канаде','Канаду','канадский','посылка','посылки','посылку']
+  };
+  function formatCase(word,allCaps,titleCase){
+    if(allCaps)return word.toUpperCase();
+    if(titleCase)return word[0].toUpperCase()+word.slice(1);
+    return word;
+  }
   const boundary=/^[ .,!?;:]$/;
   function autocorrect(value,start,end,text,language,options={}){
     if(start!==end||!boundary.test(text)||/^[\p{L}\p{M}'’\d]/u.test(value.slice(end)))return null;
@@ -191,13 +207,16 @@ wouldn't:wouldnt`,
     const strict=typeof options.strictCorrection==='function'?options.strictCorrection(language):options.strictCorrection;
     const ranked=strict?[]:root.KokoraSpellcheck?.options(language,lower)??[];
     const tailored=options.corrections?.(language,lower,{preview:!!options.preview})??[];
-    const candidates=[...new Set([exact,...tailored,...ranked].filter(Boolean))];
+    const seen=new Set();
+    const candidates=[exact,...tailored,...ranked].filter(word=>{
+      if(!word||seen.has(word.toLowerCase()))return false;
+      seen.add(word.toLowerCase());return true;
+    });
     if(!candidates.length)return null;
-    const allCaps=token===token.toUpperCase(),titleCase=token[0]===token[0].toUpperCase()&&token.slice(1)===lower.slice(1);
+    const allCaps=token.length>1&&token===token.toUpperCase(),titleCase=token[0]===token[0].toUpperCase()&&token.slice(1)===lower.slice(1);
     if(token!==lower&&!allCaps&&!titleCase)return null;
     const format=word=>{
-      if(allCaps)word=word.toUpperCase();
-      else if(titleCase)word=word[0].toUpperCase()+word.slice(1);
+      word=formatCase(word,allCaps,titleCase);
       return token.includes('’')?word.replaceAll("'",'’'):word;
     };
     const [replacement,...alternatives]=candidates.map(format);
@@ -314,16 +333,22 @@ wouldn't:wouldnt`,
       const p=predictionState(target);
       if(!p)return;
       const token=p.value.slice(p.from,p.start);
-      const format=word=>p.allCaps?word.toUpperCase():p.capital?word[0].toUpperCase()+word.slice(1):word;
+      const format=word=>formatCase(word,p.allCaps,p.capital);
       const predictionLanguage=correctionLanguage(token);
       const liveCorrection=autocorrect(p.value,p.start,p.end,' ',predictionLanguage,{...options,preview:true});
-      const completions=[...(options.completions?.(predictionLanguage,p.lower)??[]),...(root.KokoraSpellcheck?.completions(predictionLanguage,p.lower)??[])].map(format);
+      const seed=(predictionWords[predictionLanguage]||[]).filter(word=>p.lower.length>=3&&word.length>p.lower.length&&word.toLowerCase().startsWith(p.lower));
+      const completions=[...seed,...(options.completions?.(predictionLanguage,p.lower)??[]),...(root.KokoraSpellcheck?.completions(predictionLanguage,p.lower)??[])].map(format);
       const shortFallback=predictionLanguage==='en'?['zero','zebra','zone','xylophone','xenon','yoga','quiz','quick','queen']:[];
-      const predicted=[...new Set([
+      const candidates=[
         liveCorrection?.replacement,...completions,
         ...shortFallback.filter(word=>word.length>p.lower.length&&word.startsWith(p.lower)).map(format),
         ...(liveCorrection?.alternatives??[])
-      ].filter(word=>word&&word!==token))].slice(0,2);
+      ].filter(word=>word&&word.toLowerCase()!==p.lower);
+      const seen=new Set(),predicted=candidates.filter(word=>{
+        const key=word.toLowerCase();
+        if(seen.has(key))return false;
+        seen.add(key);return true;
+      }).slice(0,2);
       [token,...predicted].forEach((word,index)=>{
         const btn=doc.createElement('button');btn.type='button';btn.className='kokora-suggestion';
         btn.textContent=index===0?'«'+word+'»':word;

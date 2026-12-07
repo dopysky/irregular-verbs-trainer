@@ -290,19 +290,20 @@
         if(session!==s||s.answered)return;
         if(target===openButton){close();return;}
         close();
-        const [word,english,russian=word,usage]=questionHints(q)[Number(target.dataset.wordHint)];
+        const [word,english,russian=word,usage,,contextualForm]=questionHints(q)[Number(target.dataset.wordHint)];
         const form=irregularHint(english,q.mode==='full'?q.correctSentence:q.material);
         // Some older hints include the form label in their Russian gloss.
         const parts=form?String(russian).split(/;\s*/):[russian];
         const fromGloss=form?parts.filter(p=>/^прошедшая форма /i.test(p)):[];
         const gloss=form?(parts.filter(p=>!fromGloss.includes(p)&&!/^здесь /i.test(p)).join('; ')||word):russian;
         const visibleNote=[form?.formNote,usage,...(fromGloss.length?parts.filter(p=>/^здесь /i.test(p)):[])].filter(Boolean).join(' · ');
-        card.querySelector('strong').textContent=form?.displayWord||english;
+        const displayWord=contextualForm||form?.displayWord;
+        card.querySelector('strong').textContent=displayWord||english;
         card.querySelector('span').textContent=gloss;
         const note=card.querySelector('.word-hint-note');
         note.textContent=visibleNote;note.hidden=!visibleNote;
         card.classList.toggle('has-usage-note',!!visibleNote);
-        window.KokoraVocabQuick?.mountHint(card,{word:form?.word||english,translation:form?.baseTranslation||gloss,block:s.topic.title},form?.displayWord);
+        window.KokoraVocabQuick?.mountHint(card,{word:form?.word||english,translation:form?.baseTranslation||gloss,block:s.topic.title},displayWord);
         target.setAttribute('aria-expanded','true');
         openButton=target;card.hidden=false;s.wordHelp=true;
         window.PageState?.checkpoint();
