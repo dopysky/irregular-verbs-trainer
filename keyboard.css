@@ -1,37 +1,51 @@
-.english-keyboard{position:fixed;z-index:1000;left:0;right:0;bottom:0;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#f2eafa;box-shadow:0 -5px 24px #60369328;display:grid;gap:6px;max-height:55dvh;overflow-y:auto;touch-action:manipulation}
+.english-keyboard{
+  --kb-surface:#e3e3e8;--kb-cap:#fff;--kb-ink:#1d1b20;--kb-action:#ced0d8;--kb-active:#aaadbe;--kb-rule:#c9c9d0;
+  position:fixed;z-index:1000;left:0;right:0;bottom:0;
+  padding:4px max(3px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));
+  background:var(--kb-surface);box-shadow:0 -4px 16px #2b203522;border-radius:20px 20px 0 0;
+  display:grid;gap:0;max-height:58dvh;overflow-y:auto;touch-action:manipulation
+}
 .english-keyboard[hidden]{display:none}
-.english-keyboard-row{display:flex;justify-content:center;gap:5px;min-width:0}
-.english-keyboard .english-key{flex:1 1 0;min-width:0;min-height:50px;padding:3px;border:1px solid #fff;background:#f9f4ff;color:#322044;border-radius:11px;font-size:clamp(17px,5vw,25px);font-weight:400;line-height:1.1;box-shadow:0 2px 4px #9065aa40}
-.english-keyboard .english-key-shift,.english-keyboard .english-key-backspace,.english-keyboard .english-key-symbols{flex:1.35 1 0;background:#dfccf5;color:#573288}
-.english-keyboard .english-key-shift,.english-keyboard .english-key-backspace,.english-keyboard .english-key-symbols{display:flex;align-items:center;justify-content:center}
-.english-keyboard .english-key-shift svg,.english-keyboard .english-key-backspace svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
-.english-keyboard .english-key-symbols{font-size:17px;text-align:center}
-.english-keyboard .english-key-shift[aria-pressed=true]{background:#aa81dc}
-.english-keyboard .english-key-space{flex:5 1 0;font-size:17px;position:relative;touch-action:none}
-.english-keyboard .english-key-space span{position:absolute;right:9px;bottom:5px;font-size:9px;letter-spacing:.06em;opacity:.35;pointer-events:none}
-.english-keyboard .english-key-submit{flex:1.4 1 0;background:#7847be;color:white;font-size:24px}
+.english-keyboard-row{display:flex;justify-content:center;min-width:0}
+.english-keyboard[data-language=en][data-symbols=false] [data-row="1"]{width:90%;justify-self:center}
+.english-keyboard .english-key{
+  flex:1 1 0;min-width:0;min-height:54px;padding:0;
+  border:solid transparent;border-width:3px 2px;background:var(--kb-cap) padding-box;
+  color:var(--kb-ink);border-radius:11px;font:400 clamp(18px,5.9vw,25px)/1.1 system-ui,sans-serif;
+  box-shadow:none;text-transform:none;touch-action:manipulation
+}
+.english-keyboard .english-key:active{background-color:var(--kb-active)}
+.english-keyboard .english-key-shift,.english-keyboard .english-key-backspace,.english-keyboard .english-key-symbols,.english-keyboard .english-key-language{
+  background-color:var(--kb-action);font-size:16px
+}
+.english-keyboard[data-language=en][data-symbols=false] [data-row="2"] :is(.english-key-shift,.english-key-backspace){flex:1.55 1 0}
+.english-keyboard .english-key-shift,.english-keyboard .english-key-backspace{display:flex;align-items:center;justify-content:center}
+.english-keyboard .english-key-shift svg,.english-keyboard .english-key-backspace svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.english-keyboard .english-key-shift[aria-pressed=true]{background-color:var(--kb-active)}
+.english-keyboard .english-key-language{font-size:15px;font-weight:600}
+.english-keyboard .english-key-symbols,.english-keyboard .english-key-language{flex:1.35 1 0}
+.english-keyboard .english-key-space{flex:5 1 0;position:relative;touch-action:none}
+.english-keyboard .english-key-space span{position:absolute;right:9px;bottom:6px;color:var(--kb-ink);font-size:9px;letter-spacing:.06em;opacity:.38;pointer-events:none}
+.english-keyboard .english-key-submit{flex:1.65 1 0;background-color:var(--kb-action);font-size:24px}
+.english-keyboard button:focus-visible{outline:2px solid #7954b2;outline-offset:-3px}
 .english-keyboard-open{padding-bottom:calc(var(--keyboard-height, 240px) + 12px)}
 .english-keyboard-open input,.english-keyboard-open textarea{scroll-margin-bottom:calc(var(--keyboard-height, 240px) + 16px)}
 .english-keyboard-open:not(.keyboard-navigation) #practice .answer-input:focus-visible,.english-keyboard-open:not(.keyboard-navigation) #quiz input:focus-visible{outline:none;box-shadow:none}
 .english-keyboard-open .ambient-bg,.english-keyboard-open .practice-breadcrumb{display:none}
-html[data-theme=dark] .english-keyboard{background:#1c0e2d;box-shadow:0 -5px 24px #0008}
-html[data-theme=dark] .english-keyboard .english-key{background:#39224f;color:#fff;border-color:#665079;box-shadow:none}
-html[data-theme=dark] .english-keyboard .english-key-shift,html[data-theme=dark] .english-keyboard .english-key-backspace,html[data-theme=dark] .english-keyboard .english-key-symbols{background:#594074;color:#e2c7ff}
-html[data-theme=dark] .english-keyboard .english-key-submit{background:#8153c6;color:white}
-.english-keyboard button:focus-visible{outline:3px solid #a573e6;outline-offset:2px}
+html[data-theme=dark] .english-keyboard{
+  --kb-surface:#2e2c36;--kb-cap:#484650;--kb-ink:#f7f5ff;--kb-action:#595766;--kb-active:#777284;--kb-rule:#595762;
+  box-shadow:0 -5px 24px #0008
+}
 button,[role="button"],summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-@media(max-height:500px){.english-keyboard{gap:2px}.english-keyboard-row{gap:3px}.english-keyboard .english-key{min-height:36px;font-size:16px}}
-
+@media(max-height:500px){
+  .english-keyboard{border-radius:12px 12px 0 0}
+  .english-keyboard .english-key{min-height:39px;font-size:17px}
+}
 .kokora-suggestions{min-height:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
-.kokora-suggestions .kokora-suggestion{min-width:0;min-height:44px;padding:4px 5px;border:0;border-radius:6px;box-shadow:none;background:transparent;color:#594c63;font:500 15px/1.2 system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:manipulation}
-.kokora-suggestions .kokora-suggestion+.kokora-suggestion{border-inline-start:1px solid #ded5e5}
-.kokora-suggestions .kokora-suggestion:active{background:#e8dfef}
-.english-keyboard .english-key-language{flex:1.35 1 0;background:#dfccf5;color:#573288;font-size:15px;font-weight:650}
-html[data-theme=dark] .english-keyboard .english-key-language{background:#594074;color:#e2c7ff}
-.dictionary-keyboard[data-language=ru] .english-keyboard-row{gap:3px}
-.dictionary-keyboard[data-language=ru] .english-key-text{padding-inline:1px;font-size:clamp(16px,4.7vw,22px)}
-
+.kokora-suggestions .kokora-suggestion{min-width:0;min-height:44px;padding:4px 5px;border:0;border-radius:6px;box-shadow:none;background:transparent;color:var(--kb-ink);font:500 15px/1.2 system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:manipulation}
+.kokora-suggestions .kokora-suggestion+.kokora-suggestion{border-inline-start:1px solid var(--kb-rule)}
+.kokora-suggestions .kokora-suggestion:active{background:var(--kb-active)}
 /* Keep legacy folder and edit forms above the shared mobile keyboard. */
 .modal-backdrop:has(.english-keyboard:not([hidden])){padding-bottom:calc(var(--keyboard-height,260px) + 10px)}
 .modal-backdrop:has(.english-keyboard:not([hidden])) .modal{max-height:calc(100dvh - var(--keyboard-height,260px) - 30px);overflow:auto}

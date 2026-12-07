@@ -2,7 +2,15 @@
   'use strict';
   function edit(value,start,end,text){return {value:value.slice(0,start)+text+value.slice(end),position:start+text.length};}
   function erase(value,start,end){if(start===end&&start>0){const previous=Array.from(value.slice(0,start)).pop();start-=previous.length;}return edit(value,start,end,'');}
-  function layout(symbols,language='en'){return symbols?[['1','2','3','4','5','6','7','8','9','0'],['@','#','$','%','&','*','(',')','+','='],['-','/',';',':',"'",'"',',','.','?','!']]:language==='ru'?['йцукенгшщзхъ'.split(''),'фывапролджэ'.split(''),'ячсмитьбюё'.split('')]:['qwertyuiop'.split(''),'asdfghjkl'.split(''),'zxcvbnm'.split('')];}
+  const russianAlternates={'е':'ё','ь':'ъ'};
+  function layout(symbols,language='en'){
+    if(symbols){
+      const rows=[['1','2','3','4','5','6','7','8','9','0'],['@','#','$','%','&','*','(',')','+','='],['-','/',';',':',"'",'"',',','.','?','!']];
+      if(language==='ru'){rows[1].push('ё');rows[2].push('ъ');}
+      return rows;
+    }
+    return language==='ru'?['йцукенгшщзх'.split(''),'фывапролджэ'.split(''),'ячсмитьбю'.split('')]:['qwertyuiop'.split(''),'asdfghjkl'.split(''),'zxcvbnm'.split('')];
+  }
   // Conservative, language-specific spelling corrections. Keys are vetted
   // misspellings, not alternative spellings, real words, or grammar rules.
   const spellings={
@@ -451,12 +459,13 @@ wouldn't:wouldnt`,
         suggestionRow.setAttribute('aria-label','Подсказки слов');
         panel.appendChild(suggestionRow);showPredictions();
       }
-      layout(symbols,currentLanguage).forEach((keys,row)=>{const line=doc.createElement('div');line.className='english-keyboard-row';
+      panel.dataset.symbols=String(symbols);
+      layout(symbols,currentLanguage).forEach((keys,row)=>{const line=doc.createElement('div');line.className='english-keyboard-row';line.dataset.row=String(row);
         if(!symbols&&row===2)add(line,'⬆','shift','Заглавные буквы');
         keys.forEach(key=>add(line,shift&&!symbols?key.toUpperCase():key,'text',key));
         if(row===2)add(line,'⌫','backspace','Удалить символ');panel.appendChild(line);
       });
-      const bottom=doc.createElement('div');bottom.className='english-keyboard-row';
+      const bottom=doc.createElement('div');bottom.className='english-keyboard-row';bottom.dataset.row='actions';
       add(bottom,symbols?(currentLanguage==='ru'?'АБВ':'ABC'):'123','symbols','Буквы и символы');
       if(options.bilingual)add(bottom,currentLanguage==='ru'?'EN':'РУ','language',currentLanguage==='ru'?'Английская раскладка':'Русская раскладка');
       add(bottom,'','space','Пробел');add(bottom,'↵','submit','Готово');panel.appendChild(bottom);
@@ -515,11 +524,24 @@ wouldn't:wouldnt`,
     function add(line,label,action,text){const key=doc.createElement('button');key.type='button';key.textContent=label;key.className='english-key english-key-'+action;key.dataset.keyId=action==='text'?`text-${String(text).charCodeAt(0)}`:action;key.setAttribute('aria-label',action==='text'?label:text);if(action==='shift')key.setAttribute('aria-pressed',String(shift));if(action==='space'){const mark=doc.createElement('span');mark.textContent='KOKORA';mark.setAttribute('aria-hidden','true');key.appendChild(mark);}
       if(action==='shift')key.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 12h4.5v8h10v-8h4.5L12 3Z"/></svg>';
       if(action==='backspace')key.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12v16H9L2.5 12 9 4Z"/><path d="m12 9 5 6m0-6-5 6"/></svg>';
-      let pressed=false,spaceGesture=null;on(key,'pointerdown',e=>{e.preventDefault();
+      const alt=action==='text'&&!symbols&&currentLanguage==='ru'?russianAlternates[text]:null;
+      if(alt){key.classList.add('english-key-alternate');key.title='Удерживай для '+alt;}
+      let pressed=false,spaceGesture=null,alternateGesture=null;on(key,'pointerdown',e=>{e.preventDefault();
         // Keep these controls mounted until click: replacing their DOM on
         // pointerdown can send the touch-generated click to the replacement.
         if(['language','shift','symbols'].includes(action))return;
         pressed=true;if(target&&doc.activeElement!==target&&['text','space','backspace'].includes(action)){const start=target.selectionStart,end=target.selectionEnd;target.focus({preventScroll:true});if(start!==null&&end!==null)target.setSelectionRange(start,end);}
+        if(alt){
+          const gesture={id:e.pointerId,x:e.clientX,y:e.clientY,field:target,inserted:false,cancelled:false};
+          alternateGesture=gesture;
+          try{key.setPointerCapture(e.pointerId);}catch{}
+          hold=root.setTimeout(()=>{
+            if(alternateGesture!==gesture||gesture.cancelled||target!==gesture.field)return;
+            gesture.inserted=true;
+            perform('text',shift?alt.toUpperCase():alt);
+          },380);
+          return;
+        }
         if(action==='space'){
           const field=target,start=field?.selectionStart??0,end=field?.selectionEnd??start,value=field?.value;
           spaceGesture={id:e.pointerId,x:e.clientX,start,end,field,value,active:false,committed:!!options.reliableSpace};
@@ -534,9 +556,17 @@ wouldn't:wouldnt`,
         }
         perform(action,action==='text'?label:text);if(action==='backspace')hold=root.setTimeout(()=>{repeat=root.setInterval(()=>perform(action,text),70);},400);
       });
-      on(key,'pointermove',e=>{if(!spaceGesture?.active||e.pointerId!==spaceGesture.id||target!==spaceGesture.field)return;const position=Math.max(0,Math.min(target.value.length,spaceGesture.start+Math.round((e.clientX-spaceGesture.x)/12)));target.setSelectionRange(position,position);});
-      function stop(e){if(action==='space'&&spaceGesture){if(e.pointerId!==spaceGesture.id)return;const gesture=spaceGesture;spaceGesture=null;if(e.type==='pointerup'&&!gesture.active&&!gesture.committed)correctSpace(gesture);}if(e.type==='pointercancel')pressed=false;root.clearTimeout(hold);root.clearInterval(repeat);hold=repeat=null;}
-      on(key,'pointerup',stop);on(key,'pointercancel',stop);if(action!=='space')on(key,'pointerleave',stop);on(key,'contextmenu',e=>e.preventDefault());
+      on(key,'pointermove',e=>{
+        if(alternateGesture&&e.pointerId===alternateGesture.id&&Math.hypot(e.clientX-alternateGesture.x,e.clientY-alternateGesture.y)>24)alternateGesture.cancelled=true;
+        if(!spaceGesture?.active||e.pointerId!==spaceGesture.id||target!==spaceGesture.field)return;const position=Math.max(0,Math.min(target.value.length,spaceGesture.start+Math.round((e.clientX-spaceGesture.x)/12)));target.setSelectionRange(position,position);});
+      function stop(e){
+        if(alternateGesture){
+          if(e.pointerId!==alternateGesture.id)return;
+          const gesture=alternateGesture;alternateGesture=null;
+          if(e.type==='pointerup'&&!gesture.inserted&&!gesture.cancelled&&target===gesture.field)perform('text',label);
+        }
+        if(action==='space'&&spaceGesture){if(e.pointerId!==spaceGesture.id)return;const gesture=spaceGesture;spaceGesture=null;if(e.type==='pointerup'&&!gesture.active&&!gesture.committed)correctSpace(gesture);}if(e.type==='pointercancel')pressed=false;root.clearTimeout(hold);root.clearInterval(repeat);hold=repeat=null;}
+      on(key,'pointerup',stop);on(key,'pointercancel',stop);if(action!=='space'&&!alt)on(key,'pointerleave',stop);on(key,'contextmenu',e=>e.preventDefault());
       on(key,'click',e=>{if(pressed&&e.detail!==0){pressed=false;return;}pressed=false;perform(action,action==='text'?label:text);});line.appendChild(key);
     }
     fields.forEach(el=>{on(el,'focus',()=>{if(target!==el){lastCorrection=skippedCorrection=null;target=el;const preferred=options.languageForField?.(el);if(preferred)changeLanguage(preferred);showPredictions();}else target=el;if(!native&&panel.hidden){panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();loadLanguage(currentLanguage);}else if(trainingFooter&&narrow?.matches&&positioned)revealExercise(false);});on(el,'click',()=>{if(target===el)showPredictions();});on(el,'input',()=>{if(target===el&&!panel.hidden){if(!writing)showPredictions();if(trainingFooter&&positioned&&narrow?.matches&&el.getBoundingClientRect().bottom>panel.getBoundingClientRect().top-10)revealExercise(false);}});on(el,'keydown',e=>{if(e.isTrusted&&!e.isComposing&&e.key!=='Unidentified'&&e.key!=='Process'&&e.key!=='Tab'&&e.key!=='Shift'&&e.key!=='Control'&&e.key!=='Alt'&&e.key!=='Meta'){native=true;fields.forEach(f=>f.setAttribute('inputmode','text'));close();}});});

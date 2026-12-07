@@ -76,3 +76,32 @@ assert.equal(correctionField.value,'parcel','deleting two spaces leaves the corr
 tap('backspace');
 assert.equal(correctionField.value,'parce','a further press deletes a letter normally');
 stopCorrection();
+const ruAlt=new Element('input');
+const stopRuAlt=attach([ruAlt],submit,'ru',{bilingual:true,completions:()=>[]});
+const altPad=doc.body.children.at(-1);
+function altButton(id){return altPad.children.flatMap(row=>row.children).find(button=>button.dataset.keyId===id);}
+function ruKey(char){return altButton('text-'+char.charCodeAt(0));}
+const e=ruKey('е'),soft=ruKey('ь');
+e.fire('pointerdown',{pointerId:6,clientX:0,clientY:0});
+e.fire('pointerup',{pointerId:6});
+e.fire('click',{detail:1});
+assert.equal(ruAlt.value,'е','simple tap enters the visible letter once');
+e.fire('pointerdown',{pointerId:7,clientX:0,clientY:0});
+timeoutFn();
+e.fire('pointerup',{pointerId:7});
+e.fire('click',{detail:1});
+assert.equal(ruAlt.value,'её','hold E inserts only Ё');
+soft.fire('pointerdown',{pointerId:8,clientX:0,clientY:0});
+timeoutFn();
+soft.fire('pointerup',{pointerId:8});
+soft.fire('click',{detail:1});
+assert.equal(ruAlt.value,'еёъ','hold Ь inserts only Ъ');
+e.fire('pointerdown',{pointerId:9,clientX:0,clientY:0});
+e.fire('pointermove',{pointerId:9,clientX:80,clientY:0});
+timeoutFn();e.fire('pointerup',{pointerId:9});
+assert.equal(ruAlt.value,'еёъ','sliding away from the alternate does not type');
+altButton('symbols').fire('click',{detail:1});
+assert(ruKey('ё')&&ruKey('ъ'),'extra letters also have visible keys on the symbols page');
+ruKey('ё').fire('click',{detail:0});
+assert.equal(ruAlt.value,'еёъё');
+stopRuAlt();
