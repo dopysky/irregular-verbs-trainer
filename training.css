@@ -56,7 +56,8 @@ html[data-theme="dark"] .unified-site{--control-bg:#413254;--control-border:#856
 .unified-site .review-card.review-neutral{background:var(--surface);border:1px solid var(--line);box-shadow:none}
 .confirmed-answer{position:relative;border-radius:12px}
 .confirmed-answer input{margin:0}
-.answer-confirmation{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:inherit;background:var(--answer-good-bg);border:1px solid var(--answer-good-border);color:var(--answer-good-text);font-size:16px;font-weight:600;pointer-events:none}
+.answer-confirmation{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;font-style:normal;border-radius:inherit;background:var(--answer-good-bg);border:1px solid var(--answer-good-border);color:var(--answer-good-text);font-size:16px;font-weight:600;pointer-events:none}
+.answer-confirmation svg{width:18px;height:18px;flex:none}
 #practice .practice-options button.confirmed-answer:disabled{opacity:1}
 #quiz .quiz-actions{gap:10px}
 @media(prefers-reduced-motion:reduce){.unified-site button{transition:none!important}}

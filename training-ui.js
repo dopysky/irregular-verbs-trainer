@@ -16,7 +16,7 @@
     for(const {word,index,start,lang} of words){if(start<end)continue;html+=renderPlain(value.slice(end,start));html+=`<button type="button" class="word-hint" data-word-hint="${index}" aria-expanded="false" aria-controls="word-hint-card"${lang==='en'?' lang="en"':''}>${escape(word)}</button>`;end=start+word.length;}
     return html+renderPlain(value.slice(end));
   }
-  const icon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(name==='key'?'<circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-3-3 3-3m-6 0 3-3"/>':'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>';
+  const icon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(name==='check'?'<path d="m5 12 4 4L19 6"/>':name==='key'?'<circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-3-3 3-3m-6 0 3-3"/>':'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>')+'</svg>';
   function bindReady(elements,{button,read,commit,active=()=>true,keyboard=true,keyboardLanguage='en'}){
     const inputs=[...elements],composing=new Set();let disposed=false,submitted=false;
     const values=read||(()=>inputs.map(e=>e.value.trim()));
@@ -40,7 +40,7 @@
   function showCorrect(container){
     const targets=[...container.querySelectorAll('.option.selected, .practice-options .is-correct, input:not([type="hidden"]), textarea, #built')];
     const target=targets[targets.length-1];if(!target)return;
-    const doc=target.ownerDocument,overlay=doc.createElement('span');overlay.className='answer-confirmation';overlay.textContent='✓ Верно';overlay.setAttribute('role','status');
+    const doc=target.ownerDocument,overlay=doc.createElement('span');overlay.className='answer-confirmation';overlay.innerHTML=icon('check')+'<span>Верно</span>';overlay.setAttribute('role','status');
     if(target.tagName==='INPUT'||target.tagName==='TEXTAREA'){
       const wrap=doc.createElement('div');wrap.className='confirmed-answer';target.parentNode.insertBefore(wrap,target);wrap.appendChild(target);wrap.appendChild(overlay);
     }else{target.classList.add('confirmed-answer');target.appendChild(overlay);}
