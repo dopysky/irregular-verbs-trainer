@@ -325,9 +325,12 @@ wouldn't:wouldnt`,
         original.onpointerdown=e=>e.preventDefault();
         original.onclick=()=>{
           if(lastCorrection!==c||!isCurrentCorrection(c,target))return;
-          lastCorrection=skippedCorrection=null;
-          // The tap keeps the separator; Backspace retains its previous behavior.
-          write(target,edit(c.result.value,c.from,c.result.position,c.token+c.separator));
+          const original=edit(c.result.value,c.from,c.result.position,c.token+c.separator);
+          lastCorrection=null;
+          // If the separator was already erased, respect the explicit choice
+          // when the learner presses Space again on the restored word.
+          skippedCorrection=c.separator?null:{field:target,undo:original};
+          write(target,original);
           showPredictions();
         };
         suggestionRow.appendChild(original);
@@ -429,7 +432,13 @@ wouldn't:wouldnt`,
       if(doc.activeElement!==field){field.focus({preventScroll:true});field.setSelectionRange(start,end);}
       const c=lastCorrection;
       lastCorrection=null;
-      if(action==='backspace'&&c?.field===field&&field.value===c.result.value&&start===end&&start===c.result.position){write(field,c.undo);skippedCorrection=c;showPredictions();return;}
+      if(action==='backspace'&&c?.separator&&isCurrentCorrection(c,field)){
+        const result=erase(field.value,start,end);
+        // Backspace edits the text; only the quoted suggestion undoes T9.
+        lastCorrection={...c,result,separator:''};
+        skippedCorrection=null;
+        write(field,result);showPredictions();return;
+      }
       const typed=action==='space'?' ':text;
       if(action==='backspace')skippedCorrection=null;
       const correction=!provisional&&action!=='backspace'?checkCorrection(field,field.value,start,end,typed):null;

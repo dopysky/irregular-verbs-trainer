@@ -41,3 +41,38 @@ for(const [before,after] of [['en','ru'],['ru','en']]){
 }
 disposeBilingual();
 console.log('Keyboard attach, edit, submit, fallback and cleanup OK');
+const correctionField=new Element('input');
+const stopCorrection=attach([correctionField],submit,'en',{completions:()=>[],reliableSpace:true});
+const correctionPanel=doc.body.children.at(-1);
+function key(id){return correctionPanel.children.flatMap(row=>row.children).find(button=>button.dataset.keyId===id);}
+function setWord(word){
+  correctionField.value=word;
+  correctionField.setSelectionRange(word.length,word.length);
+  correctionField.fire('input');
+}
+function tap(id){key(id).fire('click',{detail:0});}
+function originalSuggestion(){return correctionPanel.children[0].children[0];}
+setWord('the parcle');
+tap('space');
+assert.equal(correctionField.value,'the parcel ');
+tap('backspace');
+assert.equal(correctionField.value,'the parcel','deleting the separator leaves the corrected word');
+assert.equal(originalSuggestion().textContent,'«parcle»');
+originalSuggestion().onclick();
+assert.equal(correctionField.value,'the parcle','explicitly restore the original after deleting the separator');
+tap('space');
+assert.equal(correctionField.value,'the parcle ','the explicit restore survives retyping a space');
+setWord('Kanada');
+tap('space');
+assert.equal(correctionField.value,'Canada ');
+originalSuggestion().onclick();
+assert.equal(correctionField.value,'Kanada ','explicit restore preserves the separator if it is still there');
+setWord('parcle');
+tap('space');
+tap('space');
+tap('backspace');
+tap('backspace');
+assert.equal(correctionField.value,'parcel','deleting two spaces leaves the corrected word');
+tap('backspace');
+assert.equal(correctionField.value,'parce','a further press deletes a letter normally');
+stopCorrection();
