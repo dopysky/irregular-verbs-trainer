@@ -8,7 +8,7 @@ const local=path.resolve(__dirname,'..');
  const document={baseURI:'https://demo.invalid/',addEventListener(){}};
  window.document=document;
  const ctx=vm.createContext({window,document,URL,URLSearchParams,location:{search:''},fetch:url=>Promise.resolve({ok:true,text:()=>fs.readFile(path.join(local,url.pathname),'utf8')})});
- vm.runInContext(await fs.readFile(path.join(local,'spell-assist.js'),'utf8'),ctx);
+ for(const name of ['vocabulary-ru-predictions.js','spell-assist.js'])vm.runInContext(await fs.readFile(path.join(local,name),'utf8'),ctx);
  vm.runInContext(await fs.readFile(path.join(local,'keyboard.js'),'utf8'),ctx);
  await Promise.all(['en','ru'].map(lang=>window.KokoraSpellcheck.load(lang)));
  const variants={en:['enviroment','defintion','moeny','freind','comptuer','elehpant','fower','clohtes','fro','oragne','river','from','didnt'],ru:['мшаина','кнгиа','компьтер','яблко','ананса','картинка','кошака','првиет']};
@@ -24,5 +24,18 @@ const local=path.resolve(__dirname,'..');
  assert(window.KokoraSpellcheck.completions('ru','прив').includes('привет'));
  assert.equal(window.KokoraSpellcheck.completions('ru','hel').length,0);
  assert.equal(window.KokoraSpellcheck.completions('en','').length,0);
+ for(const [lang,pair] of Object.entries({
+  en:{recived:'received',pakage:'package',defintion:'definition',informatoin:'information',docter:'doctor',exampel:'example'},
+  ru:{практка:'практика'}
+ }))for(const [typo,expected] of Object.entries(pair)){
+  assert.equal(window.EnglishKeyboard.autocorrect(typo,typo.length,typo.length,' ',lang)?.replacement,expected,typo);
+ }
+ for(const [lang,word] of [['en','form'],['en','Canada'],['en','desert'],['en','dessert'],['ru','компания'],['ru','кампания']])assert(window.KokoraSpellcheck.isKnown(lang,word));
+ assert(window.KokoraSpellcheck.completions('en','therm').includes('thermos'));
+ assert.equal(window.KokoraSpellcheck.options('en','higer')[0],'higher');
+ assert(window.KokoraSpellcheck.options('ru','крокодл').includes('крокодил'));
+ assert(window.KokoraSpellcheck.options('ru','светофорр').includes('светофор'));
+ assert(window.KokoraSpellcheck.options('en','fower').includes('flower'));
+ assert.equal(window.EnglishKeyboard.autocorrect('fower',5,5,' ','en'),null);
  console.log('Bundled dictionaries: general EN/RU typos, valid words, grammar isolation pass.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

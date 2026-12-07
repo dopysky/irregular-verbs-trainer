@@ -109,7 +109,7 @@ wouldn't:wouldnt`,
     ru:`привет:првиет привте првет привеет
 спасибо:спасбо спаисбо спсибо спаибо
 пожалуйста:пожалуста пажалуйста пожайлуста пожлуйста
-сегодня:сегдоня сегодян сегодя
+сегодня:сегдоня сегодян сегодя сегодна
 завтра:завтро затвра заврта
 вчера:вчреа вечра
 потому:птоому потомму
@@ -205,7 +205,7 @@ wouldn't:wouldnt`,
     if(options.isKnown?.(language,lower))return null;
     const exact=corrections[language]?.get(lower.replaceAll('’',"'"));
     const strict=typeof options.strictCorrection==='function'?options.strictCorrection(language):options.strictCorrection;
-    const ranked=strict?[]:root.KokoraSpellcheck?.options(language,lower)??[];
+    const ranked=strict?[]:root.KokoraSpellcheck?.options(language,lower,{preview:!!options.preview})??[];
     const tailored=options.corrections?.(language,lower,{preview:!!options.preview})??[];
     const seen=new Set();
     const candidates=[exact,...tailored,...ranked].filter(word=>{
@@ -249,7 +249,10 @@ wouldn't:wouldnt`,
       if(dictionaries.has(lang))return;
       const loading=root.KokoraSpellcheck?.load(lang);
       dictionaries.set(lang,loading);
-      loading?.then(()=>{if((currentLanguage===lang||options.bilingual)&&panel.isConnected&&!panel.hidden)showPredictions();});
+      loading?.then(loaded=>{
+        if(loaded===false){dictionaries.delete(lang);return;}
+        if((currentLanguage===lang||options.bilingual)&&panel.isConnected&&!panel.hidden)showPredictions();
+      });
     }
     function changeLanguage(lang){
       if(lang===currentLanguage)return;
@@ -336,11 +339,12 @@ wouldn't:wouldnt`,
       const format=word=>formatCase(word,p.allCaps,p.capital);
       const predictionLanguage=correctionLanguage(token);
       const liveCorrection=autocorrect(p.value,p.start,p.end,' ',predictionLanguage,{...options,preview:true});
+      const automatic=autocorrect(p.value,p.start,p.end,' ',predictionLanguage,options);
       const seed=(predictionWords[predictionLanguage]||[]).filter(word=>p.lower.length>=3&&word.length>p.lower.length&&word.toLowerCase().startsWith(p.lower));
       const completions=[...seed,...(options.completions?.(predictionLanguage,p.lower)??[]),...(root.KokoraSpellcheck?.completions(predictionLanguage,p.lower)??[])].map(format);
       const shortFallback=predictionLanguage==='en'?['zero','zebra','zone','xylophone','xenon','yoga','quiz','quick','queen']:[];
       const candidates=[
-        liveCorrection?.replacement,...completions,
+        automatic?.replacement,...completions.slice(0,1),liveCorrection?.replacement,...completions.slice(1),
         ...shortFallback.filter(word=>word.length>p.lower.length&&word.startsWith(p.lower)).map(format),
         ...(liveCorrection?.alternatives??[])
       ].filter(word=>word&&word.toLowerCase()!==p.lower);
@@ -462,7 +466,7 @@ wouldn't:wouldnt`,
       on(key,'pointerup',stop);on(key,'pointercancel',stop);if(action!=='space')on(key,'pointerleave',stop);on(key,'contextmenu',e=>e.preventDefault());
       on(key,'click',e=>{if(pressed&&e.detail!==0){pressed=false;return;}pressed=false;perform(action,action==='text'?label:text);});line.appendChild(key);
     }
-    fields.forEach(el=>{on(el,'focus',()=>{if(target!==el){lastCorrection=skippedCorrection=null;target=el;const preferred=options.languageForField?.(el);if(preferred)changeLanguage(preferred);showPredictions();}else target=el;if(!native&&panel.hidden){panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();}else if(trainingFooter&&narrow?.matches&&positioned)revealExercise(false);});on(el,'click',()=>{if(target===el)showPredictions();});on(el,'input',()=>{if(target===el&&!panel.hidden){if(!writing)showPredictions();if(trainingFooter&&positioned&&narrow?.matches&&el.getBoundingClientRect().bottom>panel.getBoundingClientRect().top-10)revealExercise(false);}});on(el,'keydown',e=>{if(e.isTrusted&&!e.isComposing&&e.key!=='Unidentified'&&e.key!=='Process'&&e.key!=='Tab'&&e.key!=='Shift'&&e.key!=='Control'&&e.key!=='Alt'&&e.key!=='Meta'){native=true;fields.forEach(f=>f.setAttribute('inputmode','text'));close();}});});
+    fields.forEach(el=>{on(el,'focus',()=>{if(target!==el){lastCorrection=skippedCorrection=null;target=el;const preferred=options.languageForField?.(el);if(preferred)changeLanguage(preferred);showPredictions();}else target=el;if(!native&&panel.hidden){panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();loadLanguage(currentLanguage);}else if(trainingFooter&&narrow?.matches&&positioned)revealExercise(false);});on(el,'click',()=>{if(target===el)showPredictions();});on(el,'input',()=>{if(target===el&&!panel.hidden){if(!writing)showPredictions();if(trainingFooter&&positioned&&narrow?.matches&&el.getBoundingClientRect().bottom>panel.getBoundingClientRect().top-10)revealExercise(false);}});on(el,'keydown',e=>{if(e.isTrusted&&!e.isComposing&&e.key!=='Unidentified'&&e.key!=='Process'&&e.key!=='Tab'&&e.key!=='Shift'&&e.key!=='Control'&&e.key!=='Alt'&&e.key!=='Meta'){native=true;fields.forEach(f=>f.setAttribute('inputmode','text'));close();}});});
     if(options.bilingual)fields.forEach(el=>on(el,'beforeinput',e=>{
       if(!e.cancelable||e.isComposing||e.inputType!=='insertText'||!boundary.test(e.data??''))return;
       const start=el.selectionStart,end=el.selectionEnd;
@@ -476,7 +480,6 @@ wouldn't:wouldnt`,
     on(doc,'keydown',e=>{if(e.key==='Tab')doc.body.classList.add('keyboard-navigation');});on(doc,'pointerdown',()=>doc.body.classList.remove('keyboard-navigation'));
     on(root,'resize',fit);on(root,'orientationchange',fit);(options.parent||doc.body).appendChild(panel);target=fields[0];panel.hidden=false;doc.body.classList.add('english-keyboard-open');update();
     loadLanguage(currentLanguage);
-    if(options.bilingual&&currentLanguage!=='en')loadLanguage('en');
     return ()=>{close();root.clearTimeout(hold);root.clearInterval(repeat);listeners.forEach(off=>off());fields.forEach((el,i)=>original[i]===null?el.removeAttribute('inputmode'):el.setAttribute('inputmode',original[i]));panel.remove();};
   }
   const api={edit,erase,layout,autocorrect,exerciseScrollDelta,attach};if(typeof module!=='undefined'&&module.exports)module.exports=api;else{root.EnglishKeyboard=api;root.document.addEventListener('contextmenu',event=>{if(event.target.closest?.('button,[role="button"],summary'))event.preventDefault();});}

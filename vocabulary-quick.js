@@ -310,10 +310,10 @@
     return wordLists[lang]||[];
   }
   const keyboardOptions={
-    bilingual:true,reliableSpace:true,strictCorrection:lang=>lang==='ru',
+    bilingual:true,reliableSpace:true,strictCorrection:false,
     isKnown(lang,word){
       keyboardWords(lang);
-      return lang==='ru'?(getRussianPredict()?.isKnown(word)??wordLists.knownRu.has(norm(word))):wordLists.knownEn.has(norm(word));
+      return (lang==='ru'?(getRussianPredict()?.isKnown(word)??wordLists.knownRu.has(norm(word))):wordLists.knownEn.has(norm(word)))||window.KokoraSpellcheck?.isKnown?.(lang,word);
     },
     corrections(lang,word,mode){return lang==='ru'?getRussianPredict()?.corrections(word,mode):[];},
     completions(lang,prefix){
