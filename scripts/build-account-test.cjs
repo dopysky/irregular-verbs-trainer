@@ -38,8 +38,10 @@ html=html.replace('Прогресс сохраняется в этом брау�
 html=html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,src)=>'<script type="text/plain" data-account-src="'+({'app.js':'app-account-test.js','topics.js':'topics-account-test.js','page-state.js':'page-state-account-test.js'}[src]||src)+'"></script>');
 html=html.replace('data-account-src="spell-assist.js"','data-account-src="'+spellSrc+'"');
 html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboardSrc+'"');
+html=html.replace('data-account-src="to-be.js"','data-account-src="to-be.js?v=4"');
+html=html.replace('data-account-src="real-life-practice-v1.js"','data-account-src="real-life-practice-v1.js?v=5"');
 html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.53"');
-html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.53"');
+html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.54"');
 html=html.replace('data-account-src="like-would-like.js"','data-account-src="like-would-like.js?v=4"');
 html=html.replace('data-account-src="present-continuous-now.js"','data-account-src="present-continuous-now.js?v=14"');
 for(const [src,version] of [['lesson-context-extension.js','10'],['grammar-cards.js','54.22'],['new-exercises.js','54.19'],['verb-vocabulary.js','54.18'],['vocabulary-categories.js','1'],['topics-core.js','54.3'],['topics-data.js','54.16'],['review-schedule.js','54.21'],['future-will-going-to.js','5'],['there-is-there-are.js','6'],['prepositions-of-movement-new.js','12']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+version+'"');
