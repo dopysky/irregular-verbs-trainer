@@ -366,7 +366,7 @@ function visibleFolderWords(id){
 }
 function dictionaryCategoryEntries(){
   const myId=state.myWordsFolder;
-  return Object.entries(state.customFolders||{}).filter(([id,f])=>id===myId||(id!=='irregular'&&normalize(f.name)!=='мои слова'&&!window.VocabularyImport.isExcludedFolder(f)&&(!f.managed||visibleFolderWords(id).length||state.wordStudyV1?.sessions?.[id])));
+  return Object.entries(state.customFolders||{}).filter(([id,f])=>id===myId||(id!=='irregular'&&normalize(f.name)!=='мои слова'&&!window.VocabularyImport.isExcludedFolder(f)&&!window.VocabularyCategories?.isRetiredFolder?.(f)&&(!f.managed||visibleFolderWords(id).length||state.wordStudyV1?.sessions?.[id])));
 }
 function vocabularyReview(){if(!state.vocabularyReviewV1||typeof state.vocabularyReviewV1!=='object')state.vocabularyReviewV1={};return state.vocabularyReviewV1;}
 function vocabularyBank(folderId){return visibleFolderWords(folderId).flatMap(v=>folderModes(folderId).map(mode=>({id:v.id+'::'+mode,mode,source:{id:v.id},v})));}
@@ -818,6 +818,7 @@ function encodeStudySession(s){
 }
 function decodeStudySession(saved){
   if(!saved||!Array.isArray(saved.items)||!saved.items.length||saved.items.length>20000||!Number.isInteger(saved.index)||saved.index<0||saved.index>saved.items.length)return null;
+  if(typeof window!=='undefined')saved=window.VocabularyCategories?.reconcileSavedSession?.(state,saved)||saved;
   const custom=new Map([...new Set([...Object.keys(state.customFolders||{}),...(saved.folderId?[saved.folderId]:[])])].flatMap(visibleFolderWords).map(w=>[w.id,w]));
   const modes=new Set(['write','letters','cloze','ruToEn','enToRu','listen','ruToEnWrite','enToRuWrite','customRuToEn','customEnToRu','customRuToEnWrite','customEnToRuWrite','customListen','studyWord','verbForms']);
   const items=saved.items.map((q,i)=>({...q,mode:q.mode==='customListen'&&(i>saved.index||(i===saved.index&&!saved.answered))?'customEnToRu':q.mode,v:q.custom?custom.get(q.v?.id):verbs.find(v=>v.n===q.v?.n)}));
@@ -847,7 +848,9 @@ function restoreLegacyPage(data){
     const answered=!!restored.answered,response=restored.response;
     show('quiz');if(session.folder)renderQFolder(false);else renderQ(false);
     const body=document.getElementById('q-body');
-    window.TrainingUI.restoreDraft(body,data.draft);
+    const oldQuestion=data.session.items[data.session.index], currentQuestion=restored.items[restored.index];
+    const sameQuestion=(oldQuestion?.v?.id??oldQuestion?.v?.n)===(currentQuestion?.v?.id??currentQuestion?.v?.n);
+    if(sameQuestion)window.TrainingUI.restoreDraft(body,data.draft);
     const field=document.activeElement;
     if(!answered&&body.contains(field)&&field.getAttribute('inputmode')==='none'&&document.readyState!=='complete'){
       // Initial hash navigation can clear focus after restoring the draft.
@@ -858,8 +861,8 @@ function restoreLegacyPage(data){
     }
     bindOptions();
     const q=session.items[session.index];
-    if(q.mode==='letters')for(const id of data.draft?.selectedLetters||[]){const b=[...document.querySelectorAll('.letters .letter')].find(b=>b.dataset.i===id);if(b&&!b.disabled)b.onclick();}
-    document.getElementById('q-hint').textContent=data.hint||'';
+    if(sameQuestion&&q.mode==='letters')for(const id of data.draft?.selectedLetters||[]){const b=[...document.querySelectorAll('.letters .letter')].find(b=>b.dataset.i===id);if(b&&!b.disabled)b.onclick();}
+    document.getElementById('q-hint').textContent=sameQuestion?data.hint||'':'';
     stopPronunciation();
     if(answered){session.response=response;q.savedDraft=data.draft;session.answered=true;presentLegacyAnswer(q,response?.ok===true,session.folder?nextFolderQ:nextQ,true,true);}
     return true;

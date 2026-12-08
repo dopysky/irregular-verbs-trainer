@@ -4,10 +4,10 @@
   const mapping={
   "vocabulary_VOC0073": "Вещи и предметы",
   "vocabulary_VOC0429": "Вещи и предметы",
-  "verb_vocabulary_53": "Восприятие и чувства",
-  "verb_vocabulary_86": "Восприятие и чувства",
-  "verb_vocabulary_101": "Восприятие и чувства",
-  "verb_vocabulary_115": "Восприятие и чувства",
+  "verb_vocabulary_53": "Общие действия",
+  "verb_vocabulary_86": "Общие действия",
+  "verb_vocabulary_101": "Свойства и описание",
+  "verb_vocabulary_115": "Свойства и описание",
   "vocabulary_VOC0317": "Время и частота",
   "vocabulary_VOC0135": "Время и частота",
   "vocabulary_VOC0127": "Время и частота",
@@ -70,8 +70,8 @@
   "verb_vocabulary_126": "Движение и транспорт",
   "vocabulary_VOC0320": "Движение и транспорт",
   "verb_vocabulary_5": "Общие действия",
-  "vocabulary_VOC0146": "Общие действия",
-  "vocabulary_VOC0147": "Общие действия",
+  "vocabulary_VOC0146": "Техника и интернет",
+  "vocabulary_VOC0147": "Техника и интернет",
   "verb_vocabulary_9": "Деньги и покупки",
   "verb_vocabulary_21": "Деньги и покупки",
   "vocabulary_VOC0326": "Деньги и покупки",
@@ -84,12 +84,12 @@
   "verb_vocabulary_104": "Деньги и покупки",
   "verb_vocabulary_112": "Деньги и покупки",
   "verb_vocabulary_134": "Деньги и покупки",
-  "vocabulary_VOC0003": "Для обсуждения",
-  "vocabulary_VOC0356": "Для обсуждения",
-  "vocabulary_VOC0043": "Для обсуждения",
-  "vocabulary_VOC0263": "Для обсуждения",
-  "vocabulary_VOC0310": "Для обсуждения",
-  "vocabulary_VOC0378": "Для обсуждения",
+  "vocabulary_VOC0003": "Количество и сравнение",
+  "vocabulary_VOC0356": "Семья и люди",
+  "vocabulary_VOC0043": "Учёба и язык",
+  "vocabulary_VOC0263": "Свойства и описание",
+  "vocabulary_VOC0310": "Общение и отношения",
+  "vocabulary_VOC0378": "Учёба и язык",
   "vocabulary_VOC0339": "Дом и бытовые дела",
   "vocabulary_VOC0244": "Дом и бытовые дела",
   "vocabulary_VOC0340": "Дом и бытовые дела",
@@ -203,7 +203,7 @@
   "vocabulary_VOC0224": "Мысли и решения",
   "vocabulary_VOC0072": "Мысли и решения",
   "verb_vocabulary_125": "Мысли и решения",
-  "vocabulary_VOC0091": "Мысли и решения",
+  "vocabulary_VOC0091": "Общение и отношения",
   "verb_vocabulary_128": "Мысли и решения",
   "vocabulary_VOC0057": "Общение и отношения",
   "vocabulary_VOC0067": "Общение и отношения",
@@ -304,7 +304,7 @@
   "vocabulary_VOC0380": "Праздники и отпуск",
   "vocabulary_VOC0298": "Праздники и отпуск",
   "vocabulary_VOC0299": "Праздники и отпуск",
-  "vocabulary_VOC0078": "Праздники и отпуск",
+  "vocabulary_VOC0078": "События и обстоятельства",
   "vocabulary_VOC0209": "Предлоги",
   "vocabulary_VOC0015": "Предлоги",
   "vocabulary_VOC0383": "Предлоги",
@@ -499,7 +499,25 @@
   "verb_vocabulary_131": "Чувства и эмоции"
 };
   const Import=typeof module!=='undefined'&&module.exports?require('./vocabulary-import'):root.VocabularyImport;
-  const actions='Общие действия',health='Здоровье и самочувствие',allergy='vocabulary_VOC0007';
+  const actions='Общие действия', legacyFeelings='Чувства и характер';
+  const retiredCategories=new Set(['Для обсуждения','Восприятие и чувства']);
+  const isRetiredFolder=f=>retiredCategories.has(f?.sourceBlock);
+  const corrected=new Set(["vocabulary_VOC0007", "vocabulary_VOC0072", "vocabulary_VOC0091", "vocabulary_VOC0076", "vocabulary_VOC0078", "vocabulary_VOC0003", "vocabulary_VOC0356", "vocabulary_VOC0043", "vocabulary_VOC0263", "vocabulary_VOC0310", "vocabulary_VOC0378", "verb_vocabulary_53", "verb_vocabulary_86", "verb_vocabulary_101", "verb_vocabulary_115", "vocabulary_VOC0146", "vocabulary_VOC0147"]);
+  const correctedDestinations=new Set([...corrected].map(id=>mapping[id]));
+  function reconcileSavedSession(state,saved){
+    const source=state.customFolders?.[saved?.folderId];
+    if(!saved?.wordStudy||(!isRetiredFolder(source)&&source?.sourceBlock!==legacyFeelings))return saved;
+    const folders=state.customFolders, old=folders[saved.folderId];
+    const retired=isRetiredFolder(source);
+    const candidates=retired?saved.items.filter(q=>q.custom).map(q=>q.v?.id):[...corrected];
+    const moved=new Set(candidates.filter(id=>id&&!old.words?.some(w=>w.id===id)&&Object.values(folders).some(f=>(retired||f.sourceBlock===mapping[id])&&f.words?.some(w=>w.id===id))));
+    if(!moved.size)return saved;
+    const items=saved.items.filter((q,i)=>i<saved.index||(i===saved.index&&saved.answered)||!q.custom||!moved.has(q.v?.id));
+    const completed=new Set(saved.completedIds||[]);
+    const initialIds=saved.initialIds?.filter(id=>!moved.has(id)||completed.has(id));
+    if(items.length===saved.items.length&&initialIds?.length===saved.initialIds?.length)return saved;
+    return {...saved,items,initialIds,initialCount:initialIds?.length??saved.initialCount};
+  }
   function apply(state){
     const folders=state.customFolders||{}, sessions=state.wordStudyV1?.sessions||{};
     const hasSession=id=>!!(sessions[id]||sessions['review:'+id]||sessions['retry:'+id]);
@@ -507,10 +525,9 @@
     let changed=false, actionsId;
     function target(name){
       if(name===actions&&actionsId)return actionsId;
-      // The corrected source imports directly into the managed health category.
-      // Reuse it instead of creating a second health folder.
-      if(name===health){
-        const id=Object.keys(folders).find(id=>curated(id,folders[id])&&folders[id].sourceBlock===health);
+      // Keep corrected source imports and old records in one managed folder.
+      if(correctedDestinations.has(name)){
+        const id=Object.keys(folders).find(id=>curated(id,folders[id])&&folders[id].sourceBlock===name);
         if(id)return id;
       }
       const base='approved_'+Import.blockId(name);let id=base,n=1;
@@ -545,13 +562,18 @@
     }
     for(const [id,folder] of Object.entries(folders)){
       if(!curated(id,folder))continue;
-      const active=hasSession(id), keep=[];
+      const active=hasSession(id), keep=[], retired=isRetiredFolder(folder);
+      // A removed built-in category may also hold words saved by the learner.
+      // Keep those records and their IDs in the personal dictionary.
+      if(retired&&!folders[state.myWordsFolder])state.myWordsFolder=state.myWordsFolder||'my';
+      if(retired&&!folders[state.myWordsFolder])folders[state.myWordsFolder]={name:'Мои слова',words:[]};
       for(const word of folder.words||[]){
         const name=mapping[word.id];
         // An existing study queue references word IDs across all folders, so this
         // editorial correction needn't wait for the learner to finish a session.
-        if(!name||(!word.sourceCardId&&!word.verbNumber)||(active&&word.id!==allergy)){keep.push(word);continue;}
-        const dest=target(name);
+        const preset=word.sourceCardId||word.verbNumber;
+        if(!retired&&(!name||!preset||(active&&!corrected.has(word.id)))){keep.push(word);continue;}
+        const dest=name&&preset?target(name):state.myWordsFolder;
         if(dest===id){keep.push(word);continue;}
         changed=true;
         move(word,dest);
@@ -561,5 +583,5 @@
     }
     return changed;
   }
-  const api={apply,mapping};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VocabularyCategories=api;
+  const api={apply,mapping,reconcileSavedSession,isRetiredFolder};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VocabularyCategories=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -50,7 +50,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0003",
-    "block": "Общение и готовые фразы",
+    "block": "Количество и сравнение",
     "english": "at least",
     "russian": "по меньшей мере",
     "sources": [
@@ -1742,7 +1742,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0072",
-    "block": "Чувства и характер",
+    "block": "Мысли и решения",
     "english": "purpose",
     "russian": "цель",
     "sources": [
@@ -1838,7 +1838,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0076",
-    "block": "Чувства и характер",
+    "block": "События и обстоятельства",
     "english": "coincidence",
     "russian": "совпадение",
     "sources": [
@@ -1886,7 +1886,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0078",
-    "block": "Чувства и характер",
+    "block": "События и обстоятельства",
     "english": "surprise",
     "russian": "сюрприз",
     "sources": [
@@ -2198,7 +2198,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0091",
-    "block": "Чувства и характер",
+    "block": "Общение и отношения",
     "english": "truth",
     "russian": "правда",
     "sources": [
@@ -3543,7 +3543,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0146",
-    "block": "Действия",
+    "block": "Техника и интернет",
     "english": "scroll through the feed",
     "russian": "листать ленту",
     "sources": [
@@ -3567,7 +3567,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0147",
-    "block": "Действия",
+    "block": "Техника и интернет",
     "english": "surf the internet",
     "russian": "просматривать сайты",
     "sources": [
@@ -6460,7 +6460,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0263",
-    "block": "Количество и описание",
+    "block": "Свойства и описание",
     "english": "curvature",
     "russian": "кривизна",
     "sources": [
@@ -7649,7 +7649,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0310",
-    "block": "Количество и описание",
+    "block": "Общение и отношения",
     "english": "offer",
     "russian": "предложение",
     "sources": [
@@ -8753,7 +8753,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0356",
-    "block": "Количество и описание",
+    "block": "Семья и люди",
     "english": "background",
     "russian": "происхождение",
     "sources": [
@@ -9329,7 +9329,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0378",
-    "block": "Семья и люди",
+    "block": "Учёба и язык",
     "english": "was",
     "russian": "был — форма be с I, he, she, it",
     "sources": [
@@ -10773,3 +10773,445 @@ window.KokoraRussianAnswerVariants = {
   "VOC0376": {"word": "below", "translation": "внизу", "answers": ["внизу", "ниже", "под"]},
   "VOC0383": {"word": "around", "translation": "вокруг", "answers": ["вокруг", "кругом"]},
 };
+
+// Самые употребительные слова для дороги, аэропорта и проживания.
+window.VOCABULARY_READY.push(...[
+  {
+    "id": "KTR01",
+    "block": "Путешествия",
+    "english": "trip",
+    "russian": "поездка",
+    "sources": []
+  },
+  {
+    "id": "KTR02",
+    "block": "Путешествия",
+    "english": "airport",
+    "russian": "аэропорт",
+    "sources": []
+  },
+  {
+    "id": "KTR03",
+    "block": "Путешествия",
+    "english": "flight",
+    "russian": "рейс",
+    "sources": []
+  },
+  {
+    "id": "KTR04",
+    "block": "Путешествия",
+    "english": "passport",
+    "russian": "паспорт",
+    "sources": []
+  },
+  {
+    "id": "KTR05",
+    "block": "Путешествия",
+    "english": "boarding pass",
+    "russian": "посадочный талон",
+    "sources": []
+  },
+  {
+    "id": "KTR06",
+    "block": "Путешествия",
+    "english": "gate",
+    "russian": "выход на посадку",
+    "sources": []
+  },
+  {
+    "id": "KTR07",
+    "block": "Путешествия",
+    "english": "luggage",
+    "russian": "багаж",
+    "sources": []
+  },
+  {
+    "id": "KTR08",
+    "block": "Путешествия",
+    "english": "suitcase",
+    "russian": "чемодан",
+    "sources": []
+  },
+  {
+    "id": "KTR09",
+    "block": "Путешествия",
+    "english": "carry-on baggage",
+    "russian": "ручная кладь",
+    "sources": []
+  },
+  {
+    "id": "KTR10",
+    "block": "Путешествия",
+    "english": "delay",
+    "russian": "задержка",
+    "sources": []
+  },
+  {
+    "id": "KTR11",
+    "block": "Путешествия",
+    "english": "ticket",
+    "russian": "билет",
+    "sources": []
+  },
+  {
+    "id": "KTR12",
+    "block": "Путешествия",
+    "english": "train station",
+    "russian": "железнодорожный вокзал",
+    "sources": []
+  },
+  {
+    "id": "KTR13",
+    "block": "Путешествия",
+    "english": "bus stop",
+    "russian": "автобусная остановка",
+    "sources": []
+  },
+  {
+    "id": "KTR14",
+    "block": "Путешествия",
+    "english": "taxi",
+    "russian": "такси",
+    "sources": []
+  },
+  {
+    "id": "KTR15",
+    "block": "Путешествия",
+    "english": "hotel",
+    "russian": "отель",
+    "sources": []
+  },
+  {
+    "id": "KTR16",
+    "block": "Путешествия",
+    "english": "reservation",
+    "russian": "бронь",
+    "sources": []
+  },
+  {
+    "id": "KTR17",
+    "block": "Путешествия",
+    "english": "reception",
+    "russian": "стойка регистрации",
+    "sources": []
+  },
+  {
+    "id": "KTR18",
+    "block": "Путешествия",
+    "english": "check in",
+    "russian": "зарегистрироваться",
+    "sources": []
+  },
+  {
+    "id": "KTR19",
+    "block": "Путешествия",
+    "english": "check out",
+    "russian": "выехать из отеля",
+    "sources": []
+  },
+  {
+    "id": "KTR20",
+    "block": "Путешествия",
+    "english": "room key",
+    "russian": "ключ от номера",
+    "sources": []
+  },
+  {
+    "id": "KTR21",
+    "block": "Путешествия",
+    "english": "map",
+    "russian": "карта",
+    "sources": []
+  },
+  {
+    "id": "KTR22",
+    "block": "Путешествия",
+    "english": "tourist",
+    "russian": "турист",
+    "sources": []
+  },
+  {
+    "id": "KTR23",
+    "block": "Путешествия",
+    "english": "landmark",
+    "russian": "достопримечательность",
+    "sources": []
+  },
+  {
+    "id": "KTR24",
+    "block": "Путешествия",
+    "english": "abroad",
+    "russian": "за границей",
+    "sources": []
+  }
+]);
+
+// Повседневные слова для телефона, интернета и городских услуг.
+window.VOCABULARY_READY.push(...[
+  {
+    "id": "KTEC01",
+    "block": "Техника и интернет",
+    "english": "smartphone",
+    "russian": "смартфон",
+    "sources": []
+  },
+  {
+    "id": "KTEC02",
+    "block": "Техника и интернет",
+    "english": "charger",
+    "russian": "зарядное устройство",
+    "sources": []
+  },
+  {
+    "id": "KTEC03",
+    "block": "Техника и интернет",
+    "english": "screen",
+    "russian": "экран",
+    "sources": []
+  },
+  {
+    "id": "KTEC04",
+    "block": "Техника и интернет",
+    "english": "battery",
+    "russian": "батарея",
+    "sources": []
+  },
+  {
+    "id": "KTEC05",
+    "block": "Техника и интернет",
+    "english": "keyboard",
+    "russian": "клавиатура",
+    "sources": []
+  },
+  {
+    "id": "KTEC06",
+    "block": "Техника и интернет",
+    "english": "password",
+    "russian": "пароль",
+    "sources": []
+  },
+  {
+    "id": "KTEC07",
+    "block": "Техника и интернет",
+    "english": "account",
+    "russian": "аккаунт",
+    "sources": []
+  },
+  {
+    "id": "KTEC08",
+    "block": "Техника и интернет",
+    "english": "app",
+    "russian": "приложение",
+    "sources": []
+  },
+  {
+    "id": "KTEC09",
+    "block": "Техника и интернет",
+    "english": "website",
+    "russian": "сайт",
+    "sources": []
+  },
+  {
+    "id": "KTEC10",
+    "block": "Техника и интернет",
+    "english": "link",
+    "russian": "ссылка",
+    "sources": []
+  },
+  {
+    "id": "KTEC11",
+    "block": "Техника и интернет",
+    "english": "file",
+    "russian": "файл",
+    "sources": []
+  },
+  {
+    "id": "KTEC12",
+    "block": "Техника и интернет",
+    "english": "folder",
+    "russian": "папка",
+    "sources": []
+  },
+  {
+    "id": "KTEC13",
+    "block": "Техника и интернет",
+    "english": "download",
+    "russian": "скачать",
+    "sources": []
+  },
+  {
+    "id": "KTEC14",
+    "block": "Техника и интернет",
+    "english": "upload",
+    "russian": "загрузить в интернет",
+    "sources": []
+  },
+  {
+    "id": "KTEC15",
+    "block": "Техника и интернет",
+    "english": "update",
+    "russian": "обновить",
+    "sources": []
+  },
+  {
+    "id": "KTEC16",
+    "block": "Техника и интернет",
+    "english": "log in",
+    "russian": "войти в аккаунт",
+    "sources": []
+  },
+  {
+    "id": "KTEC17",
+    "block": "Техника и интернет",
+    "english": "wi-fi",
+    "russian": "беспроводная сеть",
+    "sources": []
+  },
+  {
+    "id": "KTEC18",
+    "block": "Техника и интернет",
+    "english": "settings",
+    "russian": "настройки",
+    "sources": []
+  },
+  {
+    "id": "KCITY01",
+    "block": "Город и услуги",
+    "english": "post office",
+    "russian": "почтовое отделение",
+    "sources": []
+  },
+  {
+    "id": "KCITY02",
+    "block": "Город и услуги",
+    "english": "parcel",
+    "russian": "посылка",
+    "sources": []
+  },
+  {
+    "id": "KCITY03",
+    "block": "Город и услуги",
+    "english": "delivery",
+    "russian": "доставка",
+    "sources": []
+  },
+  {
+    "id": "KCITY04",
+    "block": "Город и услуги",
+    "english": "address",
+    "russian": "адрес",
+    "sources": []
+  },
+  {
+    "id": "KCITY05",
+    "block": "Город и услуги",
+    "english": "pharmacy",
+    "russian": "аптека",
+    "sources": []
+  },
+  {
+    "id": "KCITY06",
+    "block": "Город и услуги",
+    "english": "bank",
+    "russian": "банк",
+    "sources": []
+  },
+  {
+    "id": "KCITY07",
+    "block": "Город и услуги",
+    "english": "cash machine",
+    "russian": "банкомат",
+    "sources": []
+  },
+  {
+    "id": "KCITY08",
+    "block": "Город и услуги",
+    "english": "bakery",
+    "russian": "пекарня",
+    "sources": []
+  },
+  {
+    "id": "KCITY09",
+    "block": "Город и услуги",
+    "english": "supermarket",
+    "russian": "супермаркет",
+    "sources": []
+  },
+  {
+    "id": "KCITY10",
+    "block": "Город и услуги",
+    "english": "shop",
+    "russian": "магазин",
+    "sources": []
+  },
+  {
+    "id": "KCITY11",
+    "block": "Город и услуги",
+    "english": "library",
+    "russian": "библиотека",
+    "sources": []
+  },
+  {
+    "id": "KCITY12",
+    "block": "Город и услуги",
+    "english": "police station",
+    "russian": "отделение полиции",
+    "sources": []
+  },
+  {
+    "id": "KCITY13",
+    "block": "Город и услуги",
+    "english": "street",
+    "russian": "улица",
+    "sources": []
+  },
+  {
+    "id": "KCITY14",
+    "block": "Город и услуги",
+    "english": "city centre",
+    "russian": "центр города",
+    "sources": []
+  },
+  {
+    "id": "KCITY15",
+    "block": "Город и услуги",
+    "english": "receipt",
+    "russian": "кассовый чек",
+    "sources": []
+  },
+  {
+    "id": "KCITY16",
+    "block": "Город и услуги",
+    "english": "queue",
+    "russian": "очередь",
+    "sources": []
+  },
+  {
+    "id": "KCITY17",
+    "block": "Город и услуги",
+    "english": "appointment",
+    "russian": "запись на приём",
+    "sources": []
+  },
+  {
+    "id": "KCITY18",
+    "block": "Город и услуги",
+    "english": "opening hours",
+    "russian": "часы работы",
+    "sources": []
+  },
+  {
+    "id": "KCITY19",
+    "block": "Город и услуги",
+    "english": "customer service",
+    "russian": "служба поддержки",
+    "sources": []
+  },
+  {
+    "id": "KCITY20",
+    "block": "Город и услуги",
+    "english": "pickup point",
+    "russian": "пункт выдачи",
+    "sources": []
+  }
+]);

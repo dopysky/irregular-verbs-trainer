@@ -80,3 +80,58 @@ assert.equal(dualSessions.customFolders.old.words[0].id,'two');
 delete dualSessions.wordStudyV1.sessions['retry:old'];categories.apply(dualSessions);
 assert.equal(dualSessions.customFolders.old,undefined);
 assert.deepEqual(dualSessions.customFolders.actions.words.map(w=>w.id),['one','two']);
+
+// Previously saved sessions from the old source category must not keep
+// scheduling editorially moved entries. Keep the score, history and word IDs.
+const oldCategory='Чувства и характер';
+const movedCards=[['VOC0076','coincidence','совпадение','События и обстоятельства'],['VOC0078','surprise','сюрприз','События и обстоятельства']];
+const oldWords=movedCards.map(([id,word,translation])=>({id:'vocabulary_'+id,word,translation,sourceCardId:id}));
+const studyItem=(id)=>({mode:'studyWord',v:{id},custom:true});
+const saved={wordStudy:true,folderId:'legacyFeelings',index:1,score:1,answered:false,initialIds:['keep',...oldWords.map(w=>w.id)],initialCount:3,completedIds:['keep'],items:[studyItem('keep'),...oldWords.map(w=>studyItem(w.id)),studyItem('keep')]};
+const legacyState={myWordsFolder:'my',customFolders:{legacyFeelings:{name:oldCategory,sourceBlock:oldCategory,managed:true,words:[...oldWords,{id:'keep',word:'happy',translation:'счастливый',personalVocab:true}]}},customStats:{[oldWords[0].id]:{level:2,attempts:5}},wordStudyV1:{sessions:{legacyFeelings:saved}}};
+const oldStats=JSON.stringify(legacyState.customStats);
+categories.apply(legacyState);
+for(const [i,[id,,,target]] of movedCards.entries()){
+ assert.equal(ctx.window.VOCABULARY_READY.find(c=>c.id===id).block,target);
+ assert.equal(legacyState.customFolders.legacyFeelings.words.some(w=>w.id===oldWords[i].id),false);
+ assert.equal(Object.values(legacyState.customFolders).find(f=>f.words.some(w=>w.id===oldWords[i].id)).name,target);
+}
+assert.equal(JSON.stringify(legacyState.customStats),oldStats);
+const resumed=categories.reconcileSavedSession(legacyState,saved);
+assert.deepEqual(resumed.items.map(q=>q.v.id),['keep','keep']);
+assert.deepEqual(resumed.initialIds,['keep']);
+assert.equal(resumed.index,1);
+assert.equal(resumed.score,1);
+assert.deepEqual(resumed.completedIds,['keep']);
+assert.equal(saved.items.length,4,'leave original saved snapshot untouched');
+const response={ok:true};
+const answeredCurrent=categories.reconcileSavedSession(legacyState,{...saved,answered:true,response});
+assert.equal(answeredCurrent.items[1].v.id,oldWords[0].id,'do not replace already graded current question');
+assert.equal(answeredCurrent.response,response);
+assert.equal(answeredCurrent.items.length,3);
+assert.equal(categories.reconcileSavedSession(legacyState,{...saved,folderId:'my'}).items.length,4);
+const retiredWords=[
+ {id:'vocabulary_VOC0003',word:'at least',translation:'по меньшей мере',sourceCardId:'VOC0003'},
+ {id:'verb_vocabulary_53',verbNumber:53,preset:true},
+ {id:'my-saved-word',word:'idea',translation:'идея',personalVocab:true}
+];
+const retiredState={myWordsFolder:'my',customFolders:{my:{words:[]},dis:{name:'Для обсуждения',sourceBlock:'Для обсуждения',managed:true,words:[retiredWords[0],retiredWords[2]]},sense:{name:'Восприятие и чувства',sourceBlock:'Восприятие и чувства',managed:true,words:[retiredWords[1]]},personal:{name:'Для обсуждения',words:[{id:'separate'}]}},wordStudyV1:{sessions:{dis:{index:0,folderId:'dis',wordStudy:true,items:[studyItem(retiredWords[0].id),studyItem(retiredWords[2].id)]}}}};
+assert(categories.isRetiredFolder(retiredState.customFolders.dis));
+assert(!categories.isRetiredFolder(retiredState.customFolders.personal));
+const retiredSnapshot=retiredState.wordStudyV1.sessions.dis;
+categories.apply(retiredState);
+assert.equal(retiredState.customFolders.dis.words.length,0);
+assert.deepEqual(categories.reconcileSavedSession(retiredState,retiredSnapshot).items,[]);
+assert(retiredState.customFolders.my.words.some(w=>w.id==='my-saved-word'));
+assert(retiredState.customFolders.personal.words.some(w=>w.id==='separate'));
+assert(Object.values(retiredState.customFolders).find(f=>f.words.some(w=>w.id===retiredWords[0].id)).name==='Количество и сравнение');
+assert(Object.values(retiredState.customFolders).find(f=>f.words.some(w=>w.id===retiredWords[1].id)).name==='Общие действия');
+const travelWords=Object.values(fresh.customFolders).find(f=>f.name==='Путешествия').words;
+assert.equal(travelWords.length,24);
+assert.equal(new Set(travelWords.map(w=>w.word)).size,24);
+assert(!Object.values(fresh.customFolders).some(f=>categories.isRetiredFolder(f)&&f.words.length));
+const freshTech=Object.values(fresh.customFolders).find(f=>f.name==='Техника и интернет').words;
+const freshCity=Object.values(fresh.customFolders).find(f=>f.name==='Город и услуги').words;
+assert.equal(freshTech.length,20);
+assert.equal(freshCity.length,20);
+for(const [list,c] of [[freshTech,'Техника и интернет'],[freshCity,'Город и услуги']])assert.equal(list.length,new Set(list.map(w=>w.word)).size,c);
