@@ -52,3 +52,13 @@ assert.equal(arranged[1].mode,'customRuToEn','recognition before spoken recall')
 assert.ok(nightVoice[0]>=4&&nightVoice[0]<7,'first speech follows other cards soon after initial choice');
 assert.ok(nightVoice[1]-nightVoice[0]>=6,'later review is separated from first speech');
 assert.deepEqual(arranged.map(q=>q.v.id).sort(),repeated.map(q=>q.v.id).sort());
+const reviewBatch=(ids)=>['customRuToEn','customEnToRu','customRuToEnWrite'].flatMap(mode=>ids.map(id=>make(id,mode)));
+const dueBatch=reviewBatch(['night','warm','rain','early','late','then']);
+const voicedReview=plan(dueBatch,{review:true});
+const reviewSlots=voicedReview.flatMap((q,i)=>q.mode==='voiceSpeak'?[i]:[]);
+assert.ok(reviewSlots.length>=3&&reviewSlots.length<=Math.floor(dueBatch.length/4),'several voice cards in a regular review');
+assert.ok(reviewSlots.every((i,k)=>i>=2&&(!k||i-reviewSlots[k-1]>=3)));
+assert.equal(plan(reviewBatch(['night']),{review:true}).filter(q=>q.mode==='voiceSpeak').length,1,'even a one-word review has oral recall');
+assert.equal(plan(reviewBatch(['stay in','on purpose']),{review:true}).filter(q=>q.mode==='voiceSpeak').length,0,'phrases remain non-oral');
+assert.deepEqual(voicedReview.map(q=>q.v.id),dueBatch.map(q=>q.v.id),'review keeps the same cards and order');
+assert.match(fs.readFileSync('app.js','utf8'),/KokoraVoiceTraining\?\.plan\(items,\{review:true\}\)/);

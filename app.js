@@ -465,10 +465,8 @@ function renderDictionaryGroups(folders,custom,card){
   const phraseId=window.VocabularyCategories?.readyPhraseFolderId?.(state);
   const phrases=loose.find(f=>f.id===phraseId);
   const personalFolders=loose.filter(f=>!f.system&&f.id!==phraseId&&!custom[f.id]?.managed);
-  const extra=loose.filter(f=>!f.system&&f.id!==phraseId&&custom[f.id]?.managed);
-  const older=extra.length?'<details class="dictionary-group" data-group="saved"'+(opened.has('saved')||extra.some(f=>f.id===selectedFolder)?' open':'')+'><summary><span class="dictionary-group-arrow" aria-hidden="true"></span><span>Сохранённые папки</span></summary><div class="dictionary-group-items">'+extra.map(card).join('')+'</div></details>':'';
   const phraseLink=phrases&&showLegacyPhraseEntry(phrases.id,folders)?'<button type="button" class="dictionary-phrases-entry" data-folder-card="'+htmlEscape(phrases.id)+'">Сохранённые фразы</button>':'';
-  grid.innerHTML=[...primary.map(card),...shelves,...personalFolders.map(card),older,phraseLink].join('');
+  grid.innerHTML=[...primary.map(card),...shelves,...personalFolders.map(card),phraseLink].join('');
 }
 function renderDictionary(){
   document.getElementById('dict-save-result').hidden=true;
@@ -744,7 +742,12 @@ function startFolderTraining(mix=false, folderId=selectedFolder, reviewWeak=fals
     });
     const formsTraining=String(selectedFolder).startsWith('meaning-');
     for(let round=1;round<3;round++)base.forEach((v,i)=>items.push(makeFolderItem(v,selectedFolder,formsTraining&&v.verbNumber&&round===2?'verbForms':modes[(i+round)%modes.length])));
-    if(!formsTraining&&!retryIds&&!reviewWeak)items=window.KokoraVoiceTraining?.plan(items)||items;
+    const categories=window.VocabularyCategories;
+    const phrases=categories?.topicPhraseParent?.(state,selectedFolder)||selectedFolder===categories?.readyPhraseFolderId?.(state);
+    if(!formsTraining&&!phrases&&!retryIds){
+      if(!reviewWeak)items=window.KokoraVoiceTraining?.plan(items)||items;
+      else if(window.KokoraVoiceTraining?.enabledForReview?.())items=window.KokoraVoiceTraining?.plan(items,{review:true})||items;
+    }
     session={items,index:0,score:0,kind:retryIds?'folder-retry':reviewWeak?'folder-review':'folder',wordStudy:true,semanticFormsV1:String(selectedFolder).startsWith('meaning-'),group:selectedGroup,answered:false,folder:true,returnTo:'dictionary',folderId:selectedFolder,startedPercent:folderPercent(selectedFolder),initialCount:base.length,initialIds:base.map(v=>v.id),completedIds:new Set()};
     saveWordSession();show('quiz');renderQFolder();return;
   }

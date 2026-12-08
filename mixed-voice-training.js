@@ -1,9 +1,19 @@
 (function(root){
   'use strict';
-  function plan(items){
+  const eligible=q=>/^custom(?:RuToEn|EnToRu)(?:Write)?$/.test(q.mode)&&
+    !!String(q.v.translation??'x').trim()&&/^[a-z]{3,24}(?:'[a-z]+)?$/i.test(q.v.word);
+  function planReview(items){
+    const spoken=new Set(), budget=Math.max(1,Math.floor(items.length/4));
+    let last=-3;
+    return items.map((item,i)=>{
+      if(i<2||i-last<3||spoken.size>=budget||!eligible(item)||spoken.has(item.v.id))return item;
+      spoken.add(item.v.id);last=i;
+      return {...item,mode:'voiceSpeak',voiceFallback:item.mode};
+    });
+  }
+  function plan(items,{review=false}={}){
+    if(review)return planReview(items);
     const fresh=new Set(items.filter(q=>q.mode==='studyWord').map(q=>q.v.id));
-    const eligible=q=>/^custom(?:RuToEn|EnToRu)(?:Write)?$/.test(q.mode)&&
-      !!String(q.v.translation??'x').trim()&&/^[a-z]{3,24}(?:'[a-z]+)?$/i.test(q.v.word);
     const choice=new Map(), latest=new Map(), voice=new Map(), used=new Set();
     const firstTest=new Set(), output=[];
     const budget=Math.floor(items.length/4);
@@ -128,7 +138,7 @@
       const label=create('strong','Голосовые задания');const toggle=button('', 'mixed-voice-switch');
       toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Голосовые задания');toggle.setAttribute('aria-checked',String(preference==='on'));
       toggle.disabled=!engine()?.supported();row.append(label,toggle);
-      const note=create('p',toggle.disabled?'В этом браузере голос недоступен.':preference==='on'?'Включены в обычных тренировках словаря.':'Без голоса: обычные задания.');
+      const note=create('p',toggle.disabled?'В этом браузере голос недоступен.':preference==='on'?'Включены в тренировках и повторениях словаря.':'Без голоса: обычные задания.');
       const done=button('Готово','mixed-voice-primary');
       done.onclick=safeClose;
       toggle.onclick=()=>{
@@ -255,5 +265,5 @@
     else void prepareSaved();
     return card;
   }
-  root.KokoraVoiceTraining={plan,mask,header,dispose,readyForCard,warmWhenIdle,mount,mountEntry,showHint:n=>active?.setHint(n),finish:()=>active?.finish()};
+  root.KokoraVoiceTraining={plan,mask,header,dispose,readyForCard,enabledForReview:()=>preference==='on'&&readyForCard(),warmWhenIdle,mount,mountEntry,showHint:n=>active?.setHint(n),finish:()=>active?.finish()};
 })(typeof window==='undefined'?globalThis:window);

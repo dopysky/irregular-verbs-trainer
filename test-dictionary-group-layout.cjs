@@ -71,3 +71,4 @@ assert.doesNotMatch(fs.readFileSync('app.js','utf8'),/Все готовые фр
 assert.equal(new Set(group.groups.map(([id])=>group.icon(id))).size,10,'each topic has its own icon');
 assert.match(group.icon('home'),/^<svg [^>]+aria-hidden="true"/);
 assert.equal(group.icon('unknown'),'');
+assert.doesNotMatch(fs.readFileSync('app.js','utf8'),/Сохранённые папки/,'do not render a separate shelf for legacy folders');
