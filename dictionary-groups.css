@@ -23,3 +23,11 @@ html[data-theme="dark"] #folders .dictionary-group:is([data-group="people"],[dat
 #folders .dictionary-group-icon svg{width:17px;height:17px}
 #folders .dictionary-group-title{min-width:0;overflow-wrap:break-word}
 #folders .dictionary-group:not([data-group="saved"]) .dictionary-group-arrow{margin-left:2px;color:var(--shelf-ink)}
+.topic-phrases{margin:0 0 14px;padding:0 12px;border:1px solid var(--line,#e3dce9);border-radius:14px;background:var(--surface,#fff);color:var(--ink,#282039)}
+.topic-phrases>summary{cursor:pointer;padding:12px 0;color:var(--accent,#7951cb);font-size:14px;font-weight:650}
+.topic-phrases>ul{list-style:none;padding:0;margin:0}
+.topic-phrases li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line,#e3dce9)}
+.topic-phrases li>div{min-width:0;overflow-wrap:break-word}
+.topic-phrases li span{display:block;color:var(--sub,#746b80);font-size:13px;margin-top:3px}
+.topic-phrases li button{flex-shrink:0}
+.topic-phrases>button{margin:2px 0 12px}

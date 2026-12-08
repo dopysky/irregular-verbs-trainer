@@ -430,6 +430,19 @@ function dictionaryPhraseNote(record){
   const tag=window.KokoraPhraseTags?.[record.sourceCardId];
   return tag?'<small class="vquick-irregular-note" data-phrase-topic>'+htmlEscape(tag)+'</small>':'';
 }
+function renderTopicPhraseSection(phrases,open=false){
+  if(!phrases.length)return '';
+  const rows=phrases.map(v=>'<li><div><b>'+htmlEscape(v.word)+'</b><span>'+htmlEscape(v.translation)+'</span>'+dictionaryPhraseNote(v)+'</div><button type="button" class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать '+htmlEscape(v.word)+'" data-dict-speak="'+htmlEscape(v.word)+'">'+window.TrainingUI.icon('sound')+'</button></li>').join('');
+  return '<details class="topic-phrases"'+(open?' open':'')+'><summary>Фразы по теме · '+phrases.length+'</summary><ul>'+rows+'</ul><button type="button" id="train-topic-phrases">Тренировать фразы</button></details>';
+}
+function showLegacyPhraseEntry(id,folders){
+  const sessions=state.wordStudyV1?.sessions||{};
+  if([id,'review:'+id,'retry:'+id].some(key=>sessions[key]?.items?.length))return true;
+  const categories=window.VocabularyCategories;
+  if(categories?.legacyPhraseSession?.(state,id,false)||categories?.legacyPhraseSession?.(state,id,true))return true;
+  const activeThemes=new Set(folders.filter(f=>f.id!==id&&categories?.topicPhrasePracticeId?.(state,f.id)).map(f=>state.customFolders[f.id]?.sourceBlock));
+  return visibleFolderWords(id).some(w=>!activeThemes.has(window.KokoraPhrasePracticeTopics?.[w.sourceCardId]));
+}
 function renderDictionaryGroups(folders,custom,card){
   const grid=document.getElementById('folders');
   const opened=new Set([...grid.querySelectorAll('details.dictionary-group[open]')].map(e=>e.dataset.group));
@@ -454,7 +467,7 @@ function renderDictionaryGroups(folders,custom,card){
   const personalFolders=loose.filter(f=>!f.system&&f.id!==phraseId&&!custom[f.id]?.managed);
   const extra=loose.filter(f=>!f.system&&f.id!==phraseId&&custom[f.id]?.managed);
   const older=extra.length?'<details class="dictionary-group" data-group="saved"'+(opened.has('saved')||extra.some(f=>f.id===selectedFolder)?' open':'')+'><summary><span class="dictionary-group-arrow" aria-hidden="true"></span><span>Сохранённые папки</span></summary><div class="dictionary-group-items">'+extra.map(card).join('')+'</div></details>':'';
-  const phraseLink=phrases?'<button type="button" class="dictionary-phrases-entry" data-folder-card="'+htmlEscape(phrases.id)+'">Все готовые фразы</button>':'';
+  const phraseLink=phrases&&showLegacyPhraseEntry(phrases.id,folders)?'<button type="button" class="dictionary-phrases-entry" data-folder-card="'+htmlEscape(phrases.id)+'">Сохранённые фразы</button>':'';
   grid.innerHTML=[...primary.map(card),...shelves,...personalFolders.map(card),older,phraseLink].join('');
 }
 function renderDictionary(){
@@ -488,16 +501,14 @@ function renderDictionary(){
   const step=Number(state.wordStudyV1?.step)||0;
   const readyWords=dueFolderWords(selectedWords,state.customStats,step).length;
   const phrasePractice=window.VocabularyCategories?.topicPhrasePracticeId?.(state,title.id);
-  const phraseCount=phrasePractice?visibleFolderWords(phrasePractice).length:0;
+  const topicPhrases=phrasePractice?visibleFolderWords(phrasePractice):[];
   const trainLabel=title.id===window.VocabularyCategories?.readyPhraseFolderId?.(state)?'Тренировать все фразы':'Продолжить тренировку';
-  document.getElementById('dict-tools').innerHTML=`<div class="dictionary-training"><button class="primary" id="train-folder">${trainLabel}</button>${phraseCount?`<button type="button" id="train-topic-phrases">Фразы по теме · ${phraseCount}</button>`:''}${selectedSemantic?'<button type="button" id="add-to-current" class="vquick-add" aria-label="Найти и добавить слово" title="Найти и добавить слово">+</button>':''}</div><div class="dictionary-review"><strong>Пора повторить</strong><p>${readyWords?`Слов к повторению: ${readyWords}`:'Пока нечего повторять'}</p><button id="review-folder" ${readyWords?'':'disabled'}>Повторить</button></div>`;
+  document.getElementById('dict-tools').innerHTML=`<div class="dictionary-training"><button class="primary" id="train-folder">${trainLabel}</button>${selectedSemantic?'<button type="button" id="add-to-current" class="vquick-add" aria-label="Найти и добавить слово" title="Найти и добавить слово">+</button>':''}</div><div class="dictionary-review"><strong>Пора повторить</strong><p>${readyWords?`Слов к повторению: ${readyWords}`:'Пока нечего повторять'}</p><button id="review-folder" ${readyWords?'':'disabled'}>Повторить</button></div>`;
   document.getElementById('train-folder').onclick=()=>startFolderTraining(false,title.id);
   if(!selectedSemantic&&title.id!==window.VocabularyCategories?.readyPhraseFolderId?.(state)&&
      selectedWords.some(v=>/^[a-z]{3,24}(?:'[a-z]+)?$/i.test(v.word)))
     window.KokoraVoiceTraining?.mountEntry(document.querySelector('#dict-tools .dictionary-training'));
 
-  const phrasesButton=document.getElementById('train-topic-phrases');
-  if(phrasesButton)phrasesButton.onclick=()=>startFolderTraining(false,phrasePractice);
   document.getElementById('review-folder').onclick=()=>startVocabularyReview(title.id);
   const semanticAdd=document.getElementById('add-to-current');
   if(semanticAdd)semanticAdd.onclick=()=>window.KokoraVocabQuick?.openSearch(title.id);
@@ -511,6 +522,11 @@ function renderDictionary(){
     const personal=words.some(v=>window.VocabularyImport.canManageWord(state,v.id));
     document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table vocabulary-table'+(personal?' has-personal':'')+'"><thead><tr><th>Слово</th><th>Перевод</th><th><span class="sr-only">Действия</span></th></tr></thead><tbody>'+words.map(v=>'<tr><td>'+ipaCell(v.word,v.ipa||window.VocabularyPronunciation.get(v.word))+'<small class="muted">'+wordStudyStatus(customStat(v.id))+'</small>'+dictionaryVerbNote(v)+dictionaryPhraseNote(v)+'</td><td class="learn-translation">'+htmlEscape(v.translation)+'</td><td><div class="word-actions"><button type="button" class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать '+htmlEscape(v.word)+'" data-dict-speak="'+htmlEscape(v.word)+'">'+window.TrainingUI.icon('sound')+'</button>'+(window.VocabularyImport.canManageWord(state,v.id)?'<button class="icon-btn small-action" data-edit-word="'+v.id+'" title="Редактировать" aria-label="Редактировать">'+dictionaryActionIcon('edit')+'</button><button class="icon-btn small-action" data-manage-word="'+v.id+'" title="Изменить папку" aria-label="Изменить папку">'+dictionaryActionIcon('folder')+'</button><button class="icon-btn small-action" data-delete-word="'+v.id+'" title="Удалить" aria-label="Удалить">'+dictionaryActionIcon('remove')+'</button>':'')+'</div></td></tr>').join('')+'</tbody></table></div>';
   if(selectedSemantic){document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table"><thead><tr><th>V1</th><th>V2</th><th>V3</th><th>Перевод</th><th></th></tr></thead><tbody>'+words.map(w=>{const v=verbs.find(x=>x.n===w.verbNumber);return `<tr><td>${ipaCell(v.inf,v.ipa)}<small class="muted">${wordStudyStatus(customStat(w.id))}</small>${dictionaryVerbNote(w)}</td><td>${ipaCell(v.past,v.pastIpa)}</td><td>${ipaCell(v.part,v.partIpa)}</td><td class="learn-translation">${htmlEscape(v.ru)}</td><td><button type="button" class="icon-btn listen-button" title="Прослушать три формы" aria-label="Прослушать ${htmlEscape(v.inf)}" data-dict-speak="${htmlEscape(v.inf)}" data-dict-verb="${v.n}">${window.TrainingUI.icon('sound')}</button></td></tr>`}).join('')+'</tbody></table></div>';}
+  const phraseSection=renderTopicPhraseSection(topicPhrases,!!parent);
+  if(phraseSection){
+    document.getElementById('dict-list').insertAdjacentHTML('afterbegin',phraseSection);
+    document.getElementById('train-topic-phrases').onclick=()=>startFolderTraining(false,phrasePractice);
+  }
   document.querySelectorAll('[data-dict-speak]').forEach(b=>b.onclick=()=>speak(b.dataset.dictVerb?window.CardSpeech.formsParts(verbs.find(v=>v.n==b.dataset.dictVerb)):b.dataset.dictSpeak,true));
   document.querySelectorAll('[data-delete-word]').forEach(b=>b.onclick=()=>openModal('confirm','Удалить слово?','Слово будет удалено из этой папки.','deleteWord',b.dataset.deleteWord,title.id));
   document.querySelectorAll('[data-edit-word]').forEach(b=>b.onclick=()=>openModal('editWord','Редактировать слово',null,'editWord',b.dataset.editWord));

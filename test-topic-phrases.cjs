@@ -37,3 +37,25 @@ assert.equal(new Set(themeItems).size,27,'topic queues use one shared vocabulary
 const personal={name:'Чувства и эмоции',words:[{id:'p',word:'glad',translation:'радостный'}]};
 ctx.state.customFolders.personal=personal;
 assert.equal(categories.topicPhrasePracticeId(ctx.state,'personal'),null);
+ctx.normalize=s=>String(s).trim().toLowerCase();
+ctx.htmlEscape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+ctx.window.TrainingUI={icon:()=>'<svg></svg>'};
+for(const n of ['dictionaryPhraseNote','renderTopicPhraseSection','showLegacyPhraseEntry']){
+ const a=app.indexOf('function '+n+'('),b=app.indexOf('\nfunction ',a+1);
+ if(a>=0)vm.runInContext(app.slice(a,b),ctx);
+}
+assert.equal(typeof ctx.renderTopicPhraseSection,'function','each category should offer a browsable, separate phrase list');
+const section=ctx.renderTopicPhraseSection(ctx.visibleFolderWords(moneyPractice));
+assert.match(section,/<details[^>]+topic-phrases/);
+assert.match(section,/Фразы по теме · 2/);
+assert.match(section,/data-dict-speak="go down"/);
+assert.match(section,/снижаться/);
+assert.doesNotMatch(section,/move on to the next question/);
+assert.equal(ctx.renderTopicPhraseSection([]),'');
+const folders=ctx.dictionaryCategoryEntries().map(([id])=>({id}));
+assert.equal(ctx.showLegacyPhraseEntry(ready,folders),false,'fresh account should not expose an aggregate pile');
+ctx.state.wordStudyV1={sessions:{['review:'+ready]:{items:[{v:{id:'saved'}}]}}};
+assert.equal(ctx.showLegacyPhraseEntry(ready,folders),true,'old review should still be reachable');
+ctx.state.wordStudyV1={sessions:{}};
+ctx.state.customFolders[ready].words.push({id:'mine',word:'my saved expression',translation:'моё выражение',personalVocab:true});
+assert.equal(ctx.showLegacyPhraseEntry(ready,folders),true,'keep access to saved personal phrases');
