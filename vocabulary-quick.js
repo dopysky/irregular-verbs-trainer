@@ -346,9 +346,10 @@
     if(!sheet.open)sheet.showModal();
     h.focus({preventScroll:true});
   }
-  function audio(w){
+  function audio(w,{hint=false,allowRecording=false}={}){
     const b=action('','Прослушать '+w.word);b.innerHTML=window.TrainingUI.icon('sound');
-    b.onclick=()=>bridge.speak(w.word);return b;
+    // Keep playback in the original click/key activation (required by iOS).
+    b.onclick=()=>bridge.speak(w.word,{hint,allowRecording,onUnavailable:()=>say('Не удалось воспроизвести «'+w.word+'».')});return b;
   }
   function irregularLabel(w){
     return window.VerbVocabulary?.irregularDescriptor?.(w,bridge.verbs());
@@ -605,7 +606,7 @@
       };
       card.querySelector('.word-hint-note').after(forms);
     }
-    const tools=el('div','vquick-hint-actions'),speaker=audio(spokenWord?{...w,word:spokenWord}:w),add=action('+','Добавить '+w.word+' в личный словарь');
+    const tools=el('div','vquick-hint-actions'),speaker=audio(spokenWord?{...w,word:spokenWord}:w,{hint:true,allowRecording:!spokenWord}),add=action('+','Добавить '+w.word+' в личный словарь');
     function update(){
       const saved=locate(w).length>0;
       const label=saved?membershipLabel(w)+'. Изменить место хранения':'Добавить '+w.word+' в словарь';
@@ -658,7 +659,7 @@
     const {same,different}=ruleMembership(w);
     shell(w.fixed?'Устойчивое выражение':'Перевод');
     const row=el('div','vquick-rule-entry');
-    row.append(entry(w,false,hint),audio(hint?{...w,word:hint.displayWord}:w));sheet.append(row);
+    row.append(entry(w,false,hint),audio(hint?{...w,word:hint.displayWord}:w,{hint:true,allowRecording:!hint}));sheet.append(row);
     const verbInfo=irregularLabel(w);if(hint&&verbInfo)sheet.append(verbFormsDetails(verbInfo));
     if(same.length)sheet.append(el('p','vquick-rule-status','Уже в словаре: '+same.join(' · ')));
     else{

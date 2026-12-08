@@ -31,12 +31,14 @@ for(const file of ['app.js','app-account-test.js']){
  for(const folder of ['meaning-test','my'])assert(!c.folderModes(folder).includes('customListen'));
  assert(c.folderModes('irregular').includes('listen'));
  let focused=0;
- const field={focus(){focused++}};
+ const field={getAttribute(){return null;},focus(){focused++}};
  const screen={session:{items:[{mode:'customEnToRuWrite'}],index:0},document:{querySelectorAll:()=>[field]},window:{matchMedia:()=>({matches:false}),TrainingUI:{bindReady:()=>()=>{}}},addReadyButton:()=>({}),legacyInputDispose:null};
  vm.createContext(screen);vm.runInContext(get('bindInputs'),screen);screen.bindInputs();
  assert.equal(focused,1,file+' focuses the desktop answer field');
- let touchFocused=0;screen.document.querySelectorAll=()=>[{focus(){touchFocused++}}];screen.window.matchMedia=()=>({matches:true});screen.bindInputs();
- assert.equal(touchFocused,0,file+' does not open the mobile keyboard automatically');
+ let touchFocused=0,inputMode='text';screen.document.querySelectorAll=()=>[{getAttribute:()=>inputMode,focus(){touchFocused++}}];screen.window.matchMedia=()=>({matches:true});screen.bindInputs();
+ assert.equal(touchFocused,0,file+' does not open the opt-in system keyboard automatically');
+ inputMode='none';screen.bindInputs();
+ assert.equal(touchFocused,1,file+' focuses the Kokora keyboard answer immediately');
  const word={id:'w',word:'cat',translation:'кот'};
  const restore={state:{customFolders:{f:{}}},visibleFolderWords:()=>[word],verbs:[],Map,Set};vm.createContext(restore);vm.runInContext(get('decodeStudySession'),restore);
  const saved={items:[{v:{id:'w'},mode:'customListen',custom:true}],index:0,folderId:'f',wordStudy:true};

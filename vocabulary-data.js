@@ -146,7 +146,7 @@ window.VOCABULARY_READY = [
   },
   {
     "id": "VOC0007",
-    "block": "Чувства и характер",
+    "block": "Здоровье и самочувствие",
     "english": "allergy",
     "russian": "аллергия",
     "sources": [

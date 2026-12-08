@@ -69,9 +69,9 @@
   "verb_vocabulary_121": "Движение и транспорт",
   "verb_vocabulary_126": "Движение и транспорт",
   "vocabulary_VOC0320": "Движение и транспорт",
-  "verb_vocabulary_5": "Действия",
-  "vocabulary_VOC0146": "Действия",
-  "vocabulary_VOC0147": "Действия",
+  "verb_vocabulary_5": "Общие действия",
+  "vocabulary_VOC0146": "Общие действия",
+  "vocabulary_VOC0147": "Общие действия",
   "verb_vocabulary_9": "Деньги и покупки",
   "verb_vocabulary_21": "Деньги и покупки",
   "vocabulary_VOC0326": "Деньги и покупки",
@@ -499,30 +499,65 @@
   "verb_vocabulary_131": "Чувства и эмоции"
 };
   const Import=typeof module!=='undefined'&&module.exports?require('./vocabulary-import'):root.VocabularyImport;
+  const actions='Общие действия',health='Здоровье и самочувствие',allergy='vocabulary_VOC0007';
   function apply(state){
     const folders=state.customFolders||{}, sessions=state.wordStudyV1?.sessions||{};
-    let changed=false;
+    const hasSession=id=>!!(sessions[id]||sessions['review:'+id]||sessions['retry:'+id]);
+    const curated=(id,f)=>id!==state.myWordsFolder&&(f.managed||f.sourceBlock);
+    let changed=false, actionsId;
     function target(name){
+      if(name===actions&&actionsId)return actionsId;
+      // The corrected source imports directly into the managed health category.
+      // Reuse it instead of creating a second health folder.
+      if(name===health){
+        const id=Object.keys(folders).find(id=>curated(id,folders[id])&&folders[id].sourceBlock===health);
+        if(id)return id;
+      }
       const base='approved_'+Import.blockId(name);let id=base,n=1;
       while(folders[id]&&!(folders[id].managed&&folders[id].sourceBlock===name))id=base+'_'+n++;
       if(!folders[id])folders[id]={name,sourceBlock:name,managed:true,words:[]};
       return id;
     }
+    function move(word,dest){
+      const words=folders[dest].words||(folders[dest].words=[]);
+      if(!words.some(w=>w.id===word.id))words.push(word);
+      const entry=state.vocabularyImport?.entries?.[word.sourceCardId];if(entry?.targetId===word.id)entry.folderId=dest;
+      const verb=state.verbVocabulary?.entries?.[word.verbNumber];if(verb?.targetId===word.id)verb.folderId=dest;
+    }
+    // The old default verb group and the curated action group mean the same thing.
+    // Prefer a folder with a saved session, so its ID and study queue stay valid.
+    const actionIds=Object.keys(folders).filter(id=>curated(id,folders[id])&&[actions,'Действия'].includes(folders[id].sourceBlock));
+    if(actionIds.length){
+      const canonical=actionIds.filter(id=>folders[id].sourceBlock===actions);
+      actionsId=canonical.find(hasSession)||actionIds.find(hasSession)||canonical[0]||actionIds[0];
+      const main=folders[actionsId];
+      if(main.sourceBlock!==actions){main.sourceBlock=actions;main.name=actions;changed=true;}
+      for(const id of actionIds){
+        if(id===actionsId||hasSession(id))continue;
+        for(const word of folders[id].words||[]){
+          const name=(word.sourceCardId||word.verbNumber)&&mapping[word.id];
+          move(word,name&&name!==actions?target(name):actionsId);
+        }
+        for(const entry of Object.values(state.vocabularyImport?.entries||{}))if(entry.folderId===id)entry.folderId=actionsId;
+        if(state.selectedFolder===id)state.selectedFolder=actionsId;
+        delete folders[id];changed=true;
+      }
+    }
     for(const [id,folder] of Object.entries(folders)){
-      if(sessions[id]||!(folder.managed||folder.sourceBlock)||id===state.myWordsFolder)continue;
-      const keep=[];
+      if(!curated(id,folder))continue;
+      const active=hasSession(id), keep=[];
       for(const word of folder.words||[]){
         const name=mapping[word.id];
-        if(!name||(!word.sourceCardId&&!word.verbNumber)){keep.push(word);continue;}
+        // An existing study queue references word IDs across all folders, so this
+        // editorial correction needn't wait for the learner to finish a session.
+        if(!name||(!word.sourceCardId&&!word.verbNumber)||(active&&word.id!==allergy)){keep.push(word);continue;}
         const dest=target(name);
         if(dest===id){keep.push(word);continue;}
         changed=true;
-        if(!folders[dest].words.some(w=>w.id===word.id))folders[dest].words.push(word);
-        const entry=state.vocabularyImport?.entries?.[word.sourceCardId];if(entry?.targetId===word.id)entry.folderId=dest;
-        const verb=state.verbVocabulary?.entries?.[word.verbNumber];if(verb?.targetId===word.id)verb.folderId=dest;
+        move(word,dest);
       }
       folder.words=keep;
-      if(!keep.length&&!sessions[id]&&!String(id).startsWith('approved_')){delete folders[id];changed=true;}
+      if(!keep.length&&!active&&id!==actionsId&&!String(id).startsWith('approved_')){delete folders[id];changed=true;}
     }
     return changed;
   }

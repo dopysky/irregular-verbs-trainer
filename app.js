@@ -190,7 +190,10 @@ function bindInputs(){
   const s=session,q=s.items[s.index],inputs=[...document.querySelectorAll('#q-body input:not([type="hidden"])')];
   if(!inputs.length)return;
   legacyInputDispose=window.TrainingUI.bindReady(inputs,{button:addReadyButton(),keyboardLanguage:['enToRuWrite','customEnToRuWrite'].includes(q.mode)?'ru':'en',active:()=>session===s&&!s.answered,commit:()=>s.folder?checkFolderCurrent():checkCurrent()});
-  if(!window.matchMedia?.('(pointer: coarse)').matches)inputs[0].focus({preventScroll:true});
+  const first=inputs[0];
+  // Kokora's touch keyboard suppresses the system keyboard via inputmode="none",
+  // so its answer field can receive the caret as soon as the exercise appears.
+  if(first.getAttribute('inputmode')==='none'||!window.matchMedia?.('(pointer: coarse)').matches)first.focus({preventScroll:true});
 }
 function setPracticeActions(answered){
   for(const id of ['dontknow','hint-btn'])document.getElementById(id)?.classList.toggle('hidden',answered);
@@ -245,27 +248,88 @@ function giveHint(){
 }
 let speechTimer=null;
 let speechGeneration=0;
-function stopPronunciation(){speechGeneration++;clearTimeout(speechTimer);currentAudioKey='';if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}try{window.speechSynthesis?.cancel();}catch{}}
-let speechVoice=null;
+let activeUtterance=null;
 let currentAudio=null;
 let currentAudioKey='';
-function pickSpeechVoice(){if(!('speechSynthesis' in window))return null;const voices=window.speechSynthesis.getVoices();speechVoice=window.CardSpeech.chooseVoice(voices);return speechVoice}
-if('speechSynthesis' in window){pickSpeechVoice();window.speechSynthesis.onvoiceschanged=pickSpeechVoice}
-function findVerbNumber(text){const t=normalize(text);const v=verbs.find(x=>normalize(x.inf)===t);return v?.n||null}
-function playLocalAudio(n,force=false){
-  if(!n||(!force&&!soundOn))return false;
-  const key=String(n);
-  try{
-    if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}
-    const src=AUDIO_DATA[key]; if(!src)return false; const audio=currentAudio||new Audio();audio.src=src;
-    currentAudio=audio; currentAudioKey=key; audio.preload='auto'; audio.volume=1;
-    const p=audio.play();
-    if(p&&typeof p.catch==='function')p.catch(()=>{if(currentAudioKey===key)fallbackSpeak(verbs.find(v=>v.n===n)?.inf||'')});
-    return true;
-  }catch(e){return false}
+function cancelSpeechQueue(force=false){
+  const synth=window.speechSynthesis;
+  const wasActive=activeUtterance||synth?.speaking||synth?.pending;
+  activeUtterance=null;
+  try{if(force||wasActive)synth?.cancel();}catch{}
 }
-function fallbackSpeak(text){if(!text||!('speechSynthesis' in window))return;const parts=(Array.isArray(text)?text:[text]).filter(Boolean),generation=++speechGeneration;clearTimeout(speechTimer);try{window.speechSynthesis.cancel();window.speechSynthesis.resume?.();const say=index=>{if(generation!==speechGeneration||index>=parts.length)return;const u=new SpeechSynthesisUtterance(String(parts[index]));u.lang='en-US';u.rate=.95;u.pitch=1;u.volume=1;const voice=speechVoice||pickSpeechVoice();if(voice)u.voice=voice;u.onend=()=>{if(generation===speechGeneration&&index+1<parts.length)speechTimer=window.setTimeout(()=>say(index+1),500)};window.speechSynthesis.speak(u)};say(0)}catch(e){}}
-function speak(text,force=false){if(window.document?.hidden||(!soundOn&&!force)||!text)return;if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}currentAudioKey='';fallbackSpeak(text)}
+function stopPronunciation(){
+  speechGeneration++;clearTimeout(speechTimer);currentAudioKey='';
+  if(currentAudio){currentAudio.onerror=null;currentAudio.pause();currentAudio.currentTime=0;}
+  cancelSpeechQueue(true);
+}
+// Populate browser voices early, but read the current list again for each utterance.
+try{window.speechSynthesis?.getVoices();}catch{}
+function findVerbNumber(text){const t=normalize(text);const v=verbs.find(x=>normalize(x.inf)===t);return v?.n||null}
+function playLocalAudio(n,onFailure){
+  const src=typeof AUDIO_DATA!=='undefined'&&AUDIO_DATA[n];if(!src)return false;
+  const generation=speechGeneration,key=String(n);
+  try{
+    const audio=currentAudio||new Audio();currentAudio=audio;currentAudioKey=key;
+    const failed=()=>{
+      if(speechGeneration!==generation||currentAudioKey!==key||window.document?.hidden)return;
+      currentAudioKey='';audio.onerror=null;onFailure();
+    };
+    audio.src=src;audio.preload='auto';audio.volume=1;audio.onerror=failed;
+    const play=audio.play();if(play&&typeof play.catch==='function')play.catch(failed);
+    return true;
+  }catch{currentAudioKey='';return false}
+}
+function fallbackSpeak(text,{hint=false,onUnavailable}={}){
+  const synth=window.speechSynthesis;
+  if(!synth||typeof SpeechSynthesisUtterance!=='function'){onUnavailable?.();return;}
+  const parts=(Array.isArray(text)?text:[text]).filter(Boolean),generation=++speechGeneration;
+  clearTimeout(speechTimer);cancelSpeechQueue();
+  try{if(synth.paused)synth.resume?.();}catch{}
+  const current=()=>generation===speechGeneration&&!window.document?.hidden;
+  const say=index=>{
+    if(!current()||index>=parts.length)return;
+    let voices=[];try{voices=synth.getVoices()||[];}catch{}
+    const candidates=window.CardSpeech.voiceCandidates?.(voices,hint)||[window.CardSpeech.chooseVoice(voices)||null];
+    const attemptVoice=attempt=>{
+      if(!current())return;
+      if(attempt>=candidates.length){onUnavailable?.();return;}
+      const voice=candidates[attempt];let utterance,started=false;
+      const failure=({error}={})=>{
+        if(!current()||(utterance&&activeUtterance!==utterance))return;
+        activeUtterance=null;
+        if(error==='canceled'||error==='interrupted')return;
+        if(started||error==='not-allowed'){onUnavailable?.();return;}
+        attemptVoice(attempt+1);
+      };
+      try{
+        utterance=new SpeechSynthesisUtterance(String(parts[index]));
+        utterance.lang=voice?.lang?.replace(/_/g,'-')||'en-US';utterance.rate=.95;utterance.pitch=1;utterance.volume=1;
+        activeUtterance=utterance;
+        if(voice)utterance.voice=voice;
+        utterance.onstart=()=>{started=true;};
+        utterance.onerror=failure;
+        utterance.onend=()=>{
+          if(!current()||activeUtterance!==utterance)return;
+          activeUtterance=null;
+          if(index+1<parts.length)speechTimer=window.setTimeout(()=>say(index+1),500);
+        };
+        synth.speak(utterance);
+      }catch{failure();}
+    };
+    attemptVoice(0);
+  };
+  say(0);
+}
+function speak(text,force=false,options={}){
+  if(window.document?.hidden||(!soundOn&&!force)||!text)return;
+  if(currentAudio){currentAudio.onerror=null;currentAudio.pause();currentAudio.currentTime=0;}
+  currentAudioKey='';
+  if(options.allowRecording&&typeof text==='string'){
+    const n=findVerbNumber(text);
+    if(n){speechGeneration++;clearTimeout(speechTimer);cancelSpeechQueue();if(playLocalAudio(n,()=>fallbackSpeak(text,options)))return;}
+  }
+  fallbackSpeak(text,options);
+}
 function autoSpeakCurrent(text,delay=120){clearTimeout(speechTimer);if(window.document?.hidden||!soundOn||!text)return;speechTimer=window.setTimeout(()=>speak(text,false),delay)}
 window.document?.addEventListener('visibilitychange',()=>{if(window.document.hidden)stopPronunciation()});
 window.addEventListener?.('pagehide',stopPronunciation);
@@ -782,7 +846,16 @@ function restoreLegacyPage(data){
     if(data.view==='result'){finishSession(false);return true;}
     const answered=!!restored.answered,response=restored.response;
     show('quiz');if(session.folder)renderQFolder(false);else renderQ(false);
-    window.TrainingUI.restoreDraft(document.getElementById('q-body'),data.draft);
+    const body=document.getElementById('q-body');
+    window.TrainingUI.restoreDraft(body,data.draft);
+    const field=document.activeElement;
+    if(!answered&&body.contains(field)&&field.getAttribute('inputmode')==='none'&&document.readyState!=='complete'){
+      // Initial hash navigation can clear focus after restoring the draft.
+      // Keep that draft's caret, without taking focus from another control.
+      window.addEventListener('load',()=>window.requestAnimationFrame(()=>{
+        if(session===restored&&!restored.answered&&field.isConnected&&document.activeElement===document.body)field.focus({preventScroll:true});
+      }),{once:true});
+    }
     bindOptions();
     const q=session.items[session.index];
     if(q.mode==='letters')for(const id of data.draft?.selectedLetters||[]){const b=[...document.querySelectorAll('.letters .letter')].find(b=>b.dataset.i===id);if(b&&!b.disabled)b.onclick();}
@@ -807,7 +880,7 @@ window.KokoraVocabBridge={
   folders:()=>state.customFolders,
   destinations:dictionaryCategoryEntries,
   verbs:()=>verbs,
-  speak:word=>speak(word,true),
+  speak:(word,options)=>speak(word,true,options),
   save:()=>save(),
   refresh:()=>{if(!document.querySelector('#dictionary').classList.contains('hidden'))renderDictionary();},
   reveal:(record,folder,editing)=>{

@@ -33,3 +33,50 @@ const c={state:{customFolders:{f:{name:'Тест'}},customStats:{}},selectedFold
  visibleFolderWords:()=>[sample],folderPercent:()=>0,save(){},show(){},renderQFolder(){},renderDictionary(){},finishSession(){},presentLegacyAnswer(){},nextFolderQ(){},window:{ReviewSchedule:{select(){return[]}}}};
 vm.createContext(c);for(const n of ['wordStudyStatus','planWordBatch','folderModes','makeFolderItem','encodeStudySession','decodeStudySession','wordStudyStoreKey','saveWordSession','startFolderTraining']){const a=app.indexOf('function '+n+'('),b=app.indexOf('\nfunction ',a+1);vm.runInContext(app.slice(a,b),c);}
 c.startFolderTraining(false,'f');assert(c.session.items.some(q=>q.mode==='verbForms'),'dictionary batches teach irregular verb forms');
+const health='Здоровье и самочувствие', actions='Общие действия';
+const allergy={id:'vocabulary_VOC0007',word:'allergy',translation:'аллергия',sourceCardId:'VOC0007'};
+const legacyAction={id:'personal-in-managed-action',word:'do the dishes',translation:'мыть посуду',personalVocab:true};
+const running={index:2,folderId:'legacyAction'};
+const regression={
+ myWordsFolder:'my',selectedFolder:'legacyAction',
+ customFolders:{
+  oldHealth:{name:'Чувства и характер',sourceBlock:'Чувства и характер',managed:true,words:[allergy]},
+  legacyAction:{name:'Действия',sourceBlock:'Действия',managed:true,words:[legacyAction]},
+  approvedAction:{name:actions,sourceBlock:actions,managed:true,words:[{id:'vocabulary_VOC0362',word:'accept',sourceCardId:'VOC0362'}]},
+  userAction:{name:'Действия',words:[{id:'other',word:'to act'}]}
+ },
+ customStats:{[allergy.id]:{level:3,attempts:6},[legacyAction.id]:{level:2,attempts:2}},
+ vocabularyImport:{entries:{VOC0007:{folderId:'oldHealth',targetId:allergy.id}}},
+ wordStudyV1:{sessions:{'review:oldHealth':{index:1,folderId:'oldHealth'},legacyAction:running}}
+};
+const stableStats=JSON.stringify(regression.customStats);
+const allergyCard=ctx.window.VOCABULARY_READY.find(c=>c.id==='VOC0007');
+assert.equal(allergyCard.block,health,'new imports file allergy in health from the start');
+categories.apply(regression);
+assert.equal(regression.customFolders.oldHealth?.words.some(w=>w.id===allergy.id)??false,false);
+const healthFolder=regression.vocabularyImport.entries.VOC0007.folderId;
+assert.equal(regression.customFolders[healthFolder].name,health);
+assert.equal(regression.customFolders[healthFolder].words.filter(w=>w.id===allergy.id).length,1);
+assert.equal(regression.wordStudyV1.sessions['review:oldHealth'].folderId,'oldHealth');
+const managedActions=Object.entries(regression.customFolders).filter(([,f])=>f.managed&&/действия$/i.test(f.name)&&f.words.length);
+assert.equal(managedActions.length,1);
+assert.equal(managedActions[0][1].name,actions);
+assert(managedActions[0][1].words.some(w=>w.id===legacyAction.id));
+assert(managedActions[0][1].words.some(w=>w.id==='vocabulary_VOC0362'));
+assert.equal(regression.wordStudyV1.sessions.legacyAction,running,'the effective folder keeps its active session');
+assert.equal(regression.customFolders.userAction.words[0].id,'other','leave same-named personal folders alone');
+assert.equal(JSON.stringify(regression.customStats),stableStats);
+assert.equal(Object.values(fresh.customFolders).filter(f=>f.managed&&/действия$/i.test(f.name)&&f.words.length).length,1);
+assert(!Object.values(fresh.customFolders).some(f=>/неопредел[её]нные слова/i.test(f.name)));
+const afterRegression=JSON.stringify(regression);
+categories.apply(regression);assert.equal(JSON.stringify(regression),afterRegression,'focused migrations are repeatable');
+const dualSessions={customFolders:{
+ actions:{name:actions,sourceBlock:actions,managed:true,words:[{id:'one'}]},
+ old:{name:'Действия',sourceBlock:'Действия',managed:true,words:[{id:'two'}]},
+},wordStudyV1:{sessions:{actions:{index:1},'retry:old':{index:2}}}};
+categories.apply(dualSessions);
+assert.equal(dualSessions.wordStudyV1.sessions['retry:old'].index,2);
+assert.equal(dualSessions.customFolders.old.words[0].id,'two');
+delete dualSessions.wordStudyV1.sessions['retry:old'];categories.apply(dualSessions);
+assert.equal(dualSessions.customFolders.old,undefined);
+assert.deepEqual(dualSessions.customFolders.actions.words.map(w=>w.id),['one','two']);
