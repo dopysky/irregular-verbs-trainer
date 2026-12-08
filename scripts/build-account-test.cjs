@@ -32,8 +32,12 @@ let html=read('index.html');
 const spellSrc=html.match(/<script src="(spell-assist\.js\?[^"]+)"/)[1];
 const keyboardSrc=html.match(/<script src="(keyboard\.js\?[^\"]+)"/)[1];
 html=html.replace(/<script>try\{const raw=localStorage[\s\S]*?<\/script>/,'<script>document.documentElement.dataset.theme="light";</script>');
-html=replaceOnce(html,'<body class="unified-site">','<body class="unified-site account-locked account-checking">'+read('account-test-gate.html'));
+html=replaceOnce(html,'<body class="unified-site">','<body class="unified-site account-locked account-checking account-styles-pending">'+read('account-test-gate.html'));
 html=html.replace('</head>','<link rel="stylesheet" href="account-test.css?v=6"></head>');
+// Start paint from the small inline account gate; fetch the full styles
+// concurrently without showing the login form or application unstyled.
+html=html.replace(/<link rel="stylesheet" href="([^"]+)">/g,'<link rel="stylesheet" href="$1" media="print" data-account-start-style>');
+html=html.replace('<link rel="stylesheet"',read('account-start-critical.html').trim()+'<link rel="stylesheet"');
 html=html.replace('Прогресс сохраняется в этом браузере.','Прогресс сохраняется в аккаунте.');
 html=html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,src)=>'<script type="text/plain" data-account-src="'+({'app.js':'app-account-test.js','topics.js':'topics-account-test.js','page-state.js':'page-state-account-test.js'}[src]||src)+'"></script>');
 for(const [src,v] of [['mixed-voice-engine.js','4'],['mixed-voice-training.js','11']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+v+'"');

@@ -1,0 +1,39 @@
+<style id="account-start-critical">
+body.account-styles-pending{margin:0;font:18px Arial,Helvetica,sans-serif;background:#f8f1fb}
+body.account-styles-pending > :is(.wrap,.ambient-bg,#scroll-top,#modal-backdrop,#account-bar),
+body.account-styles-pending .account-card{display:none!important}
+body.account-styles-pending > #account-gate{box-sizing:border-box;display:grid!important;min-height:100vh;min-height:100dvh;place-items:center;padding:28px 18px;background:radial-gradient(circle at 10% 12%,#eee0ff 0,transparent 40%),linear-gradient(135deg,#f8f1fb,#fff7ef)}
+body.account-styles-pending .account-loading{display:block;color:#7040b7;text-align:center;max-width:440px;font-weight:700}
+body.account-styles-pending .account-loading p{margin:1em 0;line-height:1.4}
+body.account-styles-pending #account-loading-delay{font-weight:400}
+body.account-styles-pending #account-loading-retry{border:0;border-radius:12px;padding:12px 22px;background:#8052ca;color:#fff;font:inherit;font-weight:700}
+</style>
+<script>
+(()=>{
+  let parsed=false,watchdog;
+  function release(){
+    if(!parsed||document.querySelector('link[data-account-start-style]'))return;
+    document.body.classList.remove('account-styles-pending');
+    clearTimeout(watchdog);
+    document.removeEventListener('load',settle,true);
+    document.removeEventListener('error',settle,true);
+  }
+  function settle(event){
+    const link=event.target;
+    if(!link.matches?.('link[data-account-start-style]'))return;
+    if(event.type==='load')link.media='all';
+    link.removeAttribute('data-account-start-style');
+    release();
+  }
+  document.addEventListener('load',settle,true);
+  document.addEventListener('error',settle,true);
+  document.addEventListener('DOMContentLoaded',()=>{
+    parsed=true;
+    watchdog=setTimeout(()=>{
+      if(document.body.classList.contains('account-styles-pending'))
+        document.getElementById('account-loading-delay').hidden=false;
+    },15000);
+    release();
+  },{once:true});
+})();
+</script>
