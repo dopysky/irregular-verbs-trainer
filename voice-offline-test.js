@@ -41,10 +41,11 @@
   const $ = id => document.getElementById(id);
   const setup = document.querySelector('.setup'), prepare = $('prepare'), notice = $('setup-status');
   const mic = $('microphone'), next = $('next'), status = $('status');
+  const hint = $('hint'), hintWord = $('hint-word');
   const AudioContext = window.AudioContext || window.webkitAudioContext;
-  const sampleRate = 16000, maximumSeconds = 6;
+  const sampleRate = 16000;
   let index = 0, model = null, loading = null, assembly = null;
-  let capture = null, phase = 'idle', decode = null;
+  let capture = null, phase = 'idle', attempted = false, hintOpen = false;
 
   function bounded(promise, milliseconds) {
     let timer;
@@ -60,10 +61,14 @@
   function update() {
     $('word').textContent = words[index][0];
     $('step').textContent = (index + 1) + ' из ' + words.length;
-    mic.disabled = !model || phase === 'processing';
+    mic.disabled = !model;
     next.disabled = !model || phase !== 'idle';
     mic.setAttribute('aria-pressed', String(phase === 'recording'));
-    mic.textContent = phase === 'recording' ? 'Готово' : phase === 'asking' ? 'Отменить' : 'Сказать ответ';
+    mic.textContent = phase === 'recording' ? 'Остановить' : phase === 'asking' ? 'Отменить' : attempted ? 'Повторить' : 'Сказать ответ';
+    hint.setAttribute('aria-expanded', String(hintOpen));
+    hint.textContent = hintOpen ? 'Скрыть слово' : 'Показать слово';
+    hintWord.hidden = !hintOpen;
+    hintWord.querySelector('span').textContent = words[index][1];
   }
 
   function script() {
@@ -137,17 +142,48 @@
 
   function stop(take) {
     clearTimeout(take.timer);
-    take.stream?.getTracks().forEach(track => track.stop());
+    clearInterval(take.watchdog);
     if (take.node?.port) take.node.port.onmessage = null;
     if (take.node && 'onaudioprocess' in take.node) take.node.onaudioprocess = null;
+    take.stream?.getTracks().forEach(track => track.stop());
     for (const n of [take.source, take.node, take.mute]) { try { n?.disconnect(); } catch {} }
+    try { take.recognizer?.remove(); } catch {}
     take.context.close().catch(() => {});
   }
 
-  function cancelMicrophone(message, tone = '') {
-    if (!capture) return;
-    const take = capture; capture = null; stop(take);
-    phase = 'idle'; update(); report(message, tone);
+  function end(take, message, tone = '') {
+    if (capture !== take) return;
+    capture = null;
+    stop(take);
+    phase = 'idle'; attempted = true; update(); report(message, tone);
+  }
+
+  function as16k(chunk, take) {
+    const actual = take.context.sampleRate;
+    if (actual === sampleRate) return chunk;
+    // Keep averaging across block boundaries, so resampling neither loses
+    // audio between blocks nor stores an ever-growing recording.
+    const ratio = actual / sampleRate;
+    let remaining = take.remaining ?? ratio;
+    let sum = take.sum || 0;
+    const out = new Float32Array(Math.ceil((chunk.length + ratio) / ratio));
+    let length = 0;
+    for (const sample of chunk) {
+      let weight = 1;
+      while (weight > 1e-8) {
+        const part = Math.min(weight, remaining);
+        sum += sample * part;
+        weight -= part;
+        remaining -= part;
+        if (remaining <= 1e-8) {
+          out[length++] = sum / ratio;
+          sum = 0;
+          remaining = ratio;
+        }
+      }
+    }
+    take.remaining = remaining; take.sum = sum;
+    return out.subarray(0, length);
   }
 
   async function record() {
@@ -156,11 +192,11 @@
     try {
       // Both getUserMedia and AudioContext.resume are called before any await.
       const context = new AudioContext();
-      take = capture = { context, frames: [], length: 0 };
+      take = capture = { context };
       phase = 'asking';
       report('Запрашиваю доступ к микрофону…'); update();
       take.timer = setTimeout(() => {
-        if (capture === take && phase === 'asking') cancelMicrophone('Микрофон не ответил. Попробуй ещё раз.', 'warn');
+        if (phase === 'asking') end(take, 'Микрофон не ответил. Попробуй ещё раз.', 'warn');
       }, 25000);
       const stream = navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false }).then(stream => {
         if (capture !== take || document.hidden) { stream.getTracks().forEach(track => track.stop()); throw Error('stale'); }
@@ -172,10 +208,28 @@
       take.source = context.createMediaStreamSource(take.stream);
       take.mute = context.createGain();
       take.mute.gain.value = 0;
+      // Use unrestricted transcription. The target word is used only to
+      // compare completed speech, not to bias the recognizer toward success.
+      const expected = words[index][1];
+      take.recognizer = new model.KaldiRecognizer(sampleRate);
+      const alive = () => { take.lastResponse = performance.now(); };
+      take.recognizer.on('partialresult', alive);
+      take.recognizer.on('result', event => {
+        alive();
+        if (capture !== take || phase !== 'recording') return;
+        const text = event.result?.text?.trim();
+        if (!text) return;
+        if (text.toLowerCase().split(/[^a-z'-]+/).includes(expected)) end(take, 'Верно: «' + expected + '».', 'ok');
+        else report('Распознано: «' + text + '». Продолжай, запись идёт.');
+      });
+      take.recognizer.on('error', () => end(take, 'Распознавание прервалось. Попробуй ещё раз.', 'warn'));
+      for (const track of take.stream.getAudioTracks()) track.addEventListener('ended', () => end(take, 'Микрофон отключился. Попробуй ещё раз.', 'warn'));
       const accept = chunk => {
-        if (capture !== take || phase !== 'recording' || take.length >= context.sampleRate * maximumSeconds) return;
-        take.frames.push(chunk);
-        take.length += chunk.length;
+        if (capture !== take || phase !== 'recording') return;
+        try {
+          const samples = as16k(chunk, take);
+          if (samples.length) take.recognizer.acceptWaveformFloat(samples, sampleRate);
+        } catch { end(take, 'Распознавание прервалось. Попробуй ещё раз.', 'warn'); }
       };
       try {
         if (!context.audioWorklet || typeof AudioWorkletNode !== 'function') throw Error('no-worklet');
@@ -189,103 +243,40 @@
         take.node = context.createScriptProcessor(2048, 1, 1);
         take.node.onaudioprocess = event => accept(new Float32Array(event.inputBuffer.getChannelData(0)));
       }
+      if (capture !== take) return;
       take.source.connect(take.node);
       take.node.connect(take.mute);
       take.mute.connect(context.destination);
       phase = 'recording';
       clearTimeout(take.timer);
-      take.timer = setTimeout(finish, maximumSeconds * 1000);
-      report('Слушаю. Скажи слово и нажми «Готово».'); update();
+      alive();
+      // The decoder replies to every audio chunk, including silence. Only
+      // time out when the audio graph or worker has actually stopped responding.
+      take.watchdog = setInterval(() => {
+        if (performance.now() - take.lastResponse > 15000) end(take, 'Микрофон или распознавание не отвечает. Попробуй ещё раз.', 'warn');
+      }, 3000);
+      report('Слушаю. Скажи слово.'); update();
     } catch (error) {
       if (take && capture !== take) return;
-      capture = null;
-      if (take) stop(take);
-      phase = 'idle'; update();
       const denied = error.name === 'NotAllowedError' || error.name === 'SecurityError';
-      report(denied ? 'Микрофон не разрешён. Разреши доступ к нему для этой страницы и попробуй снова.' : 'Не удалось включить микрофон. Попробуй ещё раз.', 'warn');
+      const message = denied ? 'Микрофон не разрешён. Разреши доступ к нему для этой страницы и попробуй снова.' : 'Не удалось включить микрофон. Попробуй ещё раз.';
+      if (take) end(take, message, 'warn');
+      else report(message, 'warn');
     }
-  }
-
-  function pcm(take) {
-    const raw = new Float32Array(take.length);
-    let offset = 0;
-    for (const part of take.frames) { raw.set(part, offset); offset += part.length; }
-    const ratio = take.context.sampleRate / sampleRate;
-    if (ratio === 1) return raw;
-    const out = new Float32Array(Math.floor(raw.length / ratio));
-    for (let n = 0; n < out.length; n++) {
-      if (ratio < 1) {
-        const j = Math.floor(n * ratio), mix = n * ratio - j;
-        out[n] = raw[j] * (1 - mix) + (raw[j + 1] ?? raw[j]) * mix;
-      } else {
-        const lo = n * ratio, hi = (n + 1) * ratio;
-        let sum = 0;
-        for (let j = Math.floor(lo); j < hi; j++) sum += (raw[j] || 0) * (Math.min(j + 1, hi) - Math.max(j, lo));
-        out[n] = sum / ratio;
-      }
-    }
-    return out;
-  }
-
-  function recognize(samples, expected) {
-    const number = index;
-    // Unrestricted decoding. Injecting the expected answer into a tiny grammar
-    // would bias unrelated speech toward a correct-looking result.
-    const recognizer = new model.KaldiRecognizer(sampleRate);
-    let quiet, timeout;
-    const pieces = [];
-    function close(text, error = false) {
-      if (decode?.recognizer !== recognizer) return;
-      clearTimeout(quiet); clearTimeout(timeout);
-      decode = null; recognizer.remove();
-      phase = 'idle'; update();
-      if (document.hidden || number !== index) return;
-      if (error || !text) report('Не удалось разобрать слово. Попробуй ещё раз.', 'warn');
-      else if (text === expected) report('Верно: «' + text + '».', 'ok');
-      else report('Распознано: «' + text + '». Попробуй ещё раз.', 'warn');
-    }
-    decode = { recognizer, close };
-    recognizer.on('error', () => close('', true));
-    recognizer.on('result', event => {
-      const text = event.result?.text?.trim();
-      clearTimeout(quiet);
-      if (text) pieces.push(text);
-      // The pinned library sends the same event for end-of-phrase and finish.
-      // An empty final event commonly follows a complete segment; collect both.
-      quiet = setTimeout(() => close(pieces.join(' ')), 400);
-    });
-    timeout = setTimeout(() => close('', true), 12000);
-    try {
-      recognizer.acceptWaveformFloat(samples, sampleRate);
-      recognizer.retrieveFinalResult();
-    } catch { close('', true); }
-  }
-
-  function finish() {
-    const take = capture;
-    if (!take || phase !== 'recording') return;
-    capture = null;
-    stop(take);
-    phase = 'processing'; report('Распознаю на телефоне…'); update();
-    if (take.length < take.context.sampleRate / 5) {
-      phase = 'idle'; update(); report('Запись слишком короткая. Попробуй ещё раз.', 'warn');
-      return;
-    }
-    try { recognize(pcm(take), words[index][1]); }
-    catch { phase = 'idle'; update(); report('Не удалось разобрать слово. Попробуй ещё раз.', 'warn'); }
   }
 
   function clearAudio() {
-    if (capture) { const take = capture; capture = null; stop(take); }
-    decode?.close('', true);
-    phase = 'idle'; update();
+    if (capture) end(capture, '');
   }
 
   prepare.addEventListener('click', getReady);
-  next.addEventListener('click', () => { index = (index + 1) % words.length; report(); update(); });
+  next.addEventListener('click', () => {
+    index = (index + 1) % words.length; attempted = false; hintOpen = false; report(); update();
+  });
+  hint.addEventListener('click', () => { hintOpen = !hintOpen; update(); });
   mic.addEventListener('click', () => {
-    if (phase === 'recording') finish();
-    else if (phase === 'asking') cancelMicrophone('Запись отменена.');
+    if (phase === 'asking') end(capture, 'Запись отменена.');
+    else if (phase === 'recording') end(capture, 'Запись остановлена.');
     else record();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearAudio(); });

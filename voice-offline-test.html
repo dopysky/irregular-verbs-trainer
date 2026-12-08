@@ -16,10 +16,11 @@ button{font:650 1rem/1.2 system-ui;min-height:44px;cursor:pointer;border:1px sol
 .primary{border-color:var(--accent);color:white;background:var(--accent)}.primary[aria-pressed=true]{background:#854360;border-color:#854360}
 .card,.setup{background:var(--panel);border:1px solid var(--line);border-radius:1.4rem;padding:1rem 1rem 1.1rem;box-shadow:0 14px 40px #4e20640d;text-align:center}.setup{margin-bottom:.8rem;text-align:left}.setup .primary{width:100%;margin-top:.7rem}.setup h2{margin:0 0 .25rem;font-size:1.2rem}.setup p{margin:0;color:var(--muted);font-size:.9rem}
 .card-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.instruction{margin:.75rem 0 0;color:var(--muted)}.word{font-size:clamp(1.75rem,8vw,2.45rem);margin:.35rem 0 .85rem;line-height:1.17;overflow-wrap:anywhere;letter-spacing:-.025em}
+.voice-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem}.hint{margin:.65rem 0 0;color:var(--accent);font-weight:700}
 .status{min-height:1.5em;margin:.65rem 0 .1rem;overflow-wrap:anywhere}.status[data-tone=ok]{color:var(--ok);font-weight:650}.status[data-tone=warn]{color:var(--warn)}
 footer{margin-top:1rem;color:var(--muted);font-size:.85rem}footer p{margin:.35rem 0}footer a{color:var(--accent)}[hidden]{display:none!important}
 </style>
-<script defer src="voice-offline-test.js?v=1"></script>
+<script defer src="voice-offline-test.js?v=3"></script>
 </head>
 <body>
 <main>
@@ -36,7 +37,8 @@ footer{margin-top:1rem;color:var(--muted);font-size:.85rem}footer p{margin:.35re
 <div class="card-top"><span id="step" class="step">1 из 5</span><button type="button" id="next" disabled>Другое слово</button></div>
 <p class="instruction">Переведи на английский</p>
 <h2 class="word" id="word">яблоко</h2>
-<button type="button" class="primary" id="microphone" aria-pressed="false" disabled>Сказать ответ</button>
+<div class="voice-actions"><button type="button" class="primary" id="microphone" aria-pressed="false" disabled>Сказать ответ</button><button type="button" id="hint" aria-controls="hint-word" aria-expanded="false">Показать слово</button></div>
+<p id="hint-word" class="hint" hidden>По-английски: <span lang="en"></span></p>
 <p id="status" class="status" role="status"></p>
 </section>
 <footer><p>Это проба распознавания слов, не оценка акцента. Прогресс Kokora не меняется.</p><p><a href="https://github.com/ccoreilly/vosk-browser" rel="noreferrer">Vosk-Browser</a> · <a href="https://alphacephei.com/vosk/models" rel="noreferrer">Модель Alpha Cephei</a> (Apache 2.0)</p></footer>
