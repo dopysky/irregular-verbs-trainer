@@ -26,8 +26,13 @@ for(const file of ['app.js','app-account-test.js']){
  for(const [id,v] of Object.entries(c.window.KokoraRussianAnswerVariants)){
    const card=deck.find(w=>w.id===id);
    assert.equal(card.english,v.word); assert.equal(card.russian,v.translation);
-   for(const a of v.answers)assert(c.acceptsWordMeaning(preposition(v.word),a));
+   for(const a of v.answers)assert(c.acceptsWordMeaning({sourceCardId:id,word:card.english,translation:card.russian},a));
  }
+ const walk=deck.find(w=>w.id==='KPM08'), walkAnswer={sourceCardId:walk.id,word:walk.english,translation:walk.russian};
+ for(const text of ['пошагово объяснять','пошаговое объяснять','объяснять пошагово','объяснять шаг за шагом','объяснить по шагам','объяснить процесс шаг за шагом'])assert(c.acceptsWordMeaning(walkAnswer,text),file+' accepts '+text);
+ assert(c.acceptsWordMeaning({word:walk.english,translation:'пошагово объяснить кому-то процесс',personalVocab:true},'пошагово объяснять'));
+ for(const text of ['гулять','объяснять','пошагово готовить'])assert(!c.acceptsWordMeaning(walkAnswer,text),file+' rejects '+text);
+ assert(!c.acceptsWordMeaning({word:walk.english,translation:'прогуляться вместе'},'пошагово объяснять'));
  for(const folder of ['meaning-test','my'])assert(!c.folderModes(folder).includes('customListen'));
  assert(c.folderModes('irregular').includes('listen'));
  let focused=0;

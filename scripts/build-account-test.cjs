@@ -49,7 +49,7 @@ for(const [src,version] of [['lesson-context-extension.js','11'],['grammar-cards
 html=html.replace('data-account-src="rule-media.js"','data-account-src="rule-media.js?v=4"');
 html=html.replace('data-account-src="card-speech.js"','data-account-src="card-speech.js?v=54.18"');
 html=html.replace('data-account-src="training-sound.js"','data-account-src="training-sound.js?v=54.18"');
-html=html.replace('data-account-src="vocabulary-data.js"','data-account-src="vocabulary-data.js?v=54.25"');
+html=html.replace('data-account-src="vocabulary-data.js"','data-account-src="vocabulary-data.js?v=54.26"');
 for(const [src,version] of [['vocabulary-search-extra.js', '1'], ['vocabulary-frequency.js', '1'], ['vocabulary-ru-predictions.js', '1'], ['vocabulary-russian-predict.js', '3'], ['vocabulary-sense-groups.js', '1'], ['vocabulary-edited-senses.js', '2'], ['lesson-word-links.js', '9'], ['vocabulary-quick.js', '25'], ['vocabulary-import.js', '54.17.4'], ['training-ui.js', '54.16.6']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+version+'"');
 html=html.replace('</body>','<script src="assets/vendor/supabase-2.119.0.js"></script><script src="account-session.js?v=2"></script><script src="account-profile.js"></script><script src="account-profile-ui.js?v=3"></script><script src="cloud-progress.js"></script><script src="sync-engine.js"></script><script src="account-storage.js"></script><script src="account-test.js"></script></body>');
 write('account-test.html',html);
