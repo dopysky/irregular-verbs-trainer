@@ -117,6 +117,8 @@ function renderHome(){
 }
 
 function show(id){
+  window.KokoraVoiceTraining?.dispose();
+  window.KokoraVoiceTraining?.header(id==='dictionary'||(id==='quiz'&&!!session?.wordStudy));
   currentView=id;if(id!=='practice')window.PageState?.activate('legacy');
   legacyInputDispose?.();legacyInputDispose=null;
   if(id!=="quiz"&&session)session.answered=true;
@@ -265,6 +267,7 @@ function giveHint(){
   const partial=(w,n)=>{w=String(w||'').split('/')[0].trim();return n>=w.length?w:w.slice(0,n)+'_'.repeat(Math.max(0,w.length-n))};
   let text='';
   if(q.custom){
+    if(q.mode==='voiceSpeak'){window.KokoraVoiceTraining?.showHint(q.hintLevel);if(session.wordStudy)saveWordSession();return;}
     if(q.mode==='verbForms'){const verb=verbs.find(item=>item.n===v.verbNumber);if(verb)text=`V2: ${partial(verb.past,q.hintLevel)} · V3: ${partial(verb.part,q.hintLevel)}`;}
     else if(q.mode==='customRuToEn'||q.mode==='customRuToEnWrite')text=partial(v.word,q.hintLevel);
     else if(q.mode==='customEnToRu'||q.mode==='customEnToRuWrite')text=partial(v.translation,q.hintLevel);
@@ -689,13 +692,14 @@ function startFolderTraining(mix=false, folderId=selectedFolder, reviewWeak=fals
     if(retryIds){const selected=new Set(retryIds);base=words.filter(w=>selected.has(w.id));}
     else if(reviewWeak)base=dueFolderWords(words,stats,Number(store.step)||0).slice(0,10);
     if(!base.length){show('dictionary');return;}
-    const modes=folderModes(selectedFolder),items=[];
+    const modes=folderModes(selectedFolder);let items=[];
     base.forEach((v,i)=>{
       if(!stats[v.id]?.introduced&&!(Number(stats[v.id]?.level)>0))items.push(makeFolderItem(v,selectedFolder,'studyWord'));
       items.push(makeFolderItem(v,selectedFolder,modes[i%modes.length]));
     });
     const formsTraining=String(selectedFolder).startsWith('meaning-');
     for(let round=1;round<3;round++)base.forEach((v,i)=>items.push(makeFolderItem(v,selectedFolder,formsTraining&&v.verbNumber&&round===2?'verbForms':modes[(i+round)%modes.length])));
+    if(!formsTraining&&!retryIds&&!reviewWeak)items=window.KokoraVoiceTraining?.plan(items)||items;
     session={items,index:0,score:0,kind:retryIds?'folder-retry':reviewWeak?'folder-review':'folder',wordStudy:true,semanticFormsV1:String(selectedFolder).startsWith('meaning-'),group:selectedGroup,answered:false,folder:true,returnTo:'dictionary',folderId:selectedFolder,startedPercent:folderPercent(selectedFolder),initialCount:base.length,initialIds:base.map(v=>v.id),completedIds:new Set()};
     saveWordSession();show('quiz');renderQFolder();return;
   }
@@ -718,8 +722,11 @@ function startVocabularyReview(folderId){
   save();show('quiz');renderQFolder();
 }
 function renderQFolder(playSpeech=true,preserveGradedChoice=false){
+  window.KokoraVoiceTraining?.dispose();
   legacyInputDispose?.();legacyInputDispose=null;stopPronunciation();setPracticeActions(false);
-  const q=session.items[session.index],v=q.v;
+  const current=session,q=current.items[current.index],v=q.v;
+  if(q.mode==='voiceSpeak'&&!preserveGradedChoice&&!window.KokoraVoiceTraining?.readyForCard())
+    q.mode=q.voiceFallback||'customRuToEnWrite';
   const choiceKind=q.mode==='customRuToEn'?'word':q.mode==='customEnToRu'?'translation':'';
   const choices=choiceKind?customOptions(v,choiceKind):null;
   // Very long learner-entered phrases sometimes have no comparable distractors.
@@ -747,6 +754,18 @@ function renderQFolder(playSpeech=true,preserveGradedChoice=false){
     window.PageState?.activate('legacy');positionMobileQuestion();return;
   }
   let title='',body='';
+  if(q.mode==='voiceSpeak'){
+    document.getElementById('q-mode').textContent='Скажи по-английски';
+    document.getElementById('q-word').textContent=v.translation;
+    const voiceBody=document.getElementById('q-body');
+    if(preserveGradedChoice){voiceBody.replaceChildren();return;}
+    const valid=()=>session===current&&!current.answered&&current.items[current.index]===q&&currentView==='quiz';
+    window.KokoraVoiceTraining.mount({body:voiceBody,word:v.word,hintLevel:q.hintLevel||0,beforeStart:stopPronunciation,
+      onCorrect:()=>{if(valid())checkFolderCurrent(false,true);},
+      onFallback:()=>{if(valid()){q.mode=q.voiceFallback||'customRuToEnWrite';q.hintLevel=0;saveWordSession();renderQFolder(false);}}
+    });
+    window.PageState?.activate('legacy');positionMobileQuestion();return;
+  }
   if(q.mode==='verbForms'){
     title='Укажи 2-ю и 3-ю форму'; document.getElementById('q-word').textContent=v.word; document.getElementById('q-ru').textContent=v.translation; body=writeTask(v);
   }else if(q.mode==='ruToEn'){
@@ -773,9 +792,10 @@ function renderQFolder(playSpeech=true,preserveGradedChoice=false){
   document.getElementById('q-mode').textContent=title; document.getElementById('q-body').innerHTML=body; bindOptions(); bindInputs();
   if(playSpeech)autoSpeakForQuestion(q);window.PageState?.activate('legacy');positionMobileQuestion();
 }
-function checkFolderCurrent(force=false){
+function checkFolderCurrent(force=false,spoken=false){
   const s=session;if(!s||s.answered)return;
-  const q=s.items[s.index],v=q.v,a=currentAnswers();let ok=false;
+  const q=s.items[s.index],v=q.v,a=currentAnswers();let ok=!force&&spoken&&q.mode==='voiceSpeak';
+  if(q.mode==='voiceSpeak')window.KokoraVoiceTraining?.finish();
   if(!force){
     if(q.mode==='verbForms'){const verb=verbs.find(item=>item.n===v.verbNumber);ok=!!verb&&accepted(a.v2,verb.past)&&accepted(a.v3,verb.part);}
     else if(['customRuToEn','customEnToRu','customListen','ruToEn','enToRu','listen'].includes(q.mode))ok=document.querySelector('.option.selected')?.dataset.correct==='1';
@@ -792,7 +812,7 @@ function checkFolderCurrent(force=false){
   if(q.custom&&s.wordStudy){const store=state.wordStudyV1||(state.wordStudyV1={step:0,sessions:{}});store.step=(Number(store.step)||0)+1;const cs=customStat(v.id);cs.nextReviewStep=store.step+(ok&&cs.level>=3?15:3);}
   else if(q.custom){const key=v.id+'::'+q.mode;vocabularyReview()[key]=window.ReviewSchedule.record(vocabularyReview()[key],{now:Date.now(),step:legacyLearningStep(),ok,hint:!!q.hintLevel});}
   save();
-  if(!ok && (s.wordStudy || !q.custom || s.items.length-s.index-1>=3)){q.retries=(q.retries||0)+1;const retry=makeFolderItem(v,s.folderId,q.custom?q.mode:undefined);retry.retries=q.retries;s.items.splice(Math.min(s.items.length,s.index+4+Math.floor(Math.random()*3)),0,retry);}
+  if(!ok && (s.wordStudy || !q.custom || s.items.length-s.index-1>=3)){q.retries=(q.retries||0)+1;const retry=makeFolderItem(v,s.folderId,q.custom?(q.mode==='voiceSpeak'?(q.voiceFallback||'customRuToEnWrite'):q.mode):undefined);retry.retries=q.retries;s.items.splice(Math.min(s.items.length,s.index+4+Math.floor(Math.random()*3)),0,retry);}
   if(s.wordStudy)saveWordSession();
   presentLegacyAnswer(q,ok,nextFolderQ,force);
 }
@@ -988,7 +1008,7 @@ function decodeStudySession(saved){
   if(!saved||!Array.isArray(saved.items)||!saved.items.length||saved.items.length>20000||!Number.isInteger(saved.index)||saved.index<0||saved.index>saved.items.length)return null;
   if(typeof window!=='undefined')saved=window.VocabularyCategories?.reconcileSavedSession?.(state,saved)||saved;
   const custom=new Map([...new Set([...Object.keys(state.customFolders||{}),...(saved.folderId?[saved.folderId]:[])])].flatMap(visibleFolderWords).map(w=>[w.id,w]));
-  const modes=new Set(['write','letters','cloze','ruToEn','enToRu','listen','ruToEnWrite','enToRuWrite','customRuToEn','customEnToRu','customRuToEnWrite','customEnToRuWrite','customListen','studyWord','verbForms']);
+  const modes=new Set(['write','letters','cloze','ruToEn','enToRu','listen','ruToEnWrite','enToRuWrite','customRuToEn','customEnToRu','customRuToEnWrite','customEnToRuWrite','customListen','studyWord','verbForms','voiceSpeak']);
   const dedicated=saved.folderId==='irregular'||String(saved.folderId||'').startsWith('meaning-');
   const items=saved.items.map((q,i)=>{
     const pending=i>saved.index||(i===saved.index&&!saved.answered);
