@@ -498,6 +498,20 @@
   "verb_vocabulary_151": "Чувства и эмоции",
   "verb_vocabulary_131": "Чувства и эмоции"
 };
+  // Unambiguous editorial placements only. Keep multi-sense/specially
+  // selected user words and old active session contents where they are.
+  const taxonomyPlacements={
+    'Качества человека':['VOC0213','VOC0379','VOC0389','VOC0390','VOC0391','VOC0392','VOC0393','VOC0394','VOC0395','VOC0396','VOC0397','VOC0398','VOC0399','VOC0400','VOC0401','VOC0402','VOC0403','VOC0404','VOC0405','VOC0407'],
+    'Передать и получить':['VOC0212','VOC0241',48,89],
+    'Вещи и предметы':[14,27,40,54,56,58,71,95,105,109,113,123,142],
+    'Место и направление':['VOC0015','VOC0028','VOC0184','VOC0209','VOC0258','VOC0259','VOC0260','VOC0261','VOC0262'],
+    'Время и частота':['VOC0251','VOC0252','VOC0253','VOC0254',7],
+    'Движение и транспорт':[8,91,106],
+    'Природа и окружающий мир':[29],
+  };
+  for(const [category,ids] of Object.entries(taxonomyPlacements))for(const id of ids){
+    mapping[(typeof id==='number'?'verb_vocabulary_':'vocabulary_')+id]=category;
+  }
   const Import=typeof module!=='undefined'&&module.exports?require('./vocabulary-import'):root.VocabularyImport;
   const actions='Общие действия', legacyFeelings='Чувства и характер';
   const retiredCategories=new Set(['Для обсуждения','Восприятие и чувства']);

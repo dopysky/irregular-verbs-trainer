@@ -1,0 +1,13 @@
+#folders .dictionary-group{min-width:0;align-self:start;border:1px solid var(--line,#e3dce9);border-radius:16px;background:var(--surface,#fff);overflow:hidden}
+#folders .dictionary-group>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;min-height:54px;padding:10px 12px;color:var(--ink,#282039);font-weight:700;font-size:15px;line-height:1.35}
+#folders .dictionary-group>summary::-webkit-details-marker{display:none}
+#folders .dictionary-group>summary:focus-visible{outline:2px solid #7957ff;outline-offset:-3px}
+#folders .dictionary-group-arrow{width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);color:var(--accent,#7951cb);flex:0 0 7px;margin:0 3px 0 1px}
+#folders .dictionary-group[open] .dictionary-group-arrow{transform:rotate(45deg);margin-top:-3px}
+#folders .dictionary-group-count{margin-left:auto;color:var(--sub,#746b80);font:500 12px/1.1 Arial,sans-serif;white-space:nowrap}
+#folders .dictionary-group-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 9px 9px}
+#folders .dictionary-group[open]{grid-column:1/-1}
+#folders .dictionary-group-items .folder-card{min-width:0}
+#folders .dictionary-group-items .folder-card h3{overflow-wrap:anywhere}
+@media(max-width:720px){#folders .dictionary-group-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+@media(max-width:365px){#folders .dictionary-group-items{grid-template-columns:1fr}}

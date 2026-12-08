@@ -427,6 +427,28 @@ function dictionaryPhraseNote(record){
   const tag=window.KokoraPhraseTags?.[record.sourceCardId];
   return tag?'<small class="vquick-irregular-note" data-phrase-topic>'+htmlEscape(tag)+'</small>':'';
 }
+function renderDictionaryGroups(folders,custom,card){
+  const grid=document.getElementById('folders');
+  const opened=new Set([...grid.querySelectorAll('details.dictionary-group[open]')].map(e=>e.dataset.group));
+  const model=window.KokoraDictionaryGroups;
+  if(!model){grid.innerHTML=folders.map(card).join('');return;}
+  const parents=new Map();
+  const loose=[];
+  for(const f of folders){
+    const id=model.groupId(custom[f.id]);
+    if(!id)loose.push(f);
+    else {if(!parents.has(id))parents.set(id,[]);parents.get(id).push(f);}
+  }
+  const shelves=model.groups.flatMap(([id,name,order])=>{
+    const members=parents.get(id);if(!members?.length)return [];
+    members.sort((a,b)=>order.indexOf(custom[a.id].sourceBlock)-order.indexOf(custom[b.id].sourceBlock));
+    const show=opened.has(id)||members.some(f=>f.id===selectedFolder);
+    return '<details class="dictionary-group" data-group="'+id+'"'+(show?' open':'')+'><summary><span class="dictionary-group-arrow" aria-hidden="true"></span><span>'+htmlEscape(name)+'</span><span class="dictionary-group-count" aria-hidden="true">'+members.length+'</span></summary><div class="dictionary-group-items">'+members.map(card).join('')+'</div></details>';
+  });
+  const primary=loose.filter(f=>f.system);
+  const extra=loose.filter(f=>!f.system);
+  grid.innerHTML=[...primary.map(card),...shelves,...extra.map(card)].join('');
+}
 function renderDictionary(){
   document.getElementById('dict-save-result').hidden=true;
   const moved=window.VocabularyCategories?.apply(state);
@@ -443,8 +465,11 @@ function renderDictionary(){
   dictionaryBack.onclick=e=>handleNav(e,()=>window.englishPractice.navigate(selectedSemantic?'verbs':'all'));
   const folders=selectedSemantic?[{id:selectedSemantic.id,name:selectedSemantic.name,count:visibleFolderWords(selectedSemantic.id).length,managed:true}]:[{id:myId,name:'Личный словарь',count:visibleFolderWords(myId).length,built:false,system:true},...dictionaryCategoryEntries().filter(([id])=>id!==myId).map(([id,f])=>({id,name:f.name,count:visibleFolderWords(id).length,built:false,managed:!!f.managed||!!f.sourceBlock}))];
   if(!folders.some(f=>f.id===selectedFolder))selectedFolder=window.VerbVocabulary.defaultFolder(state);
-  document.getElementById('folders').innerHTML=folders.map(f=>{const fp=folderPercent(f.id);return `<div class="folder-card ${selectedFolder===f.id?'selected':''}" data-folder-card="${f.id}" role="button" tabindex="0"><div class="folder-card-head"><h3>📁 ${htmlEscape(f.name)}</h3><span class="badge ${fp>=100?'good':''}">${fp}%</span></div><div class="muted">${countLabel(f.count)}</div><div class="progress"><div class="bar ${fp>=100?'good':''}" style="width:${fp}%"></div></div>${window.VocabularyImport.canDeleteFolder(state,f.id)?'<button class="folder-delete" data-delete-folder="'+f.id+'" title="Удалить папку" aria-label="Удалить папку">×</button>':''}</div>`}).join('');
+  renderDictionaryGroups(folders,custom,f=>{const fp=folderPercent(f.id);return `<div class="folder-card ${selectedFolder===f.id?'selected':''}" data-folder-card="${f.id}" role="button" tabindex="0"><div class="folder-card-head"><h3>📁 ${htmlEscape(f.name)}</h3><span class="badge ${fp>=100?'good':''}">${fp}%</span></div><div class="muted">${countLabel(f.count)}</div><div class="progress"><div class="bar ${fp>=100?'good':''}" style="width:${fp}%"></div></div>${window.VocabularyImport.canDeleteFolder(state,f.id)?'<button class="folder-delete" data-delete-folder="'+f.id+'" title="Удалить папку" aria-label="Удалить папку">×</button>':''}</div>`});
   document.querySelectorAll('[data-folder-card]').forEach(card=>card.onclick=()=>{selectedFolder=card.dataset.folderCard;save();renderDictionary();requestAnimationFrame(()=>{document.getElementById('dict-title')?.closest('.panel')?.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});});});
+  document.querySelectorAll('[data-folder-card]').forEach(card=>card.onkeydown=e=>{
+    if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();card.click();}
+  });
   document.querySelectorAll('[data-delete-folder]').forEach(b=>b.onclick=e=>{e.stopPropagation();openModal('confirm','Удалить папку?','Папка будет удалена.','deleteFolder',b.dataset.deleteFolder)});
   const title=folders.find(f=>f.id===selectedFolder)||folders[0];
   const selectedProgress=folderPercent(title.id);
