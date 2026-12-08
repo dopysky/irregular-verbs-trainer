@@ -9,11 +9,12 @@ const items=[
 ];
 const queue=plan(items);
 const voice=queue.map((x,i)=>x.mode==='voiceSpeak'?i:null).filter(x=>x!==null);
-assert.deepEqual(voice,[4,10]);
-assert.deepEqual(queue.map(x=>x.v.id),items.map(x=>x.v.id));
-assert.equal(queue[4].voiceFallback,'customEnToRuWrite');
+assert.ok(voice.length>=2);
+assert.ok(voice.every((i,k)=>!k||i-voice[k-1]>=3));
+assert.deepEqual(queue.map(x=>x.v.id).sort(),items.map(x=>x.v.id).sort());
+assert.equal(queue[voice[0]].voiceFallback,'customEnToRuWrite');
 assert.equal(items[4].mode,'customEnToRuWrite');
-assert.equal(queue[7].mode,'customRuToEnWrite');
+assert.ok(queue.some(q=>q.v.id==='stay in'&&q.mode==='customRuToEnWrite'));
 assert.equal(mask('usually',0),'');
 assert.equal(mask('usually',1),'u · · · · · ·');
 assert.equal(mask('usually',70),'u s u a l l ·');
@@ -30,9 +31,24 @@ assert.ok(!recognizes('see you',recognitionTargets('foresee')));
 assert.ok(!recognizes('for sea',recognitionTargets('foresee')));
 assert.deepEqual(recognitionTargets('night'),['night']);
 assert.doesNotMatch(fs.readFileSync('mixed-voice-training.js','utf8'),/Ответить письменно/);
-assert.match(fs.readFileSync('mixed-voice-training.js','utf8'),/Дальше без оценки/);
+assert.match(fs.readFileSync('mixed-voice-training.js','utf8'),/Пропустить без ошибки/);
 assert.match(fs.readFileSync('app.js','utf8'),/onUnrecognized:.*nextFolderQ/);
 const {retryContext}=require('./mixed-voice-training');
 assert.equal(retryContext('think'),'I … so.');
 assert.equal(retryContext('foresee'),'I did not … that.');
 assert.equal(retryContext('night'),'');
+const repeated=[
+ make('night','studyWord'),make('night','customRuToEnWrite'),
+ ...['warm','rain','early','late','then'].map(id=>make(id,'customRuToEn')),
+ make('night','customRuToEnWrite'),
+ ...['warm','rain','early','late','then'].map(id=>make(id,'customEnToRu')),
+ make('night','customEnToRuWrite'),
+ ...['warm','rain','early','late','then'].map(id=>make(id,'customRuToEnWrite')),
+];
+const arranged=plan(repeated);
+const nightVoice=arranged.map((q,i)=>q.mode==='voiceSpeak'&&q.v.id==='night'?i:-1).filter(i=>i>=0);
+assert.equal(nightVoice.length,2,'a new word gets a second spoken recall after a gap');
+assert.equal(arranged[1].mode,'customRuToEn','recognition before spoken recall');
+assert.ok(nightVoice[0]>=4&&nightVoice[0]<7,'first speech follows other cards soon after initial choice');
+assert.ok(nightVoice[1]-nightVoice[0]>=6,'later review is separated from first speech');
+assert.deepEqual(arranged.map(q=>q.v.id).sort(),repeated.map(q=>q.v.id).sort());

@@ -157,15 +157,21 @@
     });
   }
 
-  function prepare({ onStatus } = {}) {
+  function prepare({ onStatus, cachedOnly = false } = {}) {
     if (!supported()) return Promise.reject(failed('unsupported'));
     if (model) { emit(onStatus, 'ready'); return Promise.resolve(true); }
     if (loading) {
       loading.listeners.add(onStatus);
       emit(onStatus, loading.status);
+      if(!cachedOnly&&loading.cachedOnly){
+        return loading.promise.catch(error=>{
+          if(error.code==='not-cached')return prepare({onStatus});
+          throw error;
+        });
+      }
       return loading.promise;
     }
-    const job = { controller: new AbortController(), listeners: new Set([onStatus]), status: 'loading', promise: null };
+    const job = { controller: new AbortController(), listeners: new Set([onStatus]), status: 'loading', promise: null, cachedOnly };
     loading = job;
     const signal = job.controller.signal;
     const status = value => {
@@ -178,17 +184,28 @@
       let blobUrl, cache, usedSaved = false;
       try {
         status('loading');
-        const [response] = await Promise.all([
-          (async () => {
-            cache = await localCache();
-            const cached = await cache?.match(archive).catch(() => undefined);
-            if (cached?.ok) { usedSaved = true; return cached; }
-            const result = await fetch(archive, { integrity: archiveHash, signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
-            if (result.ok && cache) cache.put(archive, result.clone()).catch(() => {});
-            return result;
-          })(),
-          loadEngine(signal),
-        ]);
+        const getSaved=async()=>{
+          cache = await localCache();
+          const cached=await cache?.match(archive).catch(()=>undefined);
+          if(cached?.ok){usedSaved=true;return cached;}
+          return null;
+        };
+        let response;
+        if(cachedOnly){
+          response=await getSaved();
+          if(!response)throw failed('not-cached');
+          await loadEngine(signal);
+        }else{
+          [response]=await Promise.all([
+            (async()=>{
+              const saved=await getSaved();if(saved)return saved;
+              const result=await fetch(archive,{integrity:archiveHash,signal,credentials:'omit',referrerPolicy:'no-referrer'});
+              if(result.ok&&cache)cache.put(archive,result.clone()).catch(()=>{});
+              return result;
+            })(),
+            loadEngine(signal),
+          ]);
+        }
         if (!response.ok) throw failed('download');
         const blob = await response.blob();
         if (blob.size !== archiveSize) throw failed('archive-size');

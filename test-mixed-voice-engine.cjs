@@ -70,6 +70,8 @@ const browser = {
   assert.equal(await api.isSaved(), false);
   assert.equal(cacheHits, 1);
   assert.equal(downloads.length, 0, 'must not fetch until prepare');
+  await assert.rejects(api.prepare({cachedOnly:true}), error=>error.code==='not-cached');
+  assert.equal(downloads.length,0,'cache-only warmup cannot start a download');
   const status = [];
   const first = api.prepare({ onStatus: s => status.push(s) });
   const second = api.prepare({});

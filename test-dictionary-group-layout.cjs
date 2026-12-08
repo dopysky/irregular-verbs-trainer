@@ -68,3 +68,6 @@ assert.equal(cat.mapping.verb_vocabulary_86,'Описание вещей и ме
 assert.equal(cat.mapping.vocabulary_VOC0431,'Качества человека');
 assert.ok(![...Object.values(fresh.customFolders)].some(f=>['Общие действия','Свойства и описание'].includes(f.sourceBlock)&&f.words.length),'old shared folders are empty in a clean account');
 assert.match(fs.readFileSync('app.js','utf8'),/Все готовые фразы/);
+assert.equal(new Set(group.groups.map(([id])=>group.icon(id))).size,10,'each topic has its own icon');
+assert.match(group.icon('home'),/^<svg [^>]+aria-hidden="true"/);
+assert.equal(group.icon('unknown'),'');

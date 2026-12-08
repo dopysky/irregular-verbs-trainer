@@ -12,3 +12,14 @@
 #folders .dictionary-group-items .folder-card .progress{margin-top:7px}
 #folders .dictionary-phrases-entry{grid-column:1/-1;justify-self:start;margin:1px 0;padding:7px 10px;min-height:40px;border:0;background:transparent;color:var(--accent,#7951cb);font-size:14px;font-weight:650;text-align:left}
 #folders .dictionary-phrases-entry:hover{text-decoration:underline}
+#folders .dictionary-group{--shelf-from:#f4ecff;--shelf-to:#fdfaff;--shelf-badge:#e9ddfa;--shelf-ink:#67439a}
+#folders .dictionary-group:is([data-group="home"],[data-group="travel"],[data-group="study"],[data-group="nature"]){--shelf-from:#fff4db;--shelf-to:#fffdfa;--shelf-badge:#f5e4bd;--shelf-ink:#805921}
+#folders .dictionary-group:is([data-group="people"],[data-group="wellbeing"],[data-group="city"]){--shelf-from:#fae8ef;--shelf-to:#fffafb;--shelf-badge:#f1d8e6;--shelf-ink:#8e4169}
+html[data-theme="dark"] #folders .dictionary-group{--shelf-from:#342847;--shelf-to:#2c2634;--shelf-badge:#493664;--shelf-ink:#dcc6ff}
+html[data-theme="dark"] #folders .dictionary-group:is([data-group="home"],[data-group="travel"],[data-group="study"],[data-group="nature"]){--shelf-from:#392f2a;--shelf-to:#2d2830;--shelf-badge:#524035;--shelf-ink:#f4d59e}
+html[data-theme="dark"] #folders .dictionary-group:is([data-group="people"],[data-group="wellbeing"],[data-group="city"]){--shelf-from:#3b2b3b;--shelf-to:#2f2732;--shelf-badge:#543749;--shelf-ink:#f4c2dd}
+#folders .dictionary-group:not([data-group="saved"])>summary{gap:9px;min-height:54px;background:linear-gradient(112deg,var(--shelf-from),var(--shelf-to) 84%)}
+#folders .dictionary-group-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:var(--shelf-badge);color:var(--shelf-ink)}
+#folders .dictionary-group-icon svg{width:17px;height:17px}
+#folders .dictionary-group-title{min-width:0;overflow-wrap:break-word}
+#folders .dictionary-group:not([data-group="saved"]) .dictionary-group-arrow{margin-left:2px;color:var(--shelf-ink)}

@@ -132,6 +132,9 @@ function show(id){
   if(id==='home')renderHome();if(id==='learn')renderLearn();if(id==='dictionary')renderDictionary();if(id==='errors')renderErrors();
   if(document.getElementById('modal-backdrop')?.classList.contains('hidden')===false)closeModal();
   window.dispatchEvent(new CustomEvent('trainer-view',{detail:id}));
+  if(id==='dictionary'||(id==='quiz'&&session?.wordStudy))
+    window.KokoraVoiceTraining?.warmWhenIdle(()=>currentView==='dictionary'||(currentView==='quiz'&&!!session?.wordStudy));
+
 }
 function ipaCell(word,ipa){return `<div class="learn-word"><b>${htmlEscape(word)}</b>${ipa?`<span class="learn-ipa">/${htmlEscape(ipa)}/</span>`:''}</div>`}
 function renderLearn(){
@@ -443,7 +446,7 @@ function renderDictionaryGroups(folders,custom,card){
     const members=parents.get(id);if(!members?.length)return [];
     members.sort((a,b)=>order.indexOf(custom[a.id].sourceBlock)-order.indexOf(custom[b.id].sourceBlock));
     const show=opened.has(id)||members.some(f=>f.id===selectedFolder);
-    return '<details class="dictionary-group" data-group="'+id+'"'+(show?' open':'')+'><summary><span class="dictionary-group-arrow" aria-hidden="true"></span><span>'+htmlEscape(name)+'</span><span class="dictionary-group-count" aria-hidden="true">'+members.length+'</span></summary><div class="dictionary-group-items">'+members.map(card).join('')+'</div></details>';
+    return '<details class="dictionary-group" data-group="'+id+'"'+(show?' open':'')+'><summary><span class="dictionary-group-icon" aria-hidden="true">'+model.icon(id)+'</span><span class="dictionary-group-title">'+htmlEscape(name)+'</span><span class="dictionary-group-count" aria-hidden="true">'+members.length+'</span><span class="dictionary-group-arrow" aria-hidden="true"></span></summary><div class="dictionary-group-items">'+members.map(card).join('')+'</div></details>';
   });
   const primary=loose.filter(f=>f.system);
   const phraseId=window.VocabularyCategories?.readyPhraseFolderId?.(state);

@@ -1,18 +1,44 @@
 (function(root){
   'use strict';
   function plan(items){
-    const choices=new Map(), latest=new Map(), picked=new Set();
-    let lastVoice=-5;
-    return items.map((item,i)=>{
-      const id=item.v.id, priorChoice=choices.get(id), last=latest.get(id);
-      latest.set(id,i);
-      if(['customRuToEn','customEnToRu'].includes(item.mode))choices.set(id,i);
-      if(i<4||i-lastVoice<5||priorChoice==null||i-priorChoice<3||i-last<3||picked.has(id)||
-         !/^custom(?:RuToEn|EnToRu)(?:Write)?$/.test(item.mode)||!String(item.v.translation??'x').trim()||
-         !/^[a-z]{3,24}(?:'[a-z]+)?$/i.test(item.v.word))return item;
-      lastVoice=i; picked.add(id);
-      return {...item, mode:'voiceSpeak', voiceFallback:item.mode};
-    });
+    const fresh=new Set(items.filter(q=>q.mode==='studyWord').map(q=>q.v.id));
+    const eligible=q=>/^custom(?:RuToEn|EnToRu)(?:Write)?$/.test(q.mode)&&
+      !!String(q.v.translation??'x').trim()&&/^[a-z]{3,24}(?:'[a-z]+)?$/i.test(q.v.word);
+    const choice=new Map(), latest=new Map(), voice=new Map(), used=new Set();
+    const firstTest=new Set(), output=[];
+    const budget=Math.floor(items.length/4);
+    let voiceCount=0,lastVoice=-3;
+    for(let i=0;i<items.length;i++){
+      if(used.has(i))continue;
+      let q=items[i];const id=q.v.id;
+      if(fresh.has(id)&&eligible(q)&&!firstTest.has(id)){
+        firstTest.add(id);
+        if(q.mode.endsWith('Write'))q={...q,mode:'customRuToEn'};
+      }
+      const at=output.length;
+      output.push(q);latest.set(id,at);
+      if(['customRuToEn','customEnToRu'].includes(q.mode)&&!choice.has(id))choice.set(id,at);
+      const next=output.length;
+      if(voiceCount>=budget||next<4||next-lastVoice<3)continue;
+      const due=[...choice].filter(([key,begin])=>{
+        const prior=voice.get(key);
+        return next-begin>=3&&next-latest.get(key)>=3&&(!prior||
+          (fresh.has(key)&&prior.count===1&&next-prior.at>=6));
+      }).sort(([a,x],[b,y])=>
+        Number(fresh.has(b))-Number(fresh.has(a))||Number(voice.has(b))-Number(voice.has(a))||x-y);
+      for(const [key] of due){
+        // Move an existing later card into the speaking slot. No new cards,
+        // no duplicate IDs, and a learner can still turn off speaking.
+        const future=items.findIndex((it,j)=>j>i&&!used.has(j)&&it.v.id===key&&eligible(it));
+        if(future===-1)continue;
+        used.add(future);const item=items[future],previous=voice.get(key);
+        voice.set(key,{at:next,count:(previous?.count||0)+1});latest.set(key,next);
+        output.push({...item,mode:'voiceSpeak',voiceFallback:item.mode});
+        voiceCount++;lastVoice=next;
+        break;
+      }
+    }
+    return output;
   }
   function mask(word,n){
     if(n<=0)return '';
@@ -53,6 +79,21 @@
     rendered=null;
   }
   function readyForCard(){return preference!=='off'&&!!engine()?.supported();}
+  let warmScheduled=false;
+  function warmWhenIdle(stillLearning){
+    if(warmScheduled||enginePrepared||preference!=='on'||!engine()?.supported())return;
+    warmScheduled=true;
+    const run=()=>{
+      warmScheduled=false;
+      if(enginePrepared||preference!=='on'||document.hidden||!stillLearning())return;
+      // Only a model already saved on this browser may be prepared here.
+      // No archive download, permission prompt or microphone activation.
+      engine().prepare({cachedOnly:true}).then(()=>{enginePrepared=true;}).catch(()=>{});
+    };
+    if(typeof root.requestIdleCallback==='function')root.requestIdleCallback(run,{timeout:1600});
+    else root.setTimeout(run,650);
+  }
+
   const paths={
     mic:'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v4m-3 0h6"/>',
     stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
@@ -147,7 +188,7 @@
     const hint=create('div',null,'mixed-voice-letter-mask');hint.setAttribute('aria-live','polite');hint.hidden=true;
     const mic=button('','mixed-voice-mic');mic.setAttribute('aria-pressed','false');
     const status=create('p',null,'mixed-voice-status');status.setAttribute('role','status');status.hidden=true;
-    const neutral=button('Дальше без оценки','mixed-voice-fallback');neutral.hidden=true;
+    const neutral=button('Пропустить без ошибки','mixed-voice-fallback');neutral.hidden=true;
     const context=create('p',null,'mixed-voice-status');context.hidden=true;
     const contextPhrase=retryContext(word);
     const offerContext=()=>{if(contextPhrase){context.hidden=false;context.textContent='Можно сказать в короткой фразе: '+contextPhrase;}};
@@ -170,13 +211,14 @@
       if(enginePrepared){card.setReady();return;}
       pending=true;
       try{
-        const saved=await engine().isSaved();
-        if(!valid())return;
-        if(!saved){pending=false;panel('consent',card);return;}
         showStatus('Готовлю модель…');
-        await engine().prepare();enginePrepared=true;
+        await engine().prepare({cachedOnly:true});enginePrepared=true;
         if(valid())card.setReady();
-      }catch{if(valid()){pending=false;showStatus('Не удалось подготовить голос.');neutral.hidden=false;}}
+      }catch(error){if(valid()){
+        pending=false;
+        if(error?.code==='not-cached'){showStatus('');panel('consent',card);}
+        else{showStatus('Не удалось подготовить голос.');neutral.hidden=false;}
+      }}
     }
     mic.onclick=()=>{
       if(!valid())return;
@@ -213,5 +255,5 @@
     else void prepareSaved();
     return card;
   }
-  root.KokoraVoiceTraining={plan,mask,header,dispose,readyForCard,mount,mountEntry,showHint:n=>active?.setHint(n),finish:()=>active?.finish()};
+  root.KokoraVoiceTraining={plan,mask,header,dispose,readyForCard,warmWhenIdle,mount,mountEntry,showHint:n=>active?.setHint(n),finish:()=>active?.finish()};
 })(typeof window==='undefined'?globalThis:window);
