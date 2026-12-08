@@ -10737,10 +10737,18 @@ window.KOKORA_MOVEMENT_PHRASES = [
   ['11','get through a difficult period','пережить непростой период','got through a difficult period',['get through a tough time','got through a tough time','got through a difficult time'],['справиться с трудным периодом','пережить трудные времена'],'удалось справиться, период позади','We got through a difficult period together','Мы вместе справились с трудным периодом',2],
   ['12','read through','прочитать целиком','',['reading through','read through the form','read through the instructions'],['прочитать до конца','прочитать от начала до конца'],'прочитать текст от начала до конца','Read through the instructions before you start','Прочитай инструкцию целиком, прежде чем начать',2]
 ].map(([n,english,russian,past,forms,ruAliases,note,example,exampleRu,section])=>({
-  id:'KPM'+n,block:'Выражения движения',topicId:'prepositions-of-movement-new',english,russian,past,
+  id:'KPM'+n,block:'Готовые фразы',managedBlock:true,topicId:'prepositions-of-movement-new',english,russian,past,
   aliases:[...(past?[past]:[]),...forms],ruAliases,note,example,exampleRu,section,sources:[]
 }));
 window.VOCABULARY_READY.push(...window.KOKORA_MOVEMENT_PHRASES);
+
+// Compact labels inside the phrase folder, independent of the originating lesson.
+window.KokoraPhraseTags=Object.freeze({
+  KPM01:'Изменения',KPM02:'Изменения',KPM03:'Сложные ситуации',
+  KPM04:'Сложные ситуации',KPM05:'Сложные ситуации',KPM06:'Объяснения и инструкции',
+  KPM07:'Привычки',KPM08:'Объяснения и инструкции',KPM09:'Изменения',
+  KPM10:'Сложные ситуации',KPM11:'Сложные ситуации',KPM12:'Объяснения и инструкции'
+});
 
 // Допустимые ответы для отдельных карточек без предложения.
 // В предложениях по-прежнему проверяется значение по контексту.

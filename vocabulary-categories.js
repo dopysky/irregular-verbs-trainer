@@ -501,12 +501,28 @@
   const Import=typeof module!=='undefined'&&module.exports?require('./vocabulary-import'):root.VocabularyImport;
   const actions='Общие действия', legacyFeelings='Чувства и характер';
   const retiredCategories=new Set(['Для обсуждения','Восприятие и чувства']);
-  const isRetiredFolder=f=>retiredCategories.has(f?.sourceBlock);
+  const readyPhrases='Готовые фразы';
+  const legacyPhraseFolder=f=>f?.sourceBlock==='Выражения движения'||f?.sourceBlock==='Переносные выражения';
+  const isRetiredFolder=f=>legacyPhraseFolder(f)||retiredCategories.has(f?.sourceBlock);
+  const editorialPhraseIds=Array.from({length:12},(_,i)=>'vocabulary_KPM'+String(i+1).padStart(2,'0'));
+  for(const id of editorialPhraseIds)mapping[id]=readyPhrases;
+  function phraseFolderId(state,id){
+    const folders=state.customFolders||{};
+    if(!legacyPhraseFolder(folders[id]))return id;
+    return Object.keys(folders).find(key=>folders[key]?.managed&&folders[key].sourceBlock===readyPhrases)||id;
+  }
+  function legacyPhraseSession(state,current,review){
+    const sessions=state.wordStudyV1?.sessions||{}, prefix=review==='retry'?'retry:':review?'review:':'';
+    for(const [id,f] of Object.entries(state.customFolders||{})){
+      if(legacyPhraseFolder(f)&&phraseFolderId(state,id)===current&&sessions[prefix+id]?.items?.length)return sessions[prefix+id];
+    }
+    return null;
+  }
   const corrected=new Set(["vocabulary_VOC0007", "vocabulary_VOC0072", "vocabulary_VOC0091", "vocabulary_VOC0076", "vocabulary_VOC0078", "vocabulary_VOC0003", "vocabulary_VOC0356", "vocabulary_VOC0043", "vocabulary_VOC0263", "vocabulary_VOC0310", "vocabulary_VOC0378", "verb_vocabulary_53", "verb_vocabulary_86", "verb_vocabulary_101", "verb_vocabulary_115", "vocabulary_VOC0146", "vocabulary_VOC0147"]);
-  const correctedDestinations=new Set(['Чувства и эмоции',...[...corrected].map(id=>mapping[id])]);
+  const correctedDestinations=new Set([readyPhrases,'Чувства и эмоции',...[...corrected].map(id=>mapping[id])]);
   function reconcileSavedSession(state,saved){
     const source=state.customFolders?.[saved?.folderId];
-    if(!saved?.wordStudy||(!isRetiredFolder(source)&&source?.sourceBlock!==legacyFeelings))return saved;
+    if(!saved?.wordStudy||legacyPhraseFolder(source)||(!isRetiredFolder(source)&&source?.sourceBlock!==legacyFeelings))return saved;
     const folders=state.customFolders, old=folders[saved.folderId];
     const retired=isRetiredFolder(source);
     const candidates=retired?saved.items.filter(q=>q.custom).map(q=>q.v?.id):[...corrected];
@@ -562,11 +578,7 @@
     }
     for(const [id,folder] of Object.entries(folders)){
       if(!curated(id,folder))continue;
-      // This is a label change only: keep the folder ID and existing study sessions.
-      if(folder.sourceBlock==='Выражения движения'&&folder.name==='Выражения движения'){
-        folder.name='Переносные выражения';changed=true;
-      }
-      const active=hasSession(id), keep=[], retired=isRetiredFolder(folder);
+      const active=hasSession(id), keep=[], retired=isRetiredFolder(folder), legacyPhrases=legacyPhraseFolder(folder);
       // A removed built-in category may also hold words saved by the learner.
       // Keep those records and their IDs in the personal dictionary.
       if(retired&&!folders[state.myWordsFolder])state.myWordsFolder=state.myWordsFolder||'my';
@@ -576,16 +588,17 @@
         // An existing study queue references word IDs across all folders, so this
         // editorial correction needn't wait for the learner to finish a session.
         const preset=word.sourceCardId||word.verbNumber;
-        if(!retired&&(!name||!preset||(active&&!corrected.has(word.id)))){keep.push(word);continue;}
+        if(!retired&&(!name||!preset||(active&&!corrected.has(word.id)&&!editorialPhraseIds.includes(word.id)))){keep.push(word);continue;}
         const dest=name&&preset?target(name):state.myWordsFolder;
         if(dest===id){keep.push(word);continue;}
         changed=true;
         move(word,dest);
       }
       folder.words=keep;
-      if(!keep.length&&!active&&id!==actionsId&&!String(id).startsWith('approved_')){delete folders[id];changed=true;}
+      // The hidden folder ID remains a bridge to older saved sessions and routes.
+      if(!keep.length&&!active&&!legacyPhrases&&id!==actionsId&&!String(id).startsWith('approved_')){delete folders[id];changed=true;}
     }
     return changed;
   }
-  const api={apply,mapping,reconcileSavedSession,isRetiredFolder};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VocabularyCategories=api;
+  const api={apply,mapping,reconcileSavedSession,isRetiredFolder,phraseFolderId,legacyPhraseSession};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VocabularyCategories=api;
 })(typeof window!=='undefined'?window:globalThis);

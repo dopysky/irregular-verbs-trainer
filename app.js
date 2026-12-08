@@ -386,6 +386,7 @@ function finishSession(animate=true){
 }
 function semanticGroup(id){return window.VerbSemanticGroups.groups.find(g=>g.id===id)}
 function visibleFolderWords(id){
+  id=window.VocabularyCategories?.phraseFolderId?.(state,id)||id;
   const group=semanticGroup(id),folder=state.customFolders?.[id];
   const records=group?group.words.split(' ').map(word=>verbs.find(v=>v.inf===word)).filter(Boolean).map(v=>({id:window.VerbVocabulary.wordId(v.n),verbNumber:v.n,preset:true})):window.VocabularyImport.visibleWords(state,id);
   const words=records.map(record=>window.VerbVocabulary.resolve(record,verbs,window.VocabularyPronunciation)).filter(Boolean);
@@ -412,9 +413,15 @@ function dictionaryVerbNote(record){
   const info=window.VerbVocabulary?.irregularDescriptor?.(record,verbs);
   return info?'<small class="vquick-irregular-note" title="'+htmlEscape(info.forms)+'">'+htmlEscape(info.text)+'</small>':'';
 }
+function dictionaryPhraseNote(record){
+  const tag=window.KokoraPhraseTags?.[record.sourceCardId];
+  return tag?'<small class="vquick-irregular-note" data-phrase-topic>'+htmlEscape(tag)+'</small>':'';
+}
 function renderDictionary(){
   document.getElementById('dict-save-result').hidden=true;
-  if(window.VocabularyCategories?.apply(state))save();
+  const moved=window.VocabularyCategories?.apply(state);
+  const now=window.VocabularyCategories?.phraseFolderId?.(state,selectedFolder)||selectedFolder;
+  if(moved||now!==selectedFolder){selectedFolder=now;save();}
   const custom=state.customFolders||{}; const myId=state.myWordsFolder;
   const selectedSemantic=semanticGroup(selectedFolder);
   document.getElementById('dict-tools').classList.toggle('semantic-tools',!!selectedSemantic);
@@ -442,9 +449,14 @@ function renderDictionary(){
   const semanticAdd=document.getElementById('add-to-current');
   if(semanticAdd)semanticAdd.onclick=()=>window.KokoraVocabQuick?.openSearch(title.id);
   const words=visibleFolderWords(title.id);
+  if(custom[title.id]?.managed&&custom[title.id].sourceBlock==='Готовые фразы'){
+    const order=['Объяснения и инструкции','Сложные ситуации','Изменения','Привычки'];
+    const rank=w=>{const i=order.indexOf(window.KokoraPhraseTags?.[w.sourceCardId]);return i<0?order.length:i;};
+    words.sort((a,b)=>rank(a)-rank(b));
+  }
 
     const personal=words.some(v=>window.VocabularyImport.canManageWord(state,v.id));
-    document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table vocabulary-table'+(personal?' has-personal':'')+'"><thead><tr><th>Слово</th><th>Перевод</th><th><span class="sr-only">Действия</span></th></tr></thead><tbody>'+words.map(v=>'<tr><td>'+ipaCell(v.word,v.ipa||window.VocabularyPronunciation.get(v.word))+'<small class="muted">'+wordStudyStatus(customStat(v.id))+'</small>'+dictionaryVerbNote(v)+'</td><td class="learn-translation">'+htmlEscape(v.translation)+'</td><td><div class="word-actions"><button type="button" class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать '+htmlEscape(v.word)+'" data-dict-speak="'+htmlEscape(v.word)+'">'+window.TrainingUI.icon('sound')+'</button>'+(window.VocabularyImport.canManageWord(state,v.id)?'<button class="icon-btn small-action" data-edit-word="'+v.id+'" title="Редактировать" aria-label="Редактировать">'+dictionaryActionIcon('edit')+'</button><button class="icon-btn small-action" data-manage-word="'+v.id+'" title="Изменить папку" aria-label="Изменить папку">'+dictionaryActionIcon('folder')+'</button><button class="icon-btn small-action" data-delete-word="'+v.id+'" title="Удалить" aria-label="Удалить">'+dictionaryActionIcon('remove')+'</button>':'')+'</div></td></tr>').join('')+'</tbody></table></div>';
+    document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table vocabulary-table'+(personal?' has-personal':'')+'"><thead><tr><th>Слово</th><th>Перевод</th><th><span class="sr-only">Действия</span></th></tr></thead><tbody>'+words.map(v=>'<tr><td>'+ipaCell(v.word,v.ipa||window.VocabularyPronunciation.get(v.word))+'<small class="muted">'+wordStudyStatus(customStat(v.id))+'</small>'+dictionaryVerbNote(v)+dictionaryPhraseNote(v)+'</td><td class="learn-translation">'+htmlEscape(v.translation)+'</td><td><div class="word-actions"><button type="button" class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать '+htmlEscape(v.word)+'" data-dict-speak="'+htmlEscape(v.word)+'">'+window.TrainingUI.icon('sound')+'</button>'+(window.VocabularyImport.canManageWord(state,v.id)?'<button class="icon-btn small-action" data-edit-word="'+v.id+'" title="Редактировать" aria-label="Редактировать">'+dictionaryActionIcon('edit')+'</button><button class="icon-btn small-action" data-manage-word="'+v.id+'" title="Изменить папку" aria-label="Изменить папку">'+dictionaryActionIcon('folder')+'</button><button class="icon-btn small-action" data-delete-word="'+v.id+'" title="Удалить" aria-label="Удалить">'+dictionaryActionIcon('remove')+'</button>':'')+'</div></td></tr>').join('')+'</tbody></table></div>';
   if(selectedSemantic){document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table"><thead><tr><th>V1</th><th>V2</th><th>V3</th><th>Перевод</th><th></th></tr></thead><tbody>'+words.map(w=>{const v=verbs.find(x=>x.n===w.verbNumber);return `<tr><td>${ipaCell(v.inf,v.ipa)}<small class="muted">${wordStudyStatus(customStat(w.id))}</small>${dictionaryVerbNote(w)}</td><td>${ipaCell(v.past,v.pastIpa)}</td><td>${ipaCell(v.part,v.partIpa)}</td><td class="learn-translation">${htmlEscape(v.ru)}</td><td><button type="button" class="icon-btn listen-button" title="Прослушать три формы" aria-label="Прослушать ${htmlEscape(v.inf)}" data-dict-speak="${htmlEscape(v.inf)}" data-dict-verb="${v.n}">${window.TrainingUI.icon('sound')}</button></td></tr>`}).join('')+'</tbody></table></div>';}
   document.querySelectorAll('[data-dict-speak]').forEach(b=>b.onclick=()=>speak(b.dataset.dictVerb?window.CardSpeech.formsParts(verbs.find(v=>v.n==b.dataset.dictVerb)):b.dataset.dictSpeak,true));
   document.querySelectorAll('[data-delete-word]').forEach(b=>b.onclick=()=>openModal('confirm','Удалить слово?','Слово будет удалено из этой папки.','deleteWord',b.dataset.deleteWord,title.id));
@@ -636,10 +648,13 @@ function saveWordSession(){
 }
 function startFolderTraining(mix=false, folderId=selectedFolder, reviewWeak=false, retryIds=null){
   selectedFolder=folderId||selectedFolder||'irregular';
+  selectedFolder=window.VocabularyCategories?.phraseFolderId?.(state,selectedFolder)||selectedFolder;
   if(selectedFolder!=='irregular'){
     const store=state.wordStudyV1||(state.wordStudyV1={step:0,sessions:{}});
     store.sessions=store.sessions||{};
-    const restored=retryIds?null:decodeStudySession(store.sessions[wordStudyStoreKey(selectedFolder,reviewWeak)]);
+    const saved=store.sessions[wordStudyStoreKey(selectedFolder,reviewWeak)]||
+      window.VocabularyCategories?.legacyPhraseSession?.(state,selectedFolder,reviewWeak);
+    const restored=retryIds?null:decodeStudySession(saved);
     if(restored?.wordStudy&&restored.items[restored.index]){
       const answered=!!restored.answered,response=restored.response;
       session=restored;show('quiz');renderQFolder(false,answered);
@@ -969,7 +984,7 @@ function restoreLegacyPage(data){
   if(!data||!['home','learn','dictionary','errors','cards','quiz','result'].includes(data.view))return false;
   if(data.view==='errors'){show('home');return true;}
   if(data.group!==undefined)selectedGroup=data.group;
-  if(data.folder&&(state.customFolders[data.folder]||semanticGroup(data.folder)))selectedFolder=data.folder;
+  if(data.folder&&(state.customFolders[data.folder]||semanticGroup(data.folder)))selectedFolder=window.VocabularyCategories?.phraseFolderId?.(state,data.folder)||data.folder;
   if(data.view==='quiz'||data.view==='result'){
     const restored=decodeStudySession(data.session);if(!restored||data.view==='quiz'&&!restored.items[restored.index])return false;
     session=restored;

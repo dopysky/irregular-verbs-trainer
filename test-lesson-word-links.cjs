@@ -22,7 +22,7 @@ const room=entries.find(w=>w.word==='room');
 assert(topics['there-is-there-are'].some(([surface])=>surface==='room for'));
 assert(!topics['there-is-there-are'].some(([surface])=>surface==='room'));
 importer.apply(state,[],window.KOKORA_MOVEMENT_PHRASES);
-assert.deepEqual([...members(byWord('walk someone through a process')).same],['Выражения движения']);
+assert.deepEqual([...members(byWord('walk someone through a process')).same],['Готовые фразы']);
 for(const row of window.KOKORA_MOVEMENT_PHRASES)assert(byWord(row.english),row.english);
 folders.my.words.push({word:'IN NO TIME',translation:'в два счета',personalVocab:true});
 assert.deepEqual([...members(byWord('in no time')).same],['Личный словарь']);
@@ -34,7 +34,7 @@ assert.deepEqual([...members(room).same],['Из уроков']);
 const search=window.testRuleWords.search('at short notice')[0];
 assert(search?.exact&&search.origins.includes('Предлоги времени'));
 for(const name of ['index.html','account.html','sw.js'])
- assert(fs.readFileSync(name,'utf8').includes('lesson-word-links.js?v=9'),name);
+ assert(fs.readFileSync(name,'utf8').includes('lesson-word-links.js?v=10'),name);
 console.log('Eight rule banks, all fixed-expression labels, search origins and course/personal vocabulary membership checked.');
 for(const [query,word] of [['until the end comes out','until the end comes out'],['until you can see it','until you can see it'],['until then','until then'],['until you get here','until you get here'],['comes out','come out']]){
  const results=window.testRuleWords.search(query);

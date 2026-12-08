@@ -30,7 +30,7 @@ const state={customFolders:{my:{name:'Личный словарь',words:[]}},my
 const importer=require('./vocabulary-import');
 importer.apply(state,[],window.KOKORA_MOVEMENT_PHRASES);
 assert.equal(state.customFolders.my.words.length,0);
-const folder=Object.values(state.customFolders).find(x=>x.name==='Выражения движения');
+const folder=Object.values(state.customFolders).find(x=>x.name==='Готовые фразы');
 assert.equal(folder.words.length,12);
 assert(folder.words.some(w=>w.word==='go down'&&w.sourceCardId==='KPM01'));
 importer.apply(state,[],window.KOKORA_MOVEMENT_PHRASES);
@@ -44,7 +44,7 @@ assert(fs.existsSync(form.figure.src));
 assert.match(form.text,/После walk ставим того, кому объясняем/);
 assert.match(form.figure.captions[0][0],/walked me through the form/);
 for(const file of ['index.html','account.html','sw.js'])
- for(const asset of ['vocabulary-quick.js?v=25','vocabulary-import.js?v=54.17.4','vocabulary-data.js?v=54.26','prepositions-of-movement-new.js?v=14'])
+ for(const asset of ['vocabulary-quick.js?v=25','vocabulary-import.js?v=54.17.4','vocabulary-data.js?v=54.27','prepositions-of-movement-new.js?v=14'])
   assert(fs.readFileSync(file,'utf8').includes(asset),file+': '+asset);
 const cable=lesson.exercises.find(q=>q.material.startsWith('Push the cable'));
 assert.equal(cable.id,'prepositions-of-movement-new-29');
