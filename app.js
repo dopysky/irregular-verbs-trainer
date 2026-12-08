@@ -456,6 +456,14 @@ function renderDictionary(){
   const trainLabel=title.id===window.VocabularyCategories?.readyPhraseFolderId?.(state)?'Тренировать все фразы':'Продолжить тренировку';
   document.getElementById('dict-tools').innerHTML=`<div class="dictionary-training"><button class="primary" id="train-folder">${trainLabel}</button>${phraseCount?`<button type="button" id="train-topic-phrases">Фразы по теме · ${phraseCount}</button>`:''}${selectedSemantic?'<button type="button" id="add-to-current" class="vquick-add" aria-label="Найти и добавить слово" title="Найти и добавить слово">+</button>':''}</div><div class="dictionary-review"><strong>Пора повторить</strong><p>${readyWords?`Слов к повторению: ${readyWords}`:'Пока нечего повторять'}</p><button id="review-folder" ${readyWords?'':'disabled'}>Повторить</button></div>`;
   document.getElementById('train-folder').onclick=()=>startFolderTraining(false,title.id);
+  if(custom[title.id]?.managed&&custom[title.id].sourceBlock==='Время и частота'){
+    const voice=document.createElement('a');
+    voice.id='train-folder-voice';
+    voice.href='./voice-time-pilot.html?from='+(location.pathname.endsWith('/account.html')?'account':'local');
+    voice.className='muted';
+    voice.textContent='Голосом · проба';
+    document.querySelector('#dict-tools .dictionary-training').append(voice);
+  }
   const phrasesButton=document.getElementById('train-topic-phrases');
   if(phrasesButton)phrasesButton.onclick=()=>startFolderTraining(false,phrasePractice);
   document.getElementById('review-folder').onclick=()=>startVocabularyReview(title.id);
