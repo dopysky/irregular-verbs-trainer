@@ -43,7 +43,7 @@
     updateEntry();
   }
   function dispose(){
-    active=null;
+    active?.cancelWait();active=null;
     engine()?.stop();
     if(settings?.open)settings.close();
     rendered=null;
@@ -138,24 +138,25 @@
   }
   function mount(opts){
     const body=opts.body, word=opts.word;
-    let prepared=false, starting=false, listening=false, done=false, pending=false;
+    let prepared=false, starting=false, listening=false, done=false, pending=false, waitTimer;
     const shell=create('div',null,'mixed-voice-card');
     const hint=create('div',null,'mixed-voice-letter-mask');hint.setAttribute('aria-live','polite');hint.hidden=true;
     const mic=button('','mixed-voice-mic');mic.setAttribute('aria-pressed','false');
     const status=create('p',null,'mixed-voice-status');status.setAttribute('role','status');status.hidden=true;
-    const write=button('Ответить письменно','mixed-voice-fallback');write.hidden=true;
+    const neutral=button('Дальше без оценки','mixed-voice-fallback');neutral.hidden=true;
     const showStatus=text=>{status.hidden=!text;status.textContent=text;};
     const showMic=(isActive=false)=>{mic.innerHTML=icon(isActive?'stop':'mic');mic.setAttribute('aria-pressed',String(isActive));const label=isActive?'Остановить запись':'Сказать ответ';mic.setAttribute('aria-label',label);mic.title=label;};
     const card={
-      onFallback:mode=>{if(active===card&&!done)opts.onFallback(mode);},
+      onFallback:()=>{if(active===card&&!done)opts.onFallback();},
+      cancelWait:()=>clearTimeout(waitTimer),
       setReady:()=>{if(active===card&&!done){prepared=true;pending=false;showStatus('');showMic();}},
       setHint:n=>{const value=mask(word,n);hint.hidden=!value;hint.textContent=value;},
-      finish:()=>{if(active!==card)return;done=true;engine()?.stop();mic.disabled=true;write.hidden=true;showStatus('');}
+      finish:()=>{if(active!==card)return;done=true;card.cancelWait();engine()?.stop();mic.disabled=true;neutral.hidden=true;showStatus('');}
     };
     const valid=()=>active===card&&!done&&body.contains(shell);
     active=card;showMic();card.setHint(opts.hintLevel);
-    shell.append(hint,mic,status,write);body.replaceChildren(shell);
-    write.onclick=()=>card.onFallback('write');
+    shell.append(hint,mic,status,neutral);body.replaceChildren(shell);
+    neutral.onclick=()=>{if(valid()){card.finish();opts.onUnrecognized();}};
     async function prepareSaved(){
       if(!valid()||pending)return;
       if(enginePrepared){card.setReady();return;}
@@ -167,7 +168,7 @@
         showStatus('Готовлю модель…');
         await engine().prepare();enginePrepared=true;
         if(valid())card.setReady();
-      }catch{if(valid()){pending=false;showStatus('Не удалось подготовить голос.');write.hidden=false;}}
+      }catch{if(valid()){pending=false;showStatus('Не удалось подготовить голос.');neutral.hidden=false;}}
     }
     mic.onclick=()=>{
       if(!valid())return;
@@ -180,19 +181,22 @@
           if(!valid())return;
           starting=phase==='starting';listening=phase==='listening';
           showMic(starting||listening);
-          if(listening)showStatus('Слушаю…');
+          card.cancelWait();
+          if(listening){
+            showStatus('Слушаю…');
+            waitTimer=setTimeout(()=>{if(valid()&&listening)neutral.hidden=false;},5000);
+          }
           else if(starting)showStatus('Подключаю микрофон…');
-          else if(!write.hidden)return;
-          else showStatus('');
+          else if(neutral.hidden)showStatus('');
         },
         onResult:(text,match)=>{
           if(!valid())return;
           if(match){card.finish();opts.onCorrect();}
-          else {showStatus('Слышно: '+text);write.hidden=false;}
+          else {showStatus('Распознано: '+text);neutral.hidden=false;}
         },
         onError:code=>{
           if(!valid())return;
-          starting=listening=false;showMic();write.hidden=false;
+          card.cancelWait();starting=listening=false;showMic();neutral.hidden=false;
           showStatus(code==='blocked'?'Нет доступа к микрофону.':'Не удалось распознать речь.');
         }
       });

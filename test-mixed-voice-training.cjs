@@ -29,3 +29,6 @@ assert.ok(recognizes('four see',recognitionTargets('foresee')));
 assert.ok(!recognizes('see you',recognitionTargets('foresee')));
 assert.ok(!recognizes('for sea',recognitionTargets('foresee')));
 assert.deepEqual(recognitionTargets('night'),['night']);
+assert.doesNotMatch(fs.readFileSync('mixed-voice-training.js','utf8'),/Ответить письменно/);
+assert.match(fs.readFileSync('mixed-voice-training.js','utf8'),/Дальше без оценки/);
+assert.match(fs.readFileSync('app.js','utf8'),/onUnrecognized:.*nextFolderQ/);
