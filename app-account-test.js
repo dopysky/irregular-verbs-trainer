@@ -505,6 +505,10 @@ function acceptsWordMeaning(v,value){
   return parts.length>1&&parts.every(part=>choices.has(part));
 }
 function phraseWordCount(value){return normalize(value).split(/\s+/).filter(Boolean).length}
+function phraseFitsChoice(target,candidate){
+  const n=phraseWordCount(target),m=phraseWordCount(candidate),delta=n>=7?2:1;
+  return n<2||(m>=Math.max(2,n-delta)&&m<=n+delta);
+}
 function customOptions(v,kind){
   const en=kind==='word', source=en?v.word:v.translation, sourceWords=phraseWordCount(source);
   const related=visibleFolderWords(selectedFolder).filter(x=>!v.id||x.id!==v.id);
@@ -513,16 +517,24 @@ function customOptions(v,kind){
   function append(text){
     const key=normalize(text);
     if(!key||seen.has(key)||(!en&&acceptsWordMeaning(v,text)))return;
-    if(sourceWords>=3&&phraseWordCount(text)<3)return;
+    if(!phraseFitsChoice(source,text))return;
     seen.add(key);pool.push(text);
   }
-  if(sourceWords>=3){
+  if(sourceWords>=2){
     // Use real, similarly shaped alternatives to make the answer depend on meaning.
     const prompts={
+      KPM01:[['go up','stay flat','fall behind'],[]],
+      KPM02:[['go down','stay flat','level off'],[]],
+      KPM03:[['look for a solution','get around a problem','make a small mistake'],['поискать решение проблемы','обойти эту проблему','допустить небольшую ошибку']],
       KPM04:[['slip out of someone’s hands','pass from hand to hand','get into the right hands'],['выскользнуть у кого-то из рук','переходить из рук в руки','попасть в нужные руки']],
       KPM05:[['help someone through a difficult period','look back on a difficult period','put off a difficult decision'],['помочь кому-то в трудный период','вспоминать трудный период','отложить трудное решение']],
+      KPM06:[['go back to the first question','skip over the last question','read out the next question'],['вернуться к первому вопросу','пропустить последний вопрос','прочитать следующий вопрос вслух']],
+      KPM07:[['fall into a routine','go back to a routine','stick to a routine'],['привыкнуть к распорядку','вернуться к рутине','придерживаться привычного распорядка']],
       KPM08:[['show someone around a place','ask someone to explain the process','go through the process alone'],['показать кому-то новое место','попросить объяснить этот процесс','пройти весь процесс самостоятельно']],
-      KPM11:[['prepare for a difficult period','help someone through a difficult period','avoid a difficult conversation'],['подготовиться к трудному периоду','помочь кому-то в трудный период','избежать трудного разговора']]
+      KPM09:[['pass by','start in','come from'],['пройти мимо','возникнуть в','прийти из']],
+      KPM10:[['worry about many things','get used to a lot','talk about many things'],['многое обсудить','ко многому привыкнуть','многое забыть']],
+      KPM11:[['prepare for a difficult period','help someone through a difficult period','avoid a difficult conversation'],['подготовиться к трудному периоду','помочь кому-то в трудный период','избежать трудного разговора']],
+      KPM12:[['read aloud','skim over','write down'],['читать вслух','быстро пробежать глазами','записать целиком']]
     };
     const catalogue=window.VOCABULARY_READY||[];
     const card=(window.KOKORA_MOVEMENT_PHRASES||[]).find(w=>normalize(w.english)===normalize(v.word)&&normalize(w.russian)===normalize(v.translation));
@@ -531,7 +543,7 @@ function customOptions(v,kind){
     const candidate=(x,weight)=>{const text=en?x.word:x.translation;return {text,score:rank(text,weight)};};
     if(pool.length<3){
       const acceptableEnglish=new Set((card?.aliases||[]).map(normalize));
-      const isPhrase=x=>phraseWordCount(en?x.word:x.translation)>=3&&!matches(x);
+      const isPhrase=x=>phraseFitsChoice(source,en?x.word:x.translation)&&!matches(x);
       const any=[...related.filter(isPhrase).map(x=>candidate(x,5)),
         ...catalogue.map(x=>({word:x.english,translation:x.russian})).filter(isPhrase).map(x=>candidate(x,0))];
       for(const row of shuffle(any).sort((a,b)=>a.score-b.score)){
@@ -630,7 +642,7 @@ function startFolderTraining(mix=false, folderId=selectedFolder, reviewWeak=fals
     const restored=retryIds?null:decodeStudySession(store.sessions[wordStudyStoreKey(selectedFolder,reviewWeak)]);
     if(restored?.wordStudy&&restored.items[restored.index]){
       const answered=!!restored.answered,response=restored.response;
-      session=restored;show('quiz');renderQFolder(false);
+      session=restored;show('quiz');renderQFolder(false,answered);
       if(answered&&session.items[session.index].mode!=='studyWord'){
         session.answered=true;session.response=response;presentLegacyAnswer(session.items[session.index],response?.ok===true,nextFolderQ,true,true);
       }
@@ -668,9 +680,14 @@ function startVocabularyReview(folderId){
   session={items,index:0,score:0,kind:'folder-review',group:selectedGroup,answered:false,folder:true,returnTo:'dictionary',folderId,startedPercent:folderPercent(folderId),initialCount:ids.size,initialIds:[...ids],completedIds:new Set(),pending:ids.size,completed:0,reviewed:0};
   save();show('quiz');renderQFolder();
 }
-function renderQFolder(playSpeech=true){
+function renderQFolder(playSpeech=true,preserveGradedChoice=false){
   legacyInputDispose?.();legacyInputDispose=null;stopPronunciation();setPracticeActions(false);
   const q=session.items[session.index],v=q.v;
+  const choiceKind=q.mode==='customRuToEn'?'word':q.mode==='customEnToRu'?'translation':'';
+  const choices=choiceKind?customOptions(v,choiceKind):null;
+  // Very long learner-entered phrases sometimes have no comparable distractors.
+  // Keep the same item and scoring, but test it in writing rather than give it away.
+  if(!preserveGradedChoice&&choices&&phraseWordCount(choices[0])>=2&&choices.length<4)q.mode+='Write';
   session.answered=false;
   const folderName=semanticGroup(selectedFolder)?.name||state.customFolders?.[selectedFolder]?.name||(selectedFolder==='irregular'?'Неправильные глаголы':'Мои слова');
   document.getElementById('q-meta').innerHTML=`<div class="training-heading">${htmlEscape(folderName)}</div><div class="training-badges"><span class="badge">${session.index+1} / ${session.items.length}</span><span class="badge">${folderPercent(session.folderId)}% прогресс</span></div>`;
@@ -704,9 +721,9 @@ function renderQFolder(playSpeech=true){
   }else if(q.mode==='listen'){
     title='Какое слово ты слышишь?'; body=`<div class="listen-box"><div class="listen-icon">🔊</div><div class="option-list">${optionSet(v.inf,pickOthers(v,'listen').map(x=>x.inf))}</div></div>`; document.getElementById('sound-btn').classList.remove('hidden');
   }else if(q.mode==='customRuToEn'){
-    title='Переведи на английский'; document.getElementById('q-ru').innerHTML=`<div class="translation-word">${htmlEscape(v.translation)}</div>`; body=`<div class="option-list">${optionSet(v.word,customOptions(v,'word').slice(1))}</div>`;
+    title='Переведи на английский'; document.getElementById('q-ru').innerHTML=`<div class="translation-word">${htmlEscape(v.translation)}</div>`; body=`<div class="option-list">${optionSet(v.word,choices.slice(1))}</div>`;
   }else if(q.mode==='customEnToRu'){
-    title='Переведи на русский'; document.getElementById('q-word').textContent=v.word; body=`<div class="option-list">${optionSet(v.translation,customOptions(v,'translation').slice(1))}</div>`; document.getElementById('sound-btn').classList.remove('hidden');
+    title='Переведи на русский'; document.getElementById('q-word').textContent=v.word; body=`<div class="option-list">${optionSet(v.translation,choices.slice(1))}</div>`; document.getElementById('sound-btn').classList.remove('hidden');
   }else if(q.mode==='customRuToEnWrite'){
     title='Напиши по-английски'; document.getElementById('q-ru').innerHTML=`<div class="translation-word">${htmlEscape(v.translation)}</div>`; body=`<div class="single-answer compact-answer"><input id="ans-folder" autocomplete="off" spellcheck="false" aria-label="Ответ"></div>`;
   }else if(q.mode==='customEnToRuWrite'){
@@ -958,14 +975,14 @@ function restoreLegacyPage(data){
     session=restored;
     if(data.view==='result'){finishSession(false);return true;}
     const answered=!!restored.answered,response=restored.response;
-    show('quiz');if(session.folder)renderQFolder(false);else renderQ(false);
+    show('quiz');if(session.folder)renderQFolder(false,answered);else renderQ(false);
     const body=document.getElementById('q-body');
     const oldQuestion=data.session.items[data.session.index], currentQuestion=restored.items[restored.index];
     const sameQuestion=(oldQuestion?.v?.id??oldQuestion?.v?.n)===(currentQuestion?.v?.id??currentQuestion?.v?.n);
     if(sameQuestion){
       let draft=data.draft;
       const source=currentQuestion.mode==='customRuToEn'?currentQuestion.v.word:currentQuestion.mode==='customEnToRu'?currentQuestion.v.translation:'';
-      if(!answered&&source&&phraseWordCount(source)>=3&&draft?.options?.some(option=>phraseWordCount(option.value)<3)){
+      if(!answered&&source&&phraseWordCount(source)>=2&&draft?.options?.some(option=>!phraseFitsChoice(source,option.value))){
         // An unfinished question saved before phrase options were balanced should use the new choices.
         const {options,selected,...other}=draft;draft=other;
       }

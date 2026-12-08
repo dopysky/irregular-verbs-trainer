@@ -7,7 +7,7 @@ const active=[
   'present-continuous-now.js','future-will-going-to.js','there-is-there-are.js',
   'prepositions-of-movement-new.js','to-be.js','lesson-context-extension.js','real-life-practice-v1.js',
 ];
-const target='practice-expansion.js?v=4';
+const target='practice-expansion.js?v=5';
 const layouts=[
   ['index.html',/<script src="([^"]+)"><\/script>/g,/^topics\.js\?/],
   ['account.html',/data-account-src="([^"]+)"/g,/^topics-account-test\.js\?/],

@@ -10,7 +10,7 @@ for(const file of ['app.js','app-account-test.js']){
   vm.createContext(C);vm.runInContext(catalogue,C);
   vm.runInContext(src.slice(0,src.indexOf('\nconst LEARNING_GROUPS='))+'\nthis.verbs=verbs;',C);
   for(const n of ['normalize','accepted','ruTokens','sameMeaning','pickOthers','optionSet','htmlEscape',
-    'translationRuToEn','translationEnToRu','listenTask','acceptsWordMeaning','phraseWordCount','customOptions'])
+    'translationRuToEn','translationEnToRu','listenTask','acceptsWordMeaning','phraseWordCount','phraseFitsChoice','customOptions'])
     vm.runInContext(get(n),C);
 
   const medicine=[['allergy','аллергия'],['infection','инфекция'],['hepatitis','гепатит'],['asthma','астма'],['migraine','мигрень'],['injury','травма']]

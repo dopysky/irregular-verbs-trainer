@@ -40,8 +40,8 @@ html=html.replace('data-account-src="spell-assist.js"','data-account-src="'+spel
 html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboardSrc+'"');
 html=html.replace('data-account-src="to-be.js"','data-account-src="to-be.js?v=4"');
 html=html.replace('data-account-src="real-life-practice-v1.js"','data-account-src="real-life-practice-v1.js?v=5"');
-html=html.replace('data-account-src="practice-expansion.js"','data-account-src="practice-expansion.js?v=4"');
-html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.58"');
+html=html.replace('data-account-src="practice-expansion.js"','data-account-src="practice-expansion.js?v=5"');
+html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.59"');
 html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.56"');
 html=html.replace('data-account-src="like-would-like.js"','data-account-src="like-would-like.js?v=4"');
 html=html.replace('data-account-src="present-continuous-now.js"','data-account-src="present-continuous-now.js?v=14"');

@@ -16,6 +16,9 @@ assert(choices.length >= 319);
 for (const q of choices) {
   assert.equal(q.options.filter(option => core.accepts(q, option)).length, 1, q.id);
   assert.equal(new Set(q.options.map(core.normalize)).size, q.options.length, q.id);
+  const count = text => String(text).trim().split(/\s+/).length;
+  const n = count(q.options.find(option => core.accepts(q, option))), delta = n >= 7 ? 2 : 1;
+  if (n >= 3) assert(q.options.every(o=>count(o)>=Math.max(2,n-delta)&&count(o)<=n+delta),q.id+' has options of conspicuously different lengths');
 }
 for (const [id, expected] of [
   ['time-mix-10', ['by then', 'until then', 'after that']],

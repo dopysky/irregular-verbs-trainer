@@ -250,6 +250,10 @@
    prompts, accepted answers, or exercise IDs. Apply after all grammar banks. */
 (() => {
   const betterChoices = {
+    'prepositions-place-25': [['next to','in front of','far from'],{'next to':'Next to — рядом, а здесь такси именно перед отелем.','far from':'Far from — далеко от, а не перед.'}],
+    'practice-extra-01-place-20': [['in back of','next to','in front of'],{'in back of':'In back of — сзади, а велосипед нужно поставить перед дверью.','next to':'Next to — рядом; здесь уточняется положение прямо перед дверью.'}],
+    'extra-context-prepositions-time-02': [['until the moment','by the time','long after'],{'until the moment':'Until — до момента продолжается действие или состояние. Здесь ужин должен быть готов к указанному сроку.','long after':'Long after — намного позже, а не к приходу детей.'}],
+    'like-would-like-8': [['I wouldn’t like to live in a cold country','I don’t like living in a cold country','I’d love to live in a cold country'],{'I don’t like living in a cold country':'Это «мне не нравится жить в холодной стране», а не «я бы не хотел(а)».','I’d love to live in a cold country':'Это противоположное желание: «я бы с удовольствием жил(а) там».'}],
     'new-place-03': [['between','among','beside'],{'beside':'Beside — «возле», а не «между» двумя местами.'}],
     'extra-context-prepositions-place-03': [['between','beside','among'],{'between':'Between выделяет конкретные объекты, а здесь красный цветок находится среди группы.','beside':'Beside значит «рядом с», а не «среди».'}],
     'practice-extra-01-place-07': [['in','on','at'],{'on':'On указывало бы на поверхность автомата, а мы ждём у него.'}],
