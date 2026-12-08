@@ -474,7 +474,48 @@ function acceptsWordMeaning(v,value){
   const parts=answer.split(/[,;\/]/).map(normalize);
   return parts.length>1&&parts.every(part=>choices.has(part));
 }
-function customOptions(v,kind){const custom=state.customFolders||{};const folderWords=visibleFolderWords(selectedFolder).filter(x=>x.id!==v.id&&(kind!=='word'||normalize(x.translation)!==normalize(v.translation)));const source=kind==='word'?v.word:v.translation;const same=folderWords.map(x=>kind==='word'?x.word:x.translation);const irregular=shuffle(verbs).map(x=>kind==='word'?x.inf:x.ru);const pool=[];for(const x of shuffle(same.concat(irregular))){if(normalize(x)!==normalize(source)&&(kind!=='translation'||!acceptsWordMeaning(v,x))&&!pool.some(y=>normalize(y)===normalize(x)))pool.push(x);if(pool.length>=3)break}return [source,...pool]}
+function phraseWordCount(value){return normalize(value).split(/\s+/).filter(Boolean).length}
+function customOptions(v,kind){
+  const en=kind==='word', source=en?v.word:v.translation, sourceWords=phraseWordCount(source);
+  const related=visibleFolderWords(selectedFolder).filter(x=>x.id!==v.id);
+  const matches=x=>en?(normalize(x.word)===normalize(v.word)||(x.translation&&acceptsWordMeaning(v,x.translation))):acceptsWordMeaning(v,x.translation);
+  const seen=new Set([normalize(source)]),pool=[];
+  function append(text){
+    const key=normalize(text);
+    if(!key||seen.has(key)||(!en&&acceptsWordMeaning(v,text)))return;
+    if(sourceWords>=3&&phraseWordCount(text)<3)return;
+    seen.add(key);pool.push(text);
+  }
+  if(sourceWords>=3){
+    // Use real, similarly shaped alternatives to make the answer depend on meaning.
+    const prompts={
+      KPM04:[['slip out of someone’s hands','pass from hand to hand','get into the right hands'],['выскользнуть у кого-то из рук','переходить из рук в руки','попасть в нужные руки']],
+      KPM05:[['help someone through a difficult period','look back on a difficult period','put off a difficult decision'],['помочь кому-то в трудный период','вспоминать трудный период','отложить трудное решение']],
+      KPM08:[['show someone around a place','ask someone to explain the process','go through the process alone'],['показать кому-то новое место','попросить объяснить этот процесс','пройти весь процесс самостоятельно']],
+      KPM11:[['prepare for a difficult period','help someone through a difficult period','avoid a difficult conversation'],['подготовиться к трудному периоду','помочь кому-то в трудный период','избежать трудного разговора']]
+    };
+    const catalogue=window.VOCABULARY_READY||[];
+    const card=(window.KOKORA_MOVEMENT_PHRASES||[]).find(w=>normalize(w.english)===normalize(v.word)&&normalize(w.russian)===normalize(v.translation));
+    for(const text of shuffle(prompts[card?.id]?.[en?0:1]||[]))append(text);
+    const rank=(text,boost)=>Math.abs(phraseWordCount(text)-sourceWords)*12+Math.abs(String(text).length-String(source).length)*.2-boost;
+    const candidate=(x,weight)=>{const text=en?x.word:x.translation;return {text,score:rank(text,weight)};};
+    if(pool.length<3){
+      const acceptableEnglish=new Set((card?.aliases||[]).map(normalize));
+      const isPhrase=x=>phraseWordCount(en?x.word:x.translation)>=3&&!matches(x);
+      const any=[...related.filter(isPhrase).map(x=>candidate(x,5)),
+        ...catalogue.map(x=>({word:x.english,translation:x.russian})).filter(isPhrase).map(x=>candidate(x,0))];
+      for(const row of shuffle(any).sort((a,b)=>a.score-b.score)){
+        if(en&&acceptableEnglish.has(normalize(row.text)))continue;
+        append(row.text);if(pool.length>=3)break;
+      }
+    }
+  }else{
+    const same=related.filter(x=>!matches(x)).map(x=>en?x.word:x.translation);
+    const irregular=shuffle(verbs).map(x=>en?x.inf:x.ru);
+    for(const text of shuffle(same.concat(irregular))){append(text);if(pool.length>=3)break;}
+  }
+  return [source,...pool.slice(0,3)];
+}
 function folderAchievementTarget(count){if(count<=5)return 4;if(count<=10)return 3;return 2}
 function folderPercent(folderId){
   if(folderId==='irregular')return percentFor(verbs);
@@ -850,7 +891,15 @@ function restoreLegacyPage(data){
     const body=document.getElementById('q-body');
     const oldQuestion=data.session.items[data.session.index], currentQuestion=restored.items[restored.index];
     const sameQuestion=(oldQuestion?.v?.id??oldQuestion?.v?.n)===(currentQuestion?.v?.id??currentQuestion?.v?.n);
-    if(sameQuestion)window.TrainingUI.restoreDraft(body,data.draft);
+    if(sameQuestion){
+      let draft=data.draft;
+      const source=currentQuestion.mode==='customRuToEn'?currentQuestion.v.word:currentQuestion.mode==='customEnToRu'?currentQuestion.v.translation:'';
+      if(!answered&&source&&phraseWordCount(source)>=3&&draft?.options?.some(option=>phraseWordCount(option.value)<3)){
+        // An unfinished question saved before phrase options were balanced should use the new choices.
+        const {options,selected,...other}=draft;draft=other;
+      }
+      window.TrainingUI.restoreDraft(body,draft);
+    }
     const field=document.activeElement;
     if(!answered&&body.contains(field)&&field.getAttribute('inputmode')==='none'&&document.readyState!=='complete'){
       // Initial hash navigation can clear focus after restoring the draft.
