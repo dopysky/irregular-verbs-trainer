@@ -22,3 +22,10 @@ assert.match(fs.readFileSync('app.js','utf8'),/'studyWord','verbForms','voiceSpe
 console.log('Voice queue is spaced, follows multiple choice, offers written fallback and preserves IDs.');
 assert.match(fs.readFileSync('app.js','utf8'),/mountEntry\(document.querySelector\('#dict-tools \.dictionary-training'\)\)/);
 assert.match(fs.readFileSync('mixed-voice-training.js','utf8'),/id='dictionary-voice-entry'/);
+const {recognitionTargets}=require('./mixed-voice-training');
+const {recognizes}=require('./mixed-voice-engine');
+assert.ok(recognizes('for see you',recognitionTargets('foresee')));
+assert.ok(recognizes('four see',recognitionTargets('foresee')));
+assert.ok(!recognizes('see you',recognitionTargets('foresee')));
+assert.ok(!recognizes('for sea',recognitionTargets('foresee')));
+assert.deepEqual(recognitionTargets('night'),['night']);

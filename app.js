@@ -783,7 +783,7 @@ function renderQFolder(playSpeech=true,preserveGradedChoice=false){
     const valid=()=>session===current&&!current.answered&&current.items[current.index]===q&&currentView==='quiz';
     window.KokoraVoiceTraining.mount({body:voiceBody,word:v.word,hintLevel:q.hintLevel||0,beforeStart:stopPronunciation,
       onCorrect:()=>{if(valid())checkFolderCurrent(false,true);},
-      onFallback:()=>{if(valid()){q.mode=q.voiceFallback||'customRuToEnWrite';q.hintLevel=0;saveWordSession();renderQFolder(false);}}
+      onFallback:mode=>{if(valid()){q.mode=mode==='write'?'customRuToEnWrite':(q.voiceFallback||'customRuToEnWrite');q.hintLevel=0;saveWordSession();renderQFolder(false);}}
     });
     window.PageState?.activate('legacy');positionMobileQuestion();return;
   }

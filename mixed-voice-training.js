@@ -19,7 +19,13 @@
     const chars=[...word], visible=Math.min(n,Math.max(1,chars.length-1));
     return chars.map((c,i)=>i<visible?c:'·').join(' ');
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={plan,mask};return;}
+  function recognitionTargets(word){
+    // The local decoder sometimes splits this compound into homophones.
+    // Preserve token boundaries; never accept arbitrary spelling distances.
+    const normalized=String(word).trim().toLowerCase();
+    return normalized==='foresee'?[word,'for see','fore see','four see']:[word];
+  }
+  if(typeof module!=='undefined'&&module.exports){module.exports={plan,mask,recognitionTargets};return;}
   const pref='kokora-mixed-voice-v1';
   let preference='unset', settings, active, rendered, enginePrepared=false;
   try {const saved=root.localStorage.getItem(pref);if(saved==='on'||saved==='off')preference=saved;}catch{}
@@ -141,7 +147,7 @@
     const showStatus=text=>{status.hidden=!text;status.textContent=text;};
     const showMic=(isActive=false)=>{mic.innerHTML=icon(isActive?'stop':'mic');mic.setAttribute('aria-pressed',String(isActive));const label=isActive?'Остановить запись':'Сказать ответ';mic.setAttribute('aria-label',label);mic.title=label;};
     const card={
-      onFallback:()=>{if(active===card&&!done)opts.onFallback();},
+      onFallback:mode=>{if(active===card&&!done)opts.onFallback(mode);},
       setReady:()=>{if(active===card&&!done){prepared=true;pending=false;showStatus('');showMic();}},
       setHint:n=>{const value=mask(word,n);hint.hidden=!value;hint.textContent=value;},
       finish:()=>{if(active!==card)return;done=true;engine()?.stop();mic.disabled=true;write.hidden=true;showStatus('');}
@@ -149,7 +155,7 @@
     const valid=()=>active===card&&!done&&body.contains(shell);
     active=card;showMic();card.setHint(opts.hintLevel);
     shell.append(hint,mic,status,write);body.replaceChildren(shell);
-    write.onclick=card.onFallback;
+    write.onclick=()=>card.onFallback('write');
     async function prepareSaved(){
       if(!valid()||pending)return;
       if(enginePrepared){card.setReady();return;}
@@ -169,7 +175,7 @@
       if(pending)return;
       if(!prepared){if(preference==='on')void prepareSaved();else panel('consent',card);return;}
       opts.beforeStart?.();
-      void engine().start(word,{
+      void engine().start(recognitionTargets(word),{
         onState:phase=>{
           if(!valid())return;
           starting=phase==='starting';listening=phase==='listening';
@@ -182,7 +188,7 @@
         onResult:(text,match)=>{
           if(!valid())return;
           if(match){card.finish();opts.onCorrect();}
-          else showStatus('Слышно: '+text);
+          else {showStatus('Слышно: '+text);write.hidden=false;}
         },
         onError:code=>{
           if(!valid())return;
