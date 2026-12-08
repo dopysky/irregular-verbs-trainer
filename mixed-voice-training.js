@@ -11,8 +11,52 @@
       return {...item,mode:'voiceSpeak',voiceFallback:item.mode};
     });
   }
-  function plan(items,{review=false}={}){
+  function planNewWords(items){
+    const intros=new Map(), firstChoices=new Map(), reserved=new Map();
+    items.forEach((q,i)=>{
+      const id=q.v.id;
+      if(q.mode==='studyWord'&&!intros.has(id))intros.set(id,i);
+      if(!intros.has(id)||!eligible(q))return;
+      if(!firstChoices.has(id))firstChoices.set(id,i);
+      else reserved.set(id,i);
+    });
+    if(!reserved.size)return null;
+    const take=new Set(reserved.values()), pending=new Set(reserved.keys());
+    const first=pending.values().next().value;
+    const output=[], chosen=new Map(), lastSeen=new Map();
+    let lastVoice=-3;
+    const appendVoice=id=>{
+      const item=items[reserved.get(id)];
+      lastVoice=output.length;lastSeen.set(id,lastVoice);pending.delete(id);
+      output.push({...item,mode:'voiceSpeak',voiceFallback:item.mode});
+    };
+    items.forEach((item,i)=>{
+      if(take.has(i))return;
+      const id=item.v.id;
+      if(firstChoices.get(id)===i){
+        chosen.set(id,output.length);
+        if(item.mode.endsWith('Write'))item={...item,mode:'customRuToEn'};
+      }
+      lastSeen.set(id,output.length);output.push(item);
+      if(id===first&&intros.get(id)===i){appendVoice(id);return;}
+      if(output.length-lastVoice<3)return;
+      const due=[...pending].find(key=>output.length-chosen.get(key)>=3&&output.length-lastSeen.get(key)>=3);
+      if(due)appendVoice(due);
+    });
+    pending.forEach(appendVoice);
+    // Bring back the first word once in longer sets, without clustering
+    // microphone cards or losing all of the first word's written practice.
+    const firstVoice=output.findIndex(q=>q.mode==='voiceSpeak'&&q.v.id===first);
+    for(let i=output.length-1;i>=firstVoice+8;i--){
+      const item=output[i];
+      if(item.v.id!==first||!eligible(item)||output.slice(i-2,i+3).some(q=>q.mode==='voiceSpeak'))continue;
+      output[i]={...item,mode:'voiceSpeak',voiceFallback:item.mode};break;
+    }
+    return output;
+  }
+  function plan(items,{review=false,newWords=false}={}){
     if(review)return planReview(items);
+    if(newWords){const ready=planNewWords(items);if(ready)return ready;}
     const fresh=new Set(items.filter(q=>q.mode==='studyWord').map(q=>q.v.id));
     const choice=new Map(), latest=new Map(), voice=new Map(), used=new Set();
     const firstTest=new Set(), output=[];

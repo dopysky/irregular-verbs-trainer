@@ -36,13 +36,13 @@ html=replaceOnce(html,'<body class="unified-site">','<body class="unified-site a
 html=html.replace('</head>','<link rel="stylesheet" href="account-test.css?v=6"></head>');
 html=html.replace('Прогресс сохраняется в этом браузере.','Прогресс сохраняется в аккаунте.');
 html=html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,src)=>'<script type="text/plain" data-account-src="'+({'app.js':'app-account-test.js','topics.js':'topics-account-test.js','page-state.js':'page-state-account-test.js'}[src]||src)+'"></script>');
-for(const [src,v] of [['mixed-voice-engine.js','2'],['mixed-voice-training.js','7']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+v+'"');
+for(const [src,v] of [['mixed-voice-engine.js','2'],['mixed-voice-training.js','8']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+v+'"');
 html=html.replace('data-account-src="spell-assist.js"','data-account-src="'+spellSrc+'"');
 html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboardSrc+'"');
 html=html.replace('data-account-src="to-be.js"','data-account-src="to-be.js?v=4"');
 html=html.replace('data-account-src="real-life-practice-v1.js"','data-account-src="real-life-practice-v1.js?v=5"');
 html=html.replace('data-account-src="practice-expansion.js"','data-account-src="practice-expansion.js?v=5"');
-html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.73"');
+html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.74"');
 html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.56"');
 html=html.replace('data-account-src="like-would-like.js"','data-account-src="like-would-like.js?v=4"');
 html=html.replace('data-account-src="present-continuous-now.js"','data-account-src="present-continuous-now.js?v=14"');

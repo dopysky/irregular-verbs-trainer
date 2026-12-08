@@ -62,3 +62,19 @@ assert.equal(plan(reviewBatch(['night']),{review:true}).filter(q=>q.mode==='voic
 assert.equal(plan(reviewBatch(['stay in','on purpose']),{review:true}).filter(q=>q.mode==='voiceSpeak').length,0,'phrases remain non-oral');
 assert.deepEqual(voicedReview.map(q=>q.v.id),dueBatch.map(q=>q.v.id),'review keeps the same cards and order');
 assert.match(fs.readFileSync('app.js','utf8'),/KokoraVoiceTraining\?\.plan\(items,\{review:true\}\)/);
+const beginners=['night','warm','rain','early','late','then'];
+const learning=beginners.flatMap(id=>[make(id,'studyWord'),make(id,'customRuToEnWrite')]).concat(reviewBatch(beginners));
+const newQueue=plan(learning,{newWords:true});
+assert.deepEqual(newQueue.slice(0,2).map(q=>[q.v.id,q.mode]),[['night','studyWord'],['night','voiceSpeak']]);
+assert.deepEqual(newQueue.map(q=>q.v.id).sort(),learning.map(q=>q.v.id).sort(),'retain all repetitions');
+for(const id of beginners.slice(1)){
+ const intro=newQueue.findIndex(q=>q.v.id===id&&q.mode==='studyWord');
+ const choice=newQueue.findIndex(q=>q.v.id===id&&q.mode==='customRuToEn');
+ const oral=newQueue.findIndex(q=>q.v.id===id&&q.mode==='voiceSpeak');
+ assert.ok(choice>intro&&oral-choice>=3,id+' must get a choice, then delayed speaking');
+}
+assert.ok(newQueue.filter(q=>q.v.id==='night'&&q.mode==='voiceSpeak').length>=2,'first word returns for spoken recall in a long batch');
+const justOne=[make('night','studyWord'),...reviewBatch(['night'])];
+assert.equal(plan(justOne,{newWords:true})[1].mode,'voiceSpeak','voice appears even in a one-word folder');
+const withPhrases=[make('on purpose','studyWord'),...reviewBatch(['on purpose'])];
+assert.ok(plan(withPhrases,{newWords:true}).every(q=>q.mode!=='voiceSpeak'));

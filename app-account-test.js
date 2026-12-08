@@ -745,7 +745,10 @@ function startFolderTraining(mix=false, folderId=selectedFolder, reviewWeak=fals
     const categories=window.VocabularyCategories;
     const phrases=categories?.topicPhraseParent?.(state,selectedFolder)||selectedFolder===categories?.readyPhraseFolderId?.(state);
     if(!formsTraining&&!phrases&&!retryIds){
-      if(!reviewWeak)items=window.KokoraVoiceTraining?.plan(items)||items;
+      if(!reviewWeak){
+        if(window.KokoraVoiceTraining?.enabledForReview?.())items=window.KokoraVoiceTraining?.plan(items,{newWords:true})||items;
+        else items=window.KokoraVoiceTraining?.plan(items)||items;
+      }
       else if(window.KokoraVoiceTraining?.enabledForReview?.())items=window.KokoraVoiceTraining?.plan(items,{review:true})||items;
     }
     session={items,index:0,score:0,kind:retryIds?'folder-retry':reviewWeak?'folder-review':'folder',wordStudy:true,semanticFormsV1:String(selectedFolder).startsWith('meaning-'),group:selectedGroup,answered:false,folder:true,returnTo:'dictionary',folderId:selectedFolder,startedPercent:folderPercent(selectedFolder),initialCount:base.length,initialIds:base.map(v=>v.id),completedIds:new Set()};
