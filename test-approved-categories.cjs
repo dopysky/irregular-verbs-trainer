@@ -63,11 +63,11 @@ const managedActions=Object.entries(regression.customFolders).filter(([,f])=>f.m
 assert.equal(managedActions.length,1);
 assert.equal(managedActions[0][1].name,actions);
 assert(managedActions[0][1].words.some(w=>w.id===legacyAction.id));
-assert(managedActions[0][1].words.some(w=>w.id==='vocabulary_VOC0362'));
+assert(Object.values(regression.customFolders).some(f=>f.sourceBlock==='Общение и отношения'&&f.words.some(w=>w.id==='vocabulary_VOC0362')));
 assert.equal(regression.wordStudyV1.sessions.legacyAction,running,'the effective folder keeps its active session');
 assert.equal(regression.customFolders.userAction.words[0].id,'other','leave same-named personal folders alone');
 assert.equal(JSON.stringify(regression.customStats),stableStats);
-assert.equal(Object.values(fresh.customFolders).filter(f=>f.managed&&/действия$/i.test(f.name)&&f.words.length).length,1);
+assert.equal(Object.values(fresh.customFolders).filter(f=>f.managed&&/действия$/i.test(f.name)&&f.words.length).length,0);
 assert(!Object.values(fresh.customFolders).some(f=>/неопредел[её]нные слова/i.test(f.name)));
 const afterRegression=JSON.stringify(regression);
 categories.apply(regression);assert.equal(JSON.stringify(regression),afterRegression,'focused migrations are repeatable');
@@ -126,7 +126,7 @@ assert.deepEqual(categories.reconcileSavedSession(retiredState,retiredSnapshot).
 assert(retiredState.customFolders.my.words.some(w=>w.id==='my-saved-word'));
 assert(retiredState.customFolders.personal.words.some(w=>w.id==='separate'));
 assert(Object.values(retiredState.customFolders).find(f=>f.words.some(w=>w.id===retiredWords[0].id)).name==='Количество и сравнение');
-assert(Object.values(retiredState.customFolders).find(f=>f.words.some(w=>w.id===retiredWords[1].id)).name==='Общие действия');
+assert(Object.values(retiredState.customFolders).find(f=>f.words.some(w=>w.id===retiredWords[1].id)).name==='Описание вещей и мест');
 const travelWords=Object.values(fresh.customFolders).find(f=>f.name==='Путешествия').words;
 assert.equal(travelWords.length,24);
 assert.equal(new Set(travelWords.map(w=>w.word)).size,24);

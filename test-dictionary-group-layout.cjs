@@ -13,7 +13,7 @@ assert.equal(group.groupId({name:'Дом и быт',managed:false}),null);
 assert.equal(cat.mapping.vocabulary_VOC0379,'Качества человека');
 assert.equal(cat.mapping.vocabulary_VOC0092,'Характер и поведение');
 assert.equal(cat.mapping.verb_vocabulary_40,'Действия с вещами');
-assert.equal(cat.mapping.verb_vocabulary_140,'Общие действия');
+assert.equal(cat.mapping.verb_vocabulary_140,'События и обстоятельства');
 assert.equal(cat.mapping.vocabulary_VOC0173,'Предлоги');
 // Validate existing IDs, all personal records, progress and an in-flight queue exactly.
 const personal={id:'w_my_learning',word:'brisk',translation:'бодрый',personalVocab:true};
@@ -38,7 +38,7 @@ assert.equal(JSON.stringify(state.wordStudyV1),sessions);
 delete state.wordStudyV1.sessions.actions;
 cat.apply(state);
 assert.equal(membership('verb_vocabulary_40'),'Действия с вещами');
-assert.equal(membership('verb_vocabulary_140'),'Общие действия');
+assert.equal(membership('verb_vocabulary_140'),'События и обстоятельства');
 assert.deepEqual(all(),before);
 assert.equal(cat.apply(state),false);
 const fresh={myWordsFolder:'my',customFolders:{my:{name:'Мои слова',words:[]}}};
@@ -62,4 +62,9 @@ assert.deepEqual(resolve('verb_vocabulary_97'),['Природа и окружа�
 assert.equal(verbs.find(v=>v.n===66).ru,'уходить, оставлять');
 assert.equal(cat.dictionaryVerbTranslation(verbs.find(v=>v.n===66)),'уходить');
 assert.equal(group.groupId({managed:true,sourceBlock:'Порядок событий'}),'speech');
-assert.match(fs.readFileSync('dictionary-groups.css','utf8'),/@media\(max-width:720px\)\s*\{\s*#folders \.dictionary-group-items\{grid-template-columns:1fr/);
+const styles=fs.readFileSync('dictionary-groups.css','utf8');
+assert.match(styles,/#folders \.dictionary-group-items\{display:grid;grid-template-columns:minmax\(0,1fr\)/,'opened groups are always one column, even if a phone requests the desktop site');
+assert.equal(cat.mapping.verb_vocabulary_86,'Описание вещей и мест');
+assert.equal(cat.mapping.vocabulary_VOC0431,'Качества человека');
+assert.ok(![...Object.values(fresh.customFolders)].some(f=>['Общие действия','Свойства и описание'].includes(f.sourceBlock)&&f.words.length),'old shared folders are empty in a clean account');
+assert.match(fs.readFileSync('app.js','utf8'),/Все готовые фразы/);

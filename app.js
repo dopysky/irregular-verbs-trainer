@@ -446,8 +446,13 @@ function renderDictionaryGroups(folders,custom,card){
     return '<details class="dictionary-group" data-group="'+id+'"'+(show?' open':'')+'><summary><span class="dictionary-group-arrow" aria-hidden="true"></span><span>'+htmlEscape(name)+'</span><span class="dictionary-group-count" aria-hidden="true">'+members.length+'</span></summary><div class="dictionary-group-items">'+members.map(card).join('')+'</div></details>';
   });
   const primary=loose.filter(f=>f.system);
-  const extra=loose.filter(f=>!f.system);
-  grid.innerHTML=[...primary.map(card),...shelves,...extra.map(card)].join('');
+  const phraseId=window.VocabularyCategories?.readyPhraseFolderId?.(state);
+  const phrases=loose.find(f=>f.id===phraseId);
+  const personalFolders=loose.filter(f=>!f.system&&f.id!==phraseId&&!custom[f.id]?.managed);
+  const extra=loose.filter(f=>!f.system&&f.id!==phraseId&&custom[f.id]?.managed);
+  const older=extra.length?'<details class="dictionary-group" data-group="saved"'+(opened.has('saved')||extra.some(f=>f.id===selectedFolder)?' open':'')+'><summary><span class="dictionary-group-arrow" aria-hidden="true"></span><span>Сохранённые папки</span></summary><div class="dictionary-group-items">'+extra.map(card).join('')+'</div></details>':'';
+  const phraseLink=phrases?'<button type="button" class="dictionary-phrases-entry" data-folder-card="'+htmlEscape(phrases.id)+'">Все готовые фразы</button>':'';
+  grid.innerHTML=[...primary.map(card),...shelves,...personalFolders.map(card),older,phraseLink].join('');
 }
 function renderDictionary(){
   document.getElementById('dict-save-result').hidden=true;

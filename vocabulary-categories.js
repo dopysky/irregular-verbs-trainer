@@ -514,6 +514,27 @@
   for(const [category,ids] of Object.entries(taxonomyPlacements))for(const id of ids){
     mapping[(typeof id==='number'?'verb_vocabulary_':'vocabulary_')+id]=category;
   }
+  // The old catch-all folders are kept compatible for saved personal records.
+  // Assign only these previously reviewed built-in senses.
+  const finalPlacements={
+    'Место и направление':['VOC0140'],
+    'Вещи и предметы':['VOC0225'],
+    'Общение и отношения':['VOC0362','VOC0311'],
+    'Действия с вещами':[10,22,70,87,108,133,143],
+    'Характер и поведение':[5,39,55,93,116,141],
+    'Мысли и решения':[28,79,135,138,'VOC0066','VOC0190','VOC0218','VOC0318','VOC0322','VOC0324','VOC0387','VOC0410','VOC0411'],
+    'Описание вещей и мест':[53,86,101,115,'VOC0005','VOC0206','VOC0263','VOC0274','VOC0327','VOC0434'],
+    'Здоровье и самочувствие':[107],
+    'Отдых и увлечения':[132],
+    'События и обстоятельства':[110,140],
+    'Работа и профессии':[149],
+    'Качества человека':['VOC0004','VOC0431'],
+    'Количество и сравнение':['VOC0024','VOC0300','VOC0329','VOC0355'],
+    'Одежда и аксессуары':['VOC0270'],
+  };
+  for(const [category,ids] of Object.entries(finalPlacements))for(const id of ids){
+    mapping[(typeof id==='number'?'verb_vocabulary_':'vocabulary_')+id]=category;
+  }
   const Import=typeof module!=='undefined'&&module.exports?require('./vocabulary-import'):root.VocabularyImport;
   const actions='Общие действия', legacyFeelings='Чувства и характер';
   const retiredCategories=new Set(['Для обсуждения','Восприятие и чувства']);
