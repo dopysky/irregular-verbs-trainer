@@ -10,7 +10,7 @@ const page=fs.readFileSync('voice-time-pilot.html','utf8');
 assert.match(page,/id="dont-know"[^>]*>Не знаю/);
 assert.match(page,/id="hint"[^>]*>Подсказка/);
 assert.doesNotMatch(page,/Другое слово|Показать слово/);
-assert.match(fs.readFileSync('app.js','utf8'),/custom\[title.id\]\?\.managed.*Время и частота/);
+assert.ok(!fs.readFileSync('app.js','utf8').includes('train-folder-voice'),'old pilot remains directly reachable but not a parallel dictionary mode');
 const window={};
 for(const file of ['vocabulary-data.js','vocabulary-categories.js'])require('node:vm').runInNewContext(fs.readFileSync(file,'utf8'),{window});
 for(const [ru,en] of pilotWords){
