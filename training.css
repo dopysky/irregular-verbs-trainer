@@ -153,3 +153,6 @@ html[data-theme="dark"] .unified-site #folders .folder-card:nth-child(even){back
  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--turn))}
 }
 @media(prefers-reduced-motion:reduce){.kokora-confetti{display:none;animation:none}}
+
+/* Never leave general navigation under the controls of an active exercise. */
+.unified-site>.wrap>:is(#quiz,#cards,#practice):not(.hidden)~.footer-note{display:none}
