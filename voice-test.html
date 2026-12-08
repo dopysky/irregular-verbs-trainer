@@ -36,10 +36,11 @@ details{font-size:.9rem;color:var(--muted);margin:.75rem auto 0}summary{cursor:p
 <div class="actions">
 <button type="button" id="sample" hidden>🔊 Послушать пример</button>
 <button type="button" class="primary" id="microphone" aria-pressed="false">🎙 Сказать ответ</button>
+<button type="button" id="dictate">Микрофон клавиатуры</button>
 </div>
 <p id="status" class="status" aria-live="polite" aria-atomic="true"></p>
 <audio id="recording" controls preload="none" aria-label="Твоя запись" hidden></audio>
-<details id="typing"><summary>Ответить текстом</summary><form id="form"><input id="answer" lang="en" aria-label="Ответ по-английски" placeholder="Ответ по-английски" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Проверить</button></form></details>
+<details id="typing"><summary>Ответить текстом</summary><p id="dictation-tip" class="hint" hidden>Если у клавиатуры есть значок микрофона, переключи её на английский и нажми на него. Потом нажми «Проверить».</p><form id="form"><input id="answer" lang="en" aria-label="Ответ по-английски" placeholder="Ответ по-английски" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Проверить</button></form></details>
 <p id="hint" class="hint"></p>
 </section>
 <footer><p>Микрофон включается только по кнопке. В режиме «Скажи по-английски» браузер может отправлять звук своему сервису распознавания. Kokora не получает и не хранит запись.</p><p>Запись в режиме «Произнеси слово» остаётся на устройстве до смены слова или закрытия страницы.</p></footer>
@@ -74,8 +75,10 @@ function checkAnswer(results,spoken){
 function message(text='',tone=''){status.textContent=text;status.dataset.tone=tone;}
 function setMic(){
  mic.setAttribute('aria-pressed',String(Boolean(capture&&capture.phase==='on')));
- mic.disabled=(mode==='recall'?!recognizer():!canRecord())||Boolean(capture&&capture.phase==='pending');
- mic.textContent=capture?(capture.phase==='pending'?'Подключаю микрофон…':'■ Стоп'):(mode==='recall'?'🎙 Сказать ответ':'🎙 Записать себя');
+ mic.disabled=(mode==='recall'?!recognizer():!canRecord())||Boolean(capture&&capture.phase!=='on');
+ mic.textContent=capture?(capture.phase==='pending'?'Подключаю микрофон…':capture.phase==='closing'?'Завершаю…':'■ Стоп'):(mode==='recall'?'🎙 Сказать ответ':'🎙 Записать себя');
+ $('dictate').hidden=mode!=='recall';
+ $('dictate').disabled=Boolean(capture);
  $('sample').disabled=Boolean(capture)||!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function';
 }
 function dropAudio(){audio.pause();audio.removeAttribute('src');audio.hidden=true;if(url){URL.revokeObjectURL(url);url='';}}
@@ -83,7 +86,7 @@ function cancelSample(){sampleId++;sampleVoice=null;try{if(window.speechSynthesi
 function stopTrack(stream){stream?.getTracks?.().forEach(track=>track.stop());}
 function reset(){
  generation++; cancelSample();const old=capture;capture=null;
- if(old){clearTimeout(old.timer);try{old.recognition?.abort();}catch{}try{if(old.recorder?.state==='recording')old.recorder.stop();}catch{}stopTrack(old.stream);}
+ if(old){clearTimeout(old.timer);clearTimeout(old.readyTimer);try{old.recognition?.abort();}catch{}try{if(old.recorder?.state==='recording')old.recorder.stop();}catch{}stopTrack(old.stream);}
  dropAudio();
 }
 function render(){
@@ -94,37 +97,62 @@ function render(){
  $('instruction').textContent=mode==='recall'?'Назови это слово на английском':'Произнеси английское слово';
  $('word').textContent=mode==='recall'?card.ru:card.en;
  $('word').lang=mode==='recall'?'ru':'en';
- $('answer').value='';typing.hidden=mode!=='recall';typing.open=mode==='recall'&&!hasSpeech;
+ $('answer').value='';$('dictation-tip').hidden=true;typing.hidden=mode!=='recall';typing.open=mode==='recall'&&!hasSpeech;
  $('sample').hidden=mode!=='sound';
  $('hint').textContent=mode==='recall'?(hasSpeech?'Проверяем, какое слово распознал браузер, а не твой акцент.':'В этом браузере нет распознавания. Можно ответить текстом.'):(canRecord()?'Послушай пример, запиши себя и сравни. Этот режим пока без оценки звуков.':'В этом браузере недоступна запись. Можно послушать пример.');
  message();setMic();
 }
-function finish(op){if(capture!==op)return false;clearTimeout(op.timer);capture=null;stopTrack(op.stream);setMic();return true;}
+function finish(op){if(capture!==op)return false;clearTimeout(op.timer);clearTimeout(op.readyTimer);capture=null;stopTrack(op.stream);setMic();return true;}
 function stop(op){
  if(capture!==op||op.phase!=='on'||op.stopping)return;
  op.stopping=true;
+ if(op.recognition){op.phase='closing';setMic();}
  try{if(op.recognition)op.recognition.stop();else if(op.recorder?.state==='recording')op.recorder.stop();}
  catch{if(finish(op))message('Запись прервалась. Попробуй ещё раз.','warn');return;}
- clearTimeout(op.timer);op.timer=setTimeout(()=>{if(!finish(op))return;try{op.recognition?.abort();}catch{}message('Результат не пришёл. Попробуй ещё раз.','warn');},3500);
+ if(capture!==op)return;
+ clearTimeout(op.timer);op.timer=setTimeout(()=>{
+  if(!finish(op))return;try{op.recognition?.abort();}catch{}
+  if(op.recognition&&!op.received)recognitionNotice('Браузер не вернул ответ.');
+  else if(!op.recognition)message('Результат записи не пришёл. Попробуй ещё раз.','warn');
+ },op.recognition?1000:3500);
+}
+function recognitionNotice(problem){
+ typing.open=true;$('dictation-tip').hidden=false;
+ message(problem+' Можно воспользоваться микрофоном клавиатуры или написать ответ.','warn');
 }
 function startRecognition(){
  const Engine=recognizer();if(!Engine){typing.open=true;return;}
- const op={generation:++generation,phase:'on',mode};capture=op;setMic();
+ const op={generation:++generation,phase:'pending',mode};capture=op;setMic();message('Подключаю микрофон…');
  try{
   const speech=new Engine();op.recognition=speech;speech.lang='en-US';speech.continuous=false;speech.interimResults=false;speech.maxAlternatives=3;
+  function active(){
+   if(capture!==op||op.phase!=='pending')return;
+   clearTimeout(op.readyTimer);op.phase='on';setMic();message('Слушаю…');
+   op.timer=setTimeout(()=>stop(op),5000);
+  }
+  speech.onstart=active;speech.onaudiostart=active;
+  speech.onspeechend=()=>{if(capture===op&&op.phase==='on')stop(op);};
   speech.onresult=e=>{
-   if(capture!==op||op.generation!==generation)return;
+   if(capture!==op||op.generation!==generation||op.received)return;
    const output=e.results[e.resultIndex??0];op.received=true;
-   if(finish(op))checkAnswer(Array.from(output||[],item=>item.transcript),true);
+   // Show the answer immediately but allow another tap only after ending this microphone session.
+   checkAnswer(Array.from(output||[],item=>item.transcript),true);
+   clearTimeout(op.readyTimer);clearTimeout(op.timer);op.phase='closing';setMic();
+   op.timer=setTimeout(()=>{if(finish(op))try{speech.abort();}catch{}},800);
   };
   speech.onerror=e=>{
-   if(!finish(op))return;typing.open=true;
-   const problem=['not-allowed','service-not-allowed','audio-capture'].includes(e.error)?'Распознавание не получило доступ к микрофону.':e.error==='network'?'Сервис распознавания сейчас недоступен.':e.error==='no-speech'?'Не расслышала ответ.':'Распознавание не запустилось.';
-   message(problem+' Можно повторить или ответить текстом.','warn');
+   if(!finish(op)||op.received)return;
+   const problem=['not-allowed','service-not-allowed','audio-capture'].includes(e.error)?'Распознавание не получило доступ к микрофону.':e.error==='network'?'Сервис распознавания сейчас недоступен.':e.error==='no-speech'?'Не расслышала ответ.':'Браузер прервал распознавание.';
+   recognitionNotice(problem);
   };
-  speech.onend=()=>{if(finish(op)&&!op.received){typing.open=true;message('Не расслышала ответ. Можно повторить или ответить текстом.','warn');}};
-  speech.start();message('Слушаю…');op.timer=setTimeout(()=>stop(op),8000);
- }catch{if(finish(op)){typing.open=true;message('Не удалось запустить распознавание. Можно ответить текстом.','warn');}}
+  speech.onend=()=>{if(finish(op)&&!op.received)recognitionNotice('Не расслышала ответ.');};
+  op.readyTimer=setTimeout(()=>{
+   if(!finish(op))return;
+   try{speech.abort();}catch{}
+   recognitionNotice('Микрофон веб-распознавания не запустился.');
+  },3500);
+  speech.start();
+ }catch{if(finish(op))recognitionNotice('Не удалось запустить распознавание.');}
 }
 async function startRecording(){
  if(!canRecord())return;
@@ -150,6 +178,7 @@ function switchMode(next){if(mode===next)return;reset();mode=next;render();}
 $('recall-mode').onclick=()=>switchMode('recall');$('sound-mode').onclick=()=>switchMode('sound');
 $('next').onclick=()=>{reset();index=(index+1)%cards.length;render();};
 mic.onclick=()=>{if(capture){stop(capture);return;}if(mode==='recall')startRecognition();else startRecording();};
+$('dictate').onclick=()=>{typing.open=true;$('dictation-tip').hidden=false;$('answer').focus({preventScroll:true});};
 $('form').onsubmit=e=>{e.preventDefault();if(capture)reset();checkAnswer([$('answer').value],false);};
 $('sample').onclick=()=>{
  if(capture||!window.speechSynthesis)return;

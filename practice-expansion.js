@@ -245,3 +245,47 @@
     if (!topic.exercises.some(item=>item.id===exercise.id)) topic.exercises.push(exercise);
   }
 })();
+
+/* Comparable distractors for the existing grammar choices, without changing
+   prompts, accepted answers, or exercise IDs. Apply after all grammar banks. */
+(() => {
+  const betterChoices = {
+    'new-place-03': [['between','among','beside'],{'beside':'Beside — «возле», а не «между» двумя местами.'}],
+    'extra-context-prepositions-place-03': [['between','beside','among'],{'between':'Between выделяет конкретные объекты, а здесь красный цветок находится среди группы.','beside':'Beside значит «рядом с», а не «среди».'}],
+    'practice-extra-01-place-07': [['in','on','at'],{'on':'On указывало бы на поверхность автомата, а мы ждём у него.'}],
+    'practice-extra-01-place-10': [['in','into','near'],{'near':'Near — «рядом», а собака уже внутри палатки.'}],
+    'time-context-04': [['on time','in time','ahead of time'],{'in time':'In time — «успеть», пока не поздно. Здесь говорится о расписании.','ahead of time':'Ahead of time — раньше назначенного времени, а не точно по расписанию.'}],
+    'time-mix-10': [['by then','until then','after that'],{'after that':'After that — после этого, а закончить нужно к началу урока.'}],
+    'time-mix-11': [['by then','until then','after that'],{'after that':'After that — после прихода Маши, а ждём до её прихода.'}],
+    'practice-extra-01-time-14': [['since 1 March','on 1 March','until 1 March'],{'on 1 March':'On называет день события, а здесь речь о начале периода.','until 1 March':'Until указывает конец периода, а не начало.'}],
+    'extra-context-comparison-02': [['the more difficult','the most difficult','the least difficult'],{'the more difficult':'Сравнительная форма сопоставляет два варианта. Здесь выбираем один предмет из всех.','the least difficult':'Это «наименее сложный», а в задании — «самый сложный».'}],
+    'extra-context-comparison-03': [['the brightest','the least bright','the most colorful'],{'the most colorful':'Это «самая красочная». В задании сравниваем, насколько комнаты светлые.'}],
+    'like-would-like-5': [['Would you like','Do you like','Would I like'],{'Do you like':'Это вопрос о вкусах вообще, а не предложение кофе.','Would I like':'С I говорящий спрашивал бы о своём желании, а не о желании собеседника.'}],
+    'practice-extra-01-like-15': [['Do you like','Would I like','Would you like'],{'Do you like':'Это вопрос о вкусах, а не предложение пледа.','Would I like':'С I вопрос был бы о желании говорящего, а плед предлагают собеседнику.'}],
+    'practice-extra-01-like-22': [['don’t','wouldn’t','didn’t'],{'don’t':'Don’t like — «не нравится вообще», а не «не хотелось бы».','didn’t':'Didn’t относит фразу к прошлому, а здесь «не хотелось бы».'}],
+    'present-continuous-now-C01': [['am eating','is eating','are eating'],{'are eating':'С I ставим am, а не are.'}],
+    'extra-context-present-continuous-now-05': [['you are speaking','are you speaking','is you speaking'],{'is you speaking':'С you ставим are, не is.'}],
+    'future-will-going-to-F03': [['Will','Does','Are'],{'Does':'С they не ставят does. Здесь вопрос о будущем: Will they arrive?','Are':'После are нельзя сразу поставить arrive. Здесь вопрос о будущем с Will.'}],
+    'future-will-going-to-F24': [['am going to','is going to','am going'],{'is going to':'С I нужна форма am, а не is.','am going':'Перед study нужна полная конструкция am going to.'}],
+    'future-will-going-to-F25': [['is going','are going to','is going to'],{'is going':'Перед rain нужно to: is going to rain.','are going to':'С it нужна форма is, а не are.'}],
+    'future-will-going-to-F29': [['is going to','are going to','am going to'],{'am going to':'С they нужна форма are, а не am.'}],
+    'future-will-going-to-F30': [['is going to','is going','are going to'],{'is going':'Перед break нужно to: is going to break.'}],
+    'practice-extra-01-future-12': [['am not','are not','is not'],{'are not':'В ответе с I используем am, а не are.','is not':'В ответе с I используем am, а не is.'}],
+    'practice-extra-01-future-17': [['is going to','are going to','is going'],{'are going to':'Нина — один человек. Нужна форма is, а не are.','is going':'Перед paint нужно to: is going to paint.'}],
+    'practice-extra-01-future-22': [['is going to','are going to','is going'],{'is going':'Перед fall нужно to: is going to fall.'}],
+    'there-is-there-are-C13': [['The dog','A dog'],{'A dog':'A dog знакомит с новой собакой. Здесь говорим о той, которую уже назвали.'}],
+    'practice-extra-01-there-11': [['some','no','a little'],{'a little':'A little — немного сахара, а здесь сказано, что кофе без сахара.'}],
+    'practice-extra-01-move-12': [['down','up','off'],{'off':'Off не означает «снизились» в этой фразе. Went down — «стали ниже».'}],
+    'practice-extra-01-move-13': [['down','up','back'],{'back':'Back — обратно. Здесь важно направление: с первого этажа на пятый, то есть вверх.'}],
+    'practice-extra-01-move-20': [['across','along','around'],{'around':'Around — вокруг. Здесь огни стоят вдоль дорожки.'}]
+  };
+  for (const topic of window.TRAINING_TOPICS) for (const q of topic.exercises) {
+    const row=betterChoices[q.id];
+    if (!row) continue;
+    const [options,feedback]=row;
+    if (!options.includes(q.answer)) throw new Error('Missing answer in revised choice: '+q.id);
+    const previous=q.choice_feedback || {};
+    q.options=options;
+    q.choice_feedback=Object.fromEntries(options.filter(x=>x!==q.answer).map(x=>[x,feedback[x]||previous[x]||q.feedback_explanation]));
+  }
+})();

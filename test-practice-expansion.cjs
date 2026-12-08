@@ -7,7 +7,7 @@ const active=[
   'present-continuous-now.js','future-will-going-to.js','there-is-there-are.js',
   'prepositions-of-movement-new.js','to-be.js','lesson-context-extension.js','real-life-practice-v1.js',
 ];
-const target='practice-expansion.js?v=3';
+const target='practice-expansion.js?v=4';
 const layouts=[
   ['index.html',/<script src="([^"]+)"><\/script>/g,/^topics\.js\?/],
   ['account.html',/data-account-src="([^"]+)"/g,/^topics-account-test\.js\?/],
@@ -48,7 +48,13 @@ for(const [layout,regex,ui] of layouts){
   const counts={};
   for(const [index,[id,questions]] of after.entries()){
     const prior=before[index][1];
-    assert.deepEqual(questions.slice(0,prior.length),prior,layout+': preserve every existing question in '+id);
+    const withoutChoicePresentation=q=>{
+      if(!q.options?.length || !(q.available_modes||[q.mode]).includes('choice')) return q;
+      const {options,choice_feedback,...content}=q;
+      return content;
+    };
+    assert.deepEqual(questions.slice(0,prior.length).map(withoutChoicePresentation),
+      prior.map(withoutChoicePresentation), layout+': preserve every existing question aside from distractors in '+id);
     const added=questions.slice(prior.length);
     counts[id]=added.length;
     const topic=items.find(t=>t.id===id);

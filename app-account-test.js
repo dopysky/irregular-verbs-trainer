@@ -35,7 +35,37 @@ function verbCountLabel(n){return `${n} ${pluralizeRu(n,'глагол','глаг
 function accepted(user,correct){const sl=s=>s.replace(/\s*\/\s*/g,'/'),u=sl(normalize(user)),c=String(correct);return sl(normalize(c))===u||c.split('/').some(x=>normalize(x)===u)}
 function ruTokens(s){return String(s||'').split(/[,;]/).map(normalize).filter(Boolean)}
 function sameMeaning(a,b){const t=ruTokens(b.ru);return ruTokens(a.ru).some(x=>t.includes(x))}
-function pickOthers(v){return shuffle(verbs.filter(x=>x.n!==v.n&&!sameMeaning(x,v)))}
+function pickOthers(v,kind='meaning'){
+  const group=window.VerbVocabulary?.categoryFor?.(v);
+  const family=verb=>[accepted(verb.inf,verb.past),accepted(verb.inf,verb.part),accepted(String(verb.past).split('/')[0],verb.part)];
+  const shape=family(v),key=normalize(v.inf),ipa=normalize(v.ipa);
+  const soundsSimilar=x=>{
+    const a=normalize(x.inf);
+    const fromEnds=(a,b,i)=>Number(a.slice(0,i)===b.slice(0,i))+Number(a.slice(-i)===b.slice(-i));
+    const sound=normalize(x.ipa);
+    const phonetic=kind==='listen'&&ipa&&sound?(fromEnds(ipa,sound,1)+2*fromEnds(ipa,sound,2))*1.5:0;
+    return phonetic+fromEnds(a,key,1)+2*fromEnds(a,key,2)+3*fromEnds(a,key,3)-Math.abs(a.length-key.length)*.8;
+  };
+  const similarity=x=>{
+    const sameGroup=group&&group!=='Действия'&&window.VerbVocabulary?.categoryFor?.(x)===group;
+    const sameForms=family(x).reduce((n,item,i)=>n+Number(item===shape[i]),0);
+    if(kind==='listen')return 3*soundsSimilar(x)+sameForms*.25;
+    return Number(Boolean(sameGroup))*8+(kind==='forms'?sameForms*1.6:sameForms*.15)+soundsSimilar(x)*.25
+      -Math.abs(phraseWordCount(x.ru)-phraseWordCount(v.ru))*.7;
+  };
+  const alternatives=shuffle(verbs.filter(x=>x.n!==v.n&&normalize(x.inf)!==key&&!sameMeaning(x,v)&&
+    (kind!=='listen'||!ipa||normalize(x.ipa)!==ipa)))
+    .map(x=>({x,score:similarity(x)})).sort((a,b)=>b.score-a.score);
+  const current={word:v.inf,translation:v.ru,verbNumber:v.n},seen=new Set(),result=[];
+  for(const {x} of alternatives){
+    const option=kind==='meaning-ru'?normalize(x.ru):normalize(x.inf);
+    const other={word:x.inf,translation:x.ru,verbNumber:x.n};
+    if(seen.has(option)||(kind!=='listen'&&(acceptsWordMeaning(current,x.ru)||acceptsWordMeaning(other,v.ru))))continue;
+    seen.add(option);result.push(x);
+    if(result.length===3)break;
+  }
+  return result;
+}
 function acceptsInf(v,val){const t=normalize(val);return normalize(v.inf)===t||verbs.some(x=>sameMeaning(x,v)&&normalize(x.inf)===t)}
 function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 function groupMeta(n=selectedGroup){const idx=typeof n==='number'?n-1:LEARNING_GROUPS.findIndex(g=>String(g.id)===String(n));return LEARNING_GROUPS[idx]||LEARNING_GROUPS[0]}
@@ -154,10 +184,10 @@ function clozePattern(word,base=''){const w=String(word||'').split('/')[0].trim(
 function clozeTask(v,form){const target=form==='past'?v.past:v.part;return `<div class="translation-word cloze-pattern">${clozePattern(target,v.inf)}</div><div class="single-answer compact-answer"><input id="ans-cloze" autocomplete="off" spellcheck="false" aria-label="Ответ"></div>`}
 function optionSet(correct,others){const seen=new Set();const all=[correct,...others].filter(x=>{const k=normalize(x);if(seen.has(k))return false;seen.add(k);return true});const target=normalize(correct);return shuffle(all).map(x=>`<button class="option" data-option="${htmlEscape(x)}" data-correct="${normalize(x)===target?'1':'0'}">${htmlEscape(x)}</button>`).join('')}
 function htmlEscape(s){return String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
-function translationRuToEn(v){const others=pickOthers(v).slice(0,3).map(x=>`${x.inf} — ${x.past} — ${x.part}`);return `<div class="option-list">${optionSet(`${v.inf} — ${v.past} — ${v.part}`,others)}</div>`}
-function translationRuToEnWord(v){const others=pickOthers(v).slice(0,3).map(x=>x.inf);return `<div class="option-list">${optionSet(v.inf,others)}</div>`}
-function translationEnToRu(v){const others=pickOthers(v).slice(0,3).map(x=>x.ru);return `<div class="option-list">${optionSet(v.ru,others)}</div>`}
-function listenTask(v){const others=pickOthers(v).slice(0,3).map(x=>x.inf);return `<div class="listen-box"><button class="icon-btn listen-play" id="listen-play" title="Прослушать" aria-label="Прослушать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><div class="option-list">${optionSet(v.inf,others)}</div></div>`}
+function translationRuToEn(v){const others=pickOthers(v,'forms').map(x=>`${x.inf} — ${x.past} — ${x.part}`);return `<div class="option-list">${optionSet(`${v.inf} — ${v.past} — ${v.part}`,others)}</div>`}
+function translationRuToEnWord(v){const others=pickOthers(v).map(x=>x.inf);return `<div class="option-list">${optionSet(v.inf,others)}</div>`}
+function translationEnToRu(v){const others=pickOthers(v,'meaning-ru').map(x=>x.ru);return `<div class="option-list">${optionSet(v.ru,others)}</div>`}
+function listenTask(v){const others=pickOthers(v,'listen').map(x=>x.inf);return `<div class="listen-box"><button class="icon-btn listen-play" id="listen-play" title="Прослушать" aria-label="Прослушать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><div class="option-list">${optionSet(v.inf,others)}</div></div>`}
 function currentAnswers(){const q=session.items[session.index];if(q.mode==='write'||q.mode==='verbForms')return {v2:document.getElementById('ans-v2').value,v3:document.getElementById('ans-v3').value};if(q.mode==='letters'||q.mode==='customLetters')return {letters:document.getElementById('letter-answer')?.value||''};if(q.mode==='cloze')return {cloze:document.getElementById('ans-cloze')?.value||''};if(['ruToEnWrite','enToRuWrite','customRuToEnWrite','customEnToRuWrite'].includes(q.mode))return {folder:document.getElementById('ans-folder')?.value||''};
 if(q.mode==='customWrite'||q.mode==='customCloze')return {custom:document.getElementById('ans-custom')?.value||'',cloze:document.getElementById('ans-custom')?.value||''};return {option:document.getElementById('selected-option')?.value||''}}
 function bindLetters(){
@@ -477,7 +507,7 @@ function acceptsWordMeaning(v,value){
 function phraseWordCount(value){return normalize(value).split(/\s+/).filter(Boolean).length}
 function customOptions(v,kind){
   const en=kind==='word', source=en?v.word:v.translation, sourceWords=phraseWordCount(source);
-  const related=visibleFolderWords(selectedFolder).filter(x=>x.id!==v.id);
+  const related=visibleFolderWords(selectedFolder).filter(x=>!v.id||x.id!==v.id);
   const matches=x=>en?(normalize(x.word)===normalize(v.word)||(x.translation&&acceptsWordMeaning(v,x.translation))):acceptsWordMeaning(v,x.translation);
   const seen=new Set([normalize(source)]),pool=[];
   function append(text){
@@ -510,9 +540,50 @@ function customOptions(v,kind){
       }
     }
   }else{
-    const same=related.filter(x=>!matches(x)).map(x=>en?x.word:x.translation);
-    const irregular=shuffle(verbs).map(x=>en?x.inf:x.ru);
-    for(const text of shuffle(same.concat(irregular))){append(text);if(pool.length>=3)break;}
+    const catalogue=window.VOCABULARY_READY||[];
+    const firstTranslation=text=>normalize(text).split(/[;,/]|\s[–—-]\s/)[0].trim();
+    const glossTokens=text=>normalize(text).split(/[;,/]|\s[–—-]\s/).map(x=>x.trim()).filter(Boolean);
+    const english=normalize(v.word),gloss=firstTranslation(v.translation);
+    const sourceCard=catalogue.find(x=>x.id===v.sourceCardId)||
+      catalogue.find(x=>normalize(x.english)===english&&firstTranslation(x.russian)===gloss);
+    const sourceFolder=state.customFolders?.[selectedFolder]?.sourceBlock||sourceCard?.managedBlock||sourceCard?.block;
+    const cardById=new Map(catalogue.map(x=>[x.id,x]));
+    // Only classify strong signals. In particular English nouns and Russian
+    // short forms can be ambiguous, so unknown words are not ruled out.
+    const type=x=>{
+      const en=normalize(x.word),ru=firstTranslation(x.translation);
+      if(x.verbNumber||/^to [a-z]/.test(en)||(/^[а-яё-]+(?:ть(?:ся)?|ти(?:сь)?|чь(?:ся)?)(?: |$)/u.test(ru)&&
+        !/^(?:мать|память|кровать|печать|часть|нефть|смерть|честь|плоть|треть|сеть|рать|плеть|гать|жуть|путь)(?: |$)/u.test(ru)&&!/ость(?: |$)/u.test(ru)))return 'verb';
+      if(/^[а-яё-]*(?:ый|ий|ая|яя|ое|ее|ые|ие)(?: |$)/u.test(ru)||
+        (/^[а-яё-]+ой(?: |$)/u.test(ru)&&/(?:ный|ной|ской|вой|дой|шой|хой|стой)(?: |$)/u.test(ru))||
+        /(?:ful|less|able|ible|ous)$/.test(en))return 'adjective';
+      if(/^[а-яё-]+(?:ость|ство|ция|чок|ёнок)(?: |$)/u.test(ru)||/(?:tion|sion|ment|ness|ship|ism|ance|ence)$/.test(en)||/^(?:a|an) [a-z]/.test(en))return 'noun';
+      if(/(?:ally|ishly|ously|ently|ively)$/.test(en)||/^(?:очень|всегда|никогда|иногда|часто|редко|наименее|вместе|быстро|медленно)$/.test(ru))return 'adverb';
+      return '';
+    };
+    const sourceType=type(v),sourceGlosses=new Set([...glossTokens(v.translation),...(sourceCard?.ruAliases||[]).map(normalize)]);
+    const englishAliases=new Set([english,...(sourceCard?.aliases||[]).map(normalize)]);
+    const byFolder=related.map(x=>({x,card:cardById.get(x.sourceCardId),near:16}));
+    const fullCatalogue=catalogue.map(c=>({x:{word:c.english,translation:c.russian,sourceCardId:c.id},card:c,near:0}));
+    const irregular=verbs.map(x=>({x:{word:x.inf,translation:x.ru,verbNumber:x.n},card:null,near:0}));
+    const ranked=shuffle([...byFolder,...fullCatalogue,...irregular].filter(({x,card})=>{
+      const word=normalize(x.word),key=normalize(en?x.word:x.translation);
+      return key&&!seen.has(key)&&!englishAliases.has(word)&&!(card?.aliases||[]).some(a=>englishAliases.has(normalize(a)))&&
+        ![...glossTokens(x.translation),...(card?.ruAliases||[]).map(normalize)].some(a=>sourceGlosses.has(a));
+    })).map(({x,card,near})=>{
+      const text=en?x.word:x.translation,wordCount=phraseWordCount(en?text:firstTranslation(text)),actualCount=phraseWordCount(en?source:firstTranslation(source));
+      const candidateType=type(x);
+      const group=card?.managedBlock||card?.block;
+      const shapePenalty=Math.abs(actualCount-wordCount)*15;
+      const kind=sourceType&&candidateType?(candidateType===sourceType?14:-36):0;
+      const groupBonus=sourceFolder&&group===sourceFolder?12:0;
+      const lengthPenalty=Math.abs(normalize(en?text:firstTranslation(text)).length-normalize(en?source:firstTranslation(source)).length)*.35;
+      return {x,text,score:near+kind+groupBonus-shapePenalty-lengthPenalty};
+    }).sort((a,b)=>b.score-a.score);
+    for(const {x,text} of ranked){
+      if(seen.has(normalize(text))||acceptsWordMeaning(v,x.translation)||acceptsWordMeaning(x,v.translation))continue;
+      append(text);if(pool.length>=3)break;
+    }
   }
   return [source,...pool.slice(0,3)];
 }
@@ -631,7 +702,7 @@ function renderQFolder(playSpeech=true){
   }else if(q.mode==='enToRuWrite'){
     title='Напиши перевод'; document.getElementById('q-word').textContent=v.inf; body=`<div class="single-answer compact-answer"><input id="ans-folder" autocomplete="off" spellcheck="false" aria-label="Ответ"></div>`; document.getElementById('sound-btn').classList.remove('hidden');
   }else if(q.mode==='listen'){
-    title='Какое слово ты слышишь?'; body=`<div class="listen-box"><div class="listen-icon">🔊</div><div class="option-list">${optionSet(v.inf,pickOthers(v).slice(0,3).map(x=>x.inf))}</div></div>`; document.getElementById('sound-btn').classList.remove('hidden');
+    title='Какое слово ты слышишь?'; body=`<div class="listen-box"><div class="listen-icon">🔊</div><div class="option-list">${optionSet(v.inf,pickOthers(v,'listen').map(x=>x.inf))}</div></div>`; document.getElementById('sound-btn').classList.remove('hidden');
   }else if(q.mode==='customRuToEn'){
     title='Переведи на английский'; document.getElementById('q-ru').innerHTML=`<div class="translation-word">${htmlEscape(v.translation)}</div>`; body=`<div class="option-list">${optionSet(v.word,customOptions(v,'word').slice(1))}</div>`;
   }else if(q.mode==='customEnToRu'){
