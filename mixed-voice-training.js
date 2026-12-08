@@ -251,11 +251,12 @@
     const showMic=(isActive=false)=>{mic.innerHTML=icon(isActive?'stop':'mic');mic.setAttribute('aria-pressed',String(isActive));const label=isActive?'Остановить запись':'Сказать ответ';mic.setAttribute('aria-label',label);mic.title=label;};
     const card={
       onFallback:()=>{if(active===card&&!done)opts.onFallback();},
-      cancelWait:()=>clearTimeout(waitTimer),
-      setReady:()=>{if(active===card&&!done){prepared=true;pending=false;showStatus('');showMic();}},
+      cancelWait:()=>{clearTimeout(waitTimer);clearTimeout(prepareTimer);},
+      setReady:()=>{if(active===card&&!done){prepared=true;pending=false;clearTimeout(prepareTimer);neutral.hidden=true;showStatus('');showMic();}},
       setHint:n=>{const value=mask(word,n);hint.hidden=!value;hint.textContent=value;},
       finish:()=>{if(active!==card)return;done=true;card.cancelWait();engine()?.stop();mic.disabled=true;neutral.hidden=true;context.hidden=true;showStatus('');}
     };
+    let prepareTimer;
     const valid=()=>active===card&&!done&&body.contains(shell);
     active=card;showMic();card.setHint(opts.hintLevel);
     shell.append(hint,mic,status,context,neutral);body.replaceChildren(shell);
@@ -266,10 +267,11 @@
       pending=true;
       try{
         showStatus('Готовлю модель…');
+        prepareTimer=setTimeout(()=>{if(valid()&&pending)neutral.hidden=false;},4500);
         await engine().prepare({cachedOnly:true});enginePrepared=true;
         if(valid())card.setReady();
       }catch(error){if(valid()){
-        pending=false;
+        pending=false;clearTimeout(prepareTimer);
         if(error?.code==='not-cached'){showStatus('');panel('consent',card);}
         else{showStatus('Не удалось подготовить голос.');neutral.hidden=false;}
       }}
@@ -310,4 +312,6 @@
     return card;
   }
   root.KokoraVoiceTraining={plan,mask,header,dispose,readyForCard,enabledForReview:()=>preference==='on'&&readyForCard(),warmWhenIdle,mount,mountEntry,showHint:n=>active?.setHint(n),finish:()=>active?.finish()};
+  // Start warming only for users who already enabled voice, from the first idle turn.
+  warmWhenIdle(()=>true);
 })(typeof window==='undefined'?globalThis:window);

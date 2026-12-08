@@ -190,11 +190,11 @@
           if(cached?.ok){usedSaved=true;return cached;}
           return null;
         };
-        let response;
+        let response, blob;
         if(cachedOnly){
           response=await getSaved();
           if(!response)throw failed('not-cached');
-          await loadEngine(signal);
+          [blob] = await Promise.all([response.blob(), loadEngine(signal)]);
         }else{
           [response]=await Promise.all([
             (async()=>{
@@ -207,7 +207,7 @@
           ]);
         }
         if (!response.ok) throw failed('download');
-        const blob = await response.blob();
+        blob ||= await response.blob();
         if (blob.size !== archiveSize) throw failed('archive-size');
         if (signal.aborted) throw failed('aborted');
         blobUrl = URL.createObjectURL(blob);
@@ -218,7 +218,7 @@
         status('ready');
         return true;
       } catch (error) {
-        if (usedSaved && /^(archive-size|model)$/.test(error.code || '')) cache?.delete(archive).catch(() => {});
+        if (usedSaved && error.code==='archive-size') cache?.delete(archive).catch(() => {});
         throw error.code ? error : failed(signal.aborted ? 'aborted' : 'download');
       } finally {
         clearTimeout(timeout);

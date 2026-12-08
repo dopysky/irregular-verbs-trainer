@@ -78,3 +78,8 @@ const justOne=[make('night','studyWord'),...reviewBatch(['night'])];
 assert.equal(plan(justOne,{newWords:true})[1].mode,'voiceSpeak','voice appears even in a one-word folder');
 const withPhrases=[make('on purpose','studyWord'),...reviewBatch(['on purpose'])];
 assert.ok(plan(withPhrases,{newWords:true}).every(q=>q.mode!=='voiceSpeak'));
+const voiceSrc=fs.readFileSync('mixed-voice-training.js','utf8');
+assert.match(voiceSrc,/warmWhenIdle\(\(\)=>true\);\s*$/m,'warm the cached model on entry, before the dictionary');
+assert.match(voiceSrc,/prepareTimer=setTimeout\(\(\)=>\{if\(valid\(\)&&pending\)neutral.hidden=false;\},4500\)/,'slow preparation is skippable without an error');
+const engineSrc=fs.readFileSync('mixed-voice-engine.js','utf8');
+assert.match(engineSrc,/usedSaved && error.code==='archive-size'/,'transient startup failures do not delete the saved archive');
