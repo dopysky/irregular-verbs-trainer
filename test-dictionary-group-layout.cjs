@@ -72,3 +72,6 @@ assert.equal(new Set(group.groups.map(([id])=>group.icon(id))).size,10,'each top
 assert.match(group.icon('home'),/^<svg [^>]+aria-hidden="true"/);
 assert.equal(group.icon('unknown'),'');
 assert.doesNotMatch(fs.readFileSync('app.js','utf8'),/Сохранённые папки/,'do not render a separate shelf for legacy folders');
+assert.doesNotMatch(styles,/--shelf-from|--shelf-to/,'no category-specific colored headers');
+assert.match(styles,/\.dictionary-group>summary\{[^}]*background:transparent/,'header shares the same surface as the content');
+assert.match(styles,/\.dictionary-group-items \.folder-card\{[^}]*background:transparent!important/,'child rows should not reintroduce alternating colored cards');

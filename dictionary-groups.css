@@ -1,28 +1,32 @@
-#folders .dictionary-group{min-width:0;align-self:start;border:1px solid var(--line,#e3dce9);border-radius:16px;background:var(--surface,#fff);overflow:hidden}
-#folders .dictionary-group>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;min-height:54px;padding:10px 12px;color:var(--ink,#282039);font-weight:700;font-size:15px;line-height:1.35}
+/* A shelf is a single surface when closed and when expanded. */
+#folders .dictionary-group{
+  --shelf-surface:#f7f6f7;--shelf-rim:#e8e5e9;--shelf-icon:#ffffff;--shelf-muted:#625b66;
+  --shelf-current:#eeebf1;--shelf-divider:#e6e2e8;
+  min-width:0;align-self:start;border:1px solid var(--shelf-rim);border-radius:20px;
+  background:var(--shelf-surface);overflow:hidden;
+}
+html[data-theme="dark"] #folders .dictionary-group{
+  --shelf-surface:#29262e;--shelf-rim:#413b46;--shelf-icon:#38333d;--shelf-muted:#d5ccd9;
+  --shelf-current:#38323e;--shelf-divider:#443d4a;
+}
+#folders .dictionary-group>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;min-height:62px;padding:12px 14px;color:var(--ink,#282039);background:transparent;font-weight:700;font-size:15px;line-height:1.35}
 #folders .dictionary-group>summary::-webkit-details-marker{display:none}
-#folders .dictionary-group>summary:focus-visible{outline:2px solid #7957ff;outline-offset:-3px}
-#folders .dictionary-group-arrow{width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);color:var(--accent,#7951cb);flex:0 0 7px;margin:0 3px 0 1px}
+#folders .dictionary-group>summary:focus-visible{outline:2px solid #7957ff;outline-offset:-3px;border-radius:20px}
+#folders .dictionary-group-title{min-width:0;overflow-wrap:break-word}
+#folders .dictionary-group-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid var(--shelf-rim);border-radius:11px;background:var(--shelf-icon);color:var(--shelf-muted)}
+#folders .dictionary-group-icon svg{width:18px;height:18px}
+#folders .dictionary-group-arrow{width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);color:var(--shelf-muted);flex:0 0 7px;margin:0 3px 0 1px}
 #folders .dictionary-group[open] .dictionary-group-arrow{transform:rotate(45deg);margin-top:-3px}
-#folders .dictionary-group-count{margin-left:auto;color:var(--sub,#746b80);font:500 12px/1.1 Arial,sans-serif;white-space:nowrap}
-#folders .dictionary-group-items{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:0 9px 9px}
+#folders .dictionary-group-count{margin-left:auto;color:var(--shelf-muted);font:500 12px/1.1 Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#folders .dictionary-group-items{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:0 12px 10px 24px}
 #folders .dictionary-group[open]{grid-column:1/-1}
-#folders .dictionary-group-items .folder-card{min-width:0;width:100%;padding:12px 13px!important;min-height:0}
-#folders .dictionary-group-items .folder-card h3{font-size:clamp(14px,4vw,16px)!important;line-height:1.35;overflow-wrap:normal;word-break:normal}
-#folders .dictionary-group-items .folder-card .progress{margin-top:7px}
+.unified-site #folders .dictionary-group[data-group] .dictionary-group-items .folder-card{min-width:0;width:100%;padding:10px 11px!important;min-height:0;border:1px solid transparent!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.unified-site #folders .dictionary-group[data-group] .dictionary-group-items .folder-card+.folder-card{border-top-color:var(--shelf-divider)!important}
+.unified-site #folders .dictionary-group[data-group] .dictionary-group-items .folder-card:is(.selected,:focus-visible){border-color:var(--shelf-divider)!important;border-radius:12px!important;background:var(--shelf-current)!important}
+.unified-site #folders .dictionary-group[data-group] .dictionary-group-items .folder-card h3{font:650 clamp(14px,4vw,16px)/1.35 Inter,Arial,sans-serif!important;overflow-wrap:normal;word-break:normal}
+.unified-site #folders .dictionary-group[data-group] .dictionary-group-items .folder-card .progress{margin-top:7px}
 #folders .dictionary-phrases-entry{grid-column:1/-1;justify-self:start;margin:1px 0;padding:7px 10px;min-height:40px;border:0;background:transparent;color:var(--accent,#7951cb);font-size:14px;font-weight:650;text-align:left}
 #folders .dictionary-phrases-entry:hover{text-decoration:underline}
-#folders .dictionary-group{--shelf-from:#f4ecff;--shelf-to:#fdfaff;--shelf-badge:#e9ddfa;--shelf-ink:#67439a}
-#folders .dictionary-group:is([data-group="home"],[data-group="travel"],[data-group="study"],[data-group="nature"]){--shelf-from:#fff4db;--shelf-to:#fffdfa;--shelf-badge:#f5e4bd;--shelf-ink:#805921}
-#folders .dictionary-group:is([data-group="people"],[data-group="wellbeing"],[data-group="city"]){--shelf-from:#fae8ef;--shelf-to:#fffafb;--shelf-badge:#f1d8e6;--shelf-ink:#8e4169}
-html[data-theme="dark"] #folders .dictionary-group{--shelf-from:#342847;--shelf-to:#2c2634;--shelf-badge:#493664;--shelf-ink:#dcc6ff}
-html[data-theme="dark"] #folders .dictionary-group:is([data-group="home"],[data-group="travel"],[data-group="study"],[data-group="nature"]){--shelf-from:#392f2a;--shelf-to:#2d2830;--shelf-badge:#524035;--shelf-ink:#f4d59e}
-html[data-theme="dark"] #folders .dictionary-group:is([data-group="people"],[data-group="wellbeing"],[data-group="city"]){--shelf-from:#3b2b3b;--shelf-to:#2f2732;--shelf-badge:#543749;--shelf-ink:#f4c2dd}
-#folders .dictionary-group:not([data-group="saved"])>summary{gap:9px;min-height:54px;background:linear-gradient(112deg,var(--shelf-from),var(--shelf-to) 84%)}
-#folders .dictionary-group-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:var(--shelf-badge);color:var(--shelf-ink)}
-#folders .dictionary-group-icon svg{width:17px;height:17px}
-#folders .dictionary-group-title{min-width:0;overflow-wrap:break-word}
-#folders .dictionary-group:not([data-group="saved"]) .dictionary-group-arrow{margin-left:2px;color:var(--shelf-ink)}
 .topic-phrases{margin:0 0 14px;padding:0 12px;border:1px solid var(--line,#e3dce9);border-radius:14px;background:var(--surface,#fff);color:var(--ink,#282039)}
 .topic-phrases>summary{cursor:pointer;padding:12px 0;color:var(--accent,#7951cb);font-size:14px;font-weight:650}
 .topic-phrases>ul{list-style:none;padding:0;margin:0}
