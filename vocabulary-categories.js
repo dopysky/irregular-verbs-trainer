@@ -506,10 +506,24 @@
   const isRetiredFolder=f=>legacyPhraseFolder(f)||retiredCategories.has(f?.sourceBlock);
   const editorialPhraseIds=Array.from({length:12},(_,i)=>'vocabulary_KPM'+String(i+1).padStart(2,'0'));
   for(const id of editorialPhraseIds)mapping[id]=readyPhrases;
+  const topicPhrasePrefix='topic-phrases:';
+  function readyPhraseFolderId(state){
+    const folders=state.customFolders||{};
+    return Object.keys(folders).find(id=>folders[id]?.managed&&folders[id].sourceBlock===readyPhrases)||null;
+  }
+  function topicPhrasePracticeId(state,id){
+    const f=state.customFolders?.[id];
+    return f?.managed&&f.sourceBlock&&f.sourceBlock!==readyPhrases&&!isRetiredFolder(f)?topicPhrasePrefix+id:null;
+  }
+  function topicPhraseParent(state,id){
+    if(typeof id!=='string'||!id.startsWith(topicPhrasePrefix))return null;
+    const parent=id.slice(topicPhrasePrefix.length);
+    return topicPhrasePracticeId(state,parent)===id?parent:null;
+  }
   function phraseFolderId(state,id){
     const folders=state.customFolders||{};
     if(!legacyPhraseFolder(folders[id]))return id;
-    return Object.keys(folders).find(key=>folders[key]?.managed&&folders[key].sourceBlock===readyPhrases)||id;
+    return readyPhraseFolderId(state)||id;
   }
   function legacyPhraseSession(state,current,review){
     const sessions=state.wordStudyV1?.sessions||{}, prefix=review==='retry'?'retry:':review?'review:':'';
@@ -600,5 +614,5 @@
     }
     return changed;
   }
-  const api={apply,mapping,reconcileSavedSession,isRetiredFolder,phraseFolderId,legacyPhraseSession};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VocabularyCategories=api;
+  const api={apply,mapping,reconcileSavedSession,isRetiredFolder,phraseFolderId,legacyPhraseSession,readyPhraseFolderId,topicPhrasePracticeId,topicPhraseParent};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VocabularyCategories=api;
 })(typeof window!=='undefined'?window:globalThis);

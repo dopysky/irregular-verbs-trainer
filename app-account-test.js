@@ -386,7 +386,14 @@ function finishSession(animate=true){
 }
 function semanticGroup(id){return window.VerbSemanticGroups.groups.find(g=>g.id===id)}
 function visibleFolderWords(id){
-  id=window.VocabularyCategories?.phraseFolderId?.(state,id)||id;
+  const categories=window.VocabularyCategories;
+  const parent=categories?.topicPhraseParent?.(state,id);
+  if(parent){
+    const ready=categories?.readyPhraseFolderId?.(state);
+    const theme=state.customFolders[parent].sourceBlock;
+    return ready?visibleFolderWords(ready).filter(w=>window.KokoraPhrasePracticeTopics?.[w.sourceCardId]===theme):[];
+  }
+  id=categories?.phraseFolderId?.(state,id)||id;
   const group=semanticGroup(id),folder=state.customFolders?.[id];
   const records=group?group.words.split(' ').map(word=>verbs.find(v=>v.inf===word)).filter(Boolean).map(v=>({id:window.VerbVocabulary.wordId(v.n),verbNumber:v.n,preset:true})):window.VocabularyImport.visibleWords(state,id);
   const words=records.map(record=>window.VerbVocabulary.resolve(record,verbs,window.VocabularyPronunciation)).filter(Boolean);
@@ -420,7 +427,8 @@ function dictionaryPhraseNote(record){
 function renderDictionary(){
   document.getElementById('dict-save-result').hidden=true;
   const moved=window.VocabularyCategories?.apply(state);
-  const now=window.VocabularyCategories?.phraseFolderId?.(state,selectedFolder)||selectedFolder;
+  const parent=window.VocabularyCategories?.topicPhraseParent?.(state,selectedFolder);
+  const now=parent||window.VocabularyCategories?.phraseFolderId?.(state,selectedFolder)||selectedFolder;
   if(moved||now!==selectedFolder){selectedFolder=now;save();}
   const custom=state.customFolders||{}; const myId=state.myWordsFolder;
   const selectedSemantic=semanticGroup(selectedFolder);
@@ -443,8 +451,13 @@ function renderDictionary(){
   document.getElementById('dict-progress').innerHTML=`<div class="dict-progress-line"><span>Прогресс</span><b>${selectedProgress}%</b></div><div class="progress"><div class="bar ${selectedProgress>=100?'good':''}" style="width:${selectedProgress}%"></div></div><div class="muted">Закреплено: ${selectedMastered} из ${selectedWords.length}</div>`;
   const step=Number(state.wordStudyV1?.step)||0;
   const readyWords=dueFolderWords(selectedWords,state.customStats,step).length;
-  document.getElementById('dict-tools').innerHTML=`<div class="dictionary-training"><button class="primary" id="train-folder">Продолжить тренировку</button>${selectedSemantic?'<button type="button" id="add-to-current" class="vquick-add" aria-label="Найти и добавить слово" title="Найти и добавить слово">+</button>':''}</div><div class="dictionary-review"><strong>Пора повторить</strong><p>${readyWords?`Слов к повторению: ${readyWords}`:'Пока нечего повторять'}</p><button id="review-folder" ${readyWords?'':'disabled'}>Повторить</button></div>`;
+  const phrasePractice=window.VocabularyCategories?.topicPhrasePracticeId?.(state,title.id);
+  const phraseCount=phrasePractice?visibleFolderWords(phrasePractice).length:0;
+  const trainLabel=title.id===window.VocabularyCategories?.readyPhraseFolderId?.(state)?'Тренировать все фразы':'Продолжить тренировку';
+  document.getElementById('dict-tools').innerHTML=`<div class="dictionary-training"><button class="primary" id="train-folder">${trainLabel}</button>${phraseCount?`<button type="button" id="train-topic-phrases">Фразы по теме · ${phraseCount}</button>`:''}${selectedSemantic?'<button type="button" id="add-to-current" class="vquick-add" aria-label="Найти и добавить слово" title="Найти и добавить слово">+</button>':''}</div><div class="dictionary-review"><strong>Пора повторить</strong><p>${readyWords?`Слов к повторению: ${readyWords}`:'Пока нечего повторять'}</p><button id="review-folder" ${readyWords?'':'disabled'}>Повторить</button></div>`;
   document.getElementById('train-folder').onclick=()=>startFolderTraining(false,title.id);
+  const phrasesButton=document.getElementById('train-topic-phrases');
+  if(phrasesButton)phrasesButton.onclick=()=>startFolderTraining(false,phrasePractice);
   document.getElementById('review-folder').onclick=()=>startVocabularyReview(title.id);
   const semanticAdd=document.getElementById('add-to-current');
   if(semanticAdd)semanticAdd.onclick=()=>window.KokoraVocabQuick?.openSearch(title.id);
@@ -704,7 +717,9 @@ function renderQFolder(playSpeech=true,preserveGradedChoice=false){
   // Keep the same item and scoring, but test it in writing rather than give it away.
   if(!preserveGradedChoice&&choices&&phraseWordCount(choices[0])>=2&&choices.length<4)q.mode+='Write';
   session.answered=false;
-  const folderName=semanticGroup(selectedFolder)?.name||state.customFolders?.[selectedFolder]?.name||(selectedFolder==='irregular'?'Неправильные глаголы':'Мои слова');
+  const parent=window.VocabularyCategories?.topicPhraseParent?.(state,session.folderId||selectedFolder);
+  const folderName=parent?'Фразы по теме: '+state.customFolders[parent].name:
+    semanticGroup(selectedFolder)?.name||state.customFolders?.[selectedFolder]?.name||(selectedFolder==='irregular'?'Неправильные глаголы':'Мои слова');
   document.getElementById('q-meta').innerHTML=`<div class="training-heading">${htmlEscape(folderName)}</div><div class="training-badges"><span class="badge">${session.index+1} / ${session.items.length}</span><span class="badge">${folderPercent(session.folderId)}% прогресс</span></div>`;
   document.getElementById('q-bar').style.width=(session.index/session.items.length*100)+'%';
   document.getElementById('q-feedback').innerHTML=''; document.getElementById('q-hint').textContent='';
@@ -984,7 +999,7 @@ function restoreLegacyPage(data){
   if(!data||!['home','learn','dictionary','errors','cards','quiz','result'].includes(data.view))return false;
   if(data.view==='errors'){show('home');return true;}
   if(data.group!==undefined)selectedGroup=data.group;
-  if(data.folder&&(state.customFolders[data.folder]||semanticGroup(data.folder)))selectedFolder=window.VocabularyCategories?.phraseFolderId?.(state,data.folder)||data.folder;
+  if(data.folder&&(state.customFolders[data.folder]||semanticGroup(data.folder)||window.VocabularyCategories?.topicPhraseParent?.(state,data.folder)))selectedFolder=window.VocabularyCategories?.phraseFolderId?.(state,data.folder)||data.folder;
   if(data.view==='quiz'||data.view==='result'){
     const restored=decodeStudySession(data.session);if(!restored||data.view==='quiz'&&!restored.items[restored.index])return false;
     session=restored;
