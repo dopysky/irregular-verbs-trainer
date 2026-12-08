@@ -25,7 +25,11 @@
     const normalized=String(word).trim().toLowerCase();
     return normalized==='foresee'?[word,'for see','fore see','four see']:[word];
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={plan,mask,recognitionTargets};return;}
+  function retryContext(word){
+    const normalized=String(word).trim().toLowerCase();
+    return normalized==='think'?'I … so.':normalized==='foresee'?'I did not … that.':'';
+  }
+  if(typeof module!=='undefined'&&module.exports){module.exports={plan,mask,recognitionTargets,retryContext};return;}
   const pref='kokora-mixed-voice-v1';
   let preference='unset', settings, active, rendered, enginePrepared=false;
   try {const saved=root.localStorage.getItem(pref);if(saved==='on'||saved==='off')preference=saved;}catch{}
@@ -144,6 +148,10 @@
     const mic=button('','mixed-voice-mic');mic.setAttribute('aria-pressed','false');
     const status=create('p',null,'mixed-voice-status');status.setAttribute('role','status');status.hidden=true;
     const neutral=button('Дальше без оценки','mixed-voice-fallback');neutral.hidden=true;
+    const context=create('p',null,'mixed-voice-status');context.hidden=true;
+    const contextPhrase=retryContext(word);
+    const offerContext=()=>{if(contextPhrase){context.hidden=false;context.textContent='Можно сказать в короткой фразе: '+contextPhrase;}};
+
     const showStatus=text=>{status.hidden=!text;status.textContent=text;};
     const showMic=(isActive=false)=>{mic.innerHTML=icon(isActive?'stop':'mic');mic.setAttribute('aria-pressed',String(isActive));const label=isActive?'Остановить запись':'Сказать ответ';mic.setAttribute('aria-label',label);mic.title=label;};
     const card={
@@ -151,11 +159,11 @@
       cancelWait:()=>clearTimeout(waitTimer),
       setReady:()=>{if(active===card&&!done){prepared=true;pending=false;showStatus('');showMic();}},
       setHint:n=>{const value=mask(word,n);hint.hidden=!value;hint.textContent=value;},
-      finish:()=>{if(active!==card)return;done=true;card.cancelWait();engine()?.stop();mic.disabled=true;neutral.hidden=true;showStatus('');}
+      finish:()=>{if(active!==card)return;done=true;card.cancelWait();engine()?.stop();mic.disabled=true;neutral.hidden=true;context.hidden=true;showStatus('');}
     };
     const valid=()=>active===card&&!done&&body.contains(shell);
     active=card;showMic();card.setHint(opts.hintLevel);
-    shell.append(hint,mic,status,neutral);body.replaceChildren(shell);
+    shell.append(hint,mic,status,context,neutral);body.replaceChildren(shell);
     neutral.onclick=()=>{if(valid()){card.finish();opts.onUnrecognized();}};
     async function prepareSaved(){
       if(!valid()||pending)return;
@@ -184,7 +192,7 @@
           card.cancelWait();
           if(listening){
             showStatus('Слушаю…');
-            waitTimer=setTimeout(()=>{if(valid()&&listening)neutral.hidden=false;},5000);
+            waitTimer=setTimeout(()=>{if(valid()&&listening){neutral.hidden=false;offerContext();}},5000);
           }
           else if(starting)showStatus('Подключаю микрофон…');
           else if(neutral.hidden)showStatus('');
@@ -192,7 +200,7 @@
         onResult:(text,match)=>{
           if(!valid())return;
           if(match){card.finish();opts.onCorrect();}
-          else {showStatus('Распознано: '+text);neutral.hidden=false;}
+          else {showStatus('Распознано: '+text);neutral.hidden=false;offerContext();}
         },
         onError:code=>{
           if(!valid())return;

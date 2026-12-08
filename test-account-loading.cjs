@@ -3,7 +3,7 @@ const ids=['account-gate','account-bar','account-message','account-email','accou
 const elements=Object.fromEntries(ids.map(id=>[id,{hidden:false,addEventListener(){}}]));
 const classes=new Set(['account-locked','account-checking']);let finish;
 const auth={onAuthStateChange(){},getUser:()=>new Promise(resolve=>{finish=resolve;})};
-let watchdog;const context={document:{body:{classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}},getElementById:id=>elements[id]},window:{supabase:{createClient:()=>({auth})},KokoraAccount:require('./account-session')},location:{origin:'https://example.test',pathname:'/account.html'},fetch:async()=>({ok:false}),setTimeout:(fn)=>{watchdog=fn;return 1},clearTimeout:()=>{},URL,URLSearchParams};
+let watchdog;const context={document:{body:{classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}},getElementById:id=>elements[id]},window:{supabase:{createClient:()=>({auth})},KokoraAccount:require('./account-session')},location:{origin:'https://example.test',pathname:'/account.html'},fetch:async()=>({ok:false}),setTimeout:(fn,delay)=>{if(delay===15000)watchdog=fn;return delay},clearTimeout:()=>{},URL,URLSearchParams};
 (async()=>{
   vm.runInNewContext(fs.readFileSync(__dirname+'/account-test.js','utf8'),context);
   assert(classes.has('account-checking'),'login form stays hidden while checking the session');

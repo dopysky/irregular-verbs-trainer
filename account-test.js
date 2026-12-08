@@ -52,11 +52,36 @@
   });
   document.getElementById('account-recovery').addEventListener('submit',event=>{event.preventDefault();perform(async()=>{const field=document.getElementById('account-new-password');await account.updatePassword(field.value);field.value='';await account.signOut();recoveryMode=false;document.getElementById('account-recovery').hidden=true;document.getElementById('account-form').hidden=false;show('Пароль изменён. Теперь войдите.');});});
   document.getElementById('account-logout').addEventListener('click',()=>perform(async()=>{await account.signOut();location.reload();}));
-  async function loadScripts(){
+  function within(promise,limit,stage){
+    let timer;
+    return Promise.race([promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Object.assign(new Error('Startup timeout'),{stage})),limit);
+    })]).finally(()=>clearTimeout(timer));
+  }
+  function preloadScripts(){
     const sources=[...document.querySelectorAll('script[data-account-src]')].map(placeholder=>placeholder.dataset.accountSrc);
     const preloads=sources.map(src=>{const link=document.createElement('link');link.rel='preload';link.as='script';link.href=src;document.head.append(link);return link;});
-    try{for(const src of sources)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.body.append(script);});}
-    finally{preloads.forEach(link=>link.remove());}
+    return {sources,preloads};
+  }
+  async function loadScripts({sources,preloads}=preloadScripts()){
+    try{
+      for(const src of sources)await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        const timer=setTimeout(()=>{script.remove();reject(Object.assign(new Error('Script timeout'),{stage:'scripts'}));},12000);
+        script.src=src;script.onload=()=>{clearTimeout(timer);resolve();};
+        script.onerror=()=>{clearTimeout(timer);reject(Object.assign(new Error('Script failed'),{stage:'scripts'}));};
+        document.body.append(script);
+      });
+    }finally{preloads.forEach(link=>link.remove());}
+  }
+  function showBootFailure(stage){
+    const headline=document.getElementById('account-loading-heading');
+    const text=document.getElementById('account-loading-text');
+    headline.textContent='Не удалось открыть Kokora';
+    const detail=stage==='auth'?'Сайт не смог проверить вход.':stage==='scripts'?'Не загрузилась часть сайта.':'Сайт не смог загрузить прогресс.';
+    text.textContent=detail+' Прогресс не сброшен. Попробуй ещё раз.';
+    document.getElementById('account-loading-delay').hidden=false;
+    document.body.classList.add('account-checking');
   }
   let activeBridge=null;
   function report(state){status.textContent=({offline:'Не удалось синхронизировать прогресс. Локальные изменения сохранены; проверь подключение и попробуй снова.',conflict:'Прогресс изменён на другом устройстве. Локальные данные сохранены; синхронизация остановлена.','local-conflict':'Прогресс изменён в другой вкладке. Последние действия сохранены в резервной копии на этом устройстве; синхронизация остановлена.'})[state]||'';const button=document.getElementById('account-recover-cloud');if(button)button.hidden=!['conflict','local-conflict'].includes(state);}
@@ -66,22 +91,33 @@
     try{await activeBridge.recoverFromCloud();location.reload();}catch(error){status.textContent='Не удалось восстановить прогресс. Локальные данные не удалены. Проверь подключение и попробуй снова.';button.disabled=false;document.body.classList.remove('account-recovering');}
   });
   async function start(){
+    let early;
     try{
       if(linkError){document.body.classList.remove('account-checking');return;}
-      const {data,error}=await client.auth.getUser();
+      const {data,error}=await within(client.auth.getUser(),12000,'auth');
       if(recoveryMode)return;
       if(error||!data.user){document.body.classList.remove('account-checking');if(error&&error.name!=='AuthSessionMissingError')show('Не удалось проверить вход. Проверьте подключение.');return;}
       const id=data.user.id;
       document.getElementById('account-identity').textContent=data.user.email||'Аккаунт';
       if(window.KokoraProfileUI)window.KokoraProfileUI.init(client,data.user);
-      const remote=window.KokoraCloudProgress.createCloudProgress(client);
+      early=preloadScripts(); // Download code while verified account progress is loading.
+      const cloud=window.KokoraCloudProgress.createCloudProgress(client);
+      let starting=true, cachedStart=false;
+      const remote={...cloud,read(...args){
+        if(!starting)return cloud.read(...args);
+        return within(cloud.read(...args),8500,'progress').catch(error=>{cachedStart=true;throw error;});
+      }};
       const engine=window.KokoraSync.createSyncEngine({store:localStorage,remote,userId:id});
       const bridge=await window.KokoraAccountStorage.createAccountStorage(engine,{onStatus:report});
+      starting=false;
+      if(recoveryMode)return;
       activeBridge=bridge;window.KokoraActiveStorage=bridge;window.KokoraAccountId=id;
       const legacy=bridge.get('legacy');if(legacy)document.documentElement.dataset.theme=JSON.parse(legacy).theme==='dark'?'dark':'light';
-      await loadScripts();if(recoveryMode)return;started=true;gate.hidden=true;document.body.classList.remove('account-locked');document.body.classList.remove('account-checking');document.getElementById('account-bar').hidden=false;bridge.retry();
+      await loadScripts(early);if(recoveryMode)return;started=true;gate.hidden=true;document.body.classList.remove('account-locked');document.body.classList.remove('account-checking');document.getElementById('account-bar').hidden=false;bridge.retry();
+      if(cachedStart)status.textContent='Открыта сохранённая копия прогресса. Обнови страницу, чтобы снова проверить синхронизацию.';
       window.addEventListener('online',()=>bridge.retry());
-    }catch(error){document.body.classList.remove('account-checking');show('Не удалось загрузить прогресс. Проверьте подключение и обновите страницу.');}
+    }catch(error){if(!recoveryMode)showBootFailure(error?.stage);}
+    finally{early?.preloads.forEach(link=>link.remove());}
   }
   const loadingWatchdog=setTimeout(()=>{document.getElementById('account-loading-delay').hidden=false;},15000);
   document.getElementById('account-loading-retry').addEventListener('click',()=>location.reload());

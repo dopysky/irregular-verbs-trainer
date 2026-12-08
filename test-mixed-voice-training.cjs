@@ -32,3 +32,7 @@ assert.deepEqual(recognitionTargets('night'),['night']);
 assert.doesNotMatch(fs.readFileSync('mixed-voice-training.js','utf8'),/Ответить письменно/);
 assert.match(fs.readFileSync('mixed-voice-training.js','utf8'),/Дальше без оценки/);
 assert.match(fs.readFileSync('app.js','utf8'),/onUnrecognized:.*nextFolderQ/);
+const {retryContext}=require('./mixed-voice-training');
+assert.equal(retryContext('think'),'I … so.');
+assert.equal(retryContext('foresee'),'I did not … that.');
+assert.equal(retryContext('night'),'');

@@ -2,7 +2,7 @@
   'use strict';
   async function createAccountStorage(engine,{schedule=fn=>setTimeout(fn,800),onStatus=()=>{}}={}){
     const sections=['legacy','grammar'],data={};
-    for(const section of sections)data[section]=await engine.load(section);
+    await Promise.all(sections.map(async section=>{data[section]=await engine.load(section);}));
     const running=new Set(),errors=new Map();
     function report(){
       if([...errors.values()].includes('local-conflict'))onStatus('local-conflict');

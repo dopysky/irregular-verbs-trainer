@@ -62,3 +62,4 @@ assert.deepEqual(resolve('verb_vocabulary_97'),['Природа и окружа�
 assert.equal(verbs.find(v=>v.n===66).ru,'уходить, оставлять');
 assert.equal(cat.dictionaryVerbTranslation(verbs.find(v=>v.n===66)),'уходить');
 assert.equal(group.groupId({managed:true,sourceBlock:'Порядок событий'}),'speech');
+assert.match(fs.readFileSync('dictionary-groups.css','utf8'),/@media\(max-width:720px\)\s*\{\s*#folders \.dictionary-group-items\{grid-template-columns:1fr/);

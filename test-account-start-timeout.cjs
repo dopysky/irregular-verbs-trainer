@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const ids=['account-gate','account-bar','account-message','account-email','account-password','account-status','account-form','account-submit','account-switch','account-reset','account-title','account-description','account-password-group','account-switch-label','account-google','account-google-note','account-recovery','account-recovery-message','account-new-password','account-logout','account-loading-delay','account-loading-retry','account-loading-heading','account-loading-text'];
+const elements=Object.fromEntries(ids.map(id=>[id,{hidden:false,addEventListener(){}}]));
+const classes=new Set(['account-locked','account-checking']);const timers=new Map();let seq=0,late,clientRequest=0;
+const auth={onAuthStateChange(){},getUser:()=>new Promise(resolve=>{clientRequest++;late=resolve;})};
+const context={document:{body:{classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}},getElementById:id=>elements[id]},window:{supabase:{createClient:()=>({auth})},KokoraAccount:require('./account-session')},location:{origin:'https://example.test',pathname:'/account.html'},fetch:async()=>({ok:false}),setTimeout:(fn,delay)=>{timers.set(++seq,{fn,delay});return seq},clearTimeout:id=>timers.delete(id),URL,URLSearchParams};
+(async()=>{
+ vm.runInNewContext(fs.readFileSync(__dirname+'/account-test.js','utf8'),context);
+ assert.equal(clientRequest,1);
+ const timer=[...timers.values()].find(x=>x.delay===12000);
+ assert.ok(timer,'a stalled account check has a real deadline, not just a hint');
+ timer.fn();await new Promise(r=>setImmediate(r));
+ assert.equal(elements['account-loading-heading'].textContent,'Не удалось открыть Kokora');
+ assert.match(elements['account-loading-text'].textContent,/Прогресс не сброшен/);
+ assert.equal(elements['account-loading-delay'].hidden,false);
+ late({data:{user:{id:'late'}}});await new Promise(r=>setImmediate(r));
+ assert.equal(elements['account-loading-heading'].textContent,'Не удалось открыть Kokora');
+ assert.equal(context.window.KokoraAccountId,undefined,'late auth cannot open a timed-out attempt');
+ console.log('Timed-out account startup retains progress and handles late auth safely.');
+})().catch(error=>{console.error(error);process.exitCode=1;});
