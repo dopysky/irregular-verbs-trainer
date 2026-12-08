@@ -32,7 +32,8 @@ const sample={id:'verb_vocabulary_1',word:'arise',translation:'возникат�
 const c={state:{customFolders:{f:{name:'Тест'}},customStats:{}},selectedFolder:'f',selectedGroup:1,session:null,verbs:[],Number,Set,Map,Math,
  visibleFolderWords:()=>[sample],folderPercent:()=>0,save(){},show(){},renderQFolder(){},renderDictionary(){},finishSession(){},presentLegacyAnswer(){},nextFolderQ(){},window:{ReviewSchedule:{select(){return[]}}}};
 vm.createContext(c);for(const n of ['wordStudyStatus','planWordBatch','folderModes','makeFolderItem','encodeStudySession','decodeStudySession','wordStudyStoreKey','saveWordSession','startFolderTraining']){const a=app.indexOf('function '+n+'('),b=app.indexOf('\nfunction ',a+1);vm.runInContext(app.slice(a,b),c);}
-c.startFolderTraining(false,'f');assert(c.session.items.some(q=>q.mode==='verbForms'),'dictionary batches teach irregular verb forms');
+c.startFolderTraining(false,'f');assert(c.session.items.every(q=>q.mode!=='verbForms'),'ordinary dictionary does not ask for irregular forms');
+c.startFolderTraining(false,'meaning-actions');assert(c.session.items.some(q=>q.mode==='verbForms'),'dedicated irregular categories still teach the forms');
 const health='Здоровье и самочувствие', actions='Общие действия';
 const allergy={id:'vocabulary_VOC0007',word:'allergy',translation:'аллергия',sourceCardId:'VOC0007'};
 const legacyAction={id:'personal-in-managed-action',word:'do the dishes',translation:'мыть посуду',personalVocab:true};

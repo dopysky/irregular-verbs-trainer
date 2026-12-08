@@ -686,7 +686,8 @@ function startFolderTraining(mix=false, folderId=selectedFolder, reviewWeak=fals
       if(!stats[v.id]?.introduced&&!(Number(stats[v.id]?.level)>0))items.push(makeFolderItem(v,selectedFolder,'studyWord'));
       items.push(makeFolderItem(v,selectedFolder,modes[i%modes.length]));
     });
-    for(let round=1;round<3;round++)base.forEach((v,i)=>items.push(makeFolderItem(v,selectedFolder,v.verbNumber&&round===2?'verbForms':modes[(i+round)%modes.length])));
+    const formsTraining=String(selectedFolder).startsWith('meaning-');
+    for(let round=1;round<3;round++)base.forEach((v,i)=>items.push(makeFolderItem(v,selectedFolder,formsTraining&&v.verbNumber&&round===2?'verbForms':modes[(i+round)%modes.length])));
     session={items,index:0,score:0,kind:retryIds?'folder-retry':reviewWeak?'folder-review':'folder',wordStudy:true,semanticFormsV1:String(selectedFolder).startsWith('meaning-'),group:selectedGroup,answered:false,folder:true,returnTo:'dictionary',folderId:selectedFolder,startedPercent:folderPercent(selectedFolder),initialCount:base.length,initialIds:base.map(v=>v.id),completedIds:new Set()};
     saveWordSession();show('quiz');renderQFolder();return;
   }
@@ -980,7 +981,14 @@ function decodeStudySession(saved){
   if(typeof window!=='undefined')saved=window.VocabularyCategories?.reconcileSavedSession?.(state,saved)||saved;
   const custom=new Map([...new Set([...Object.keys(state.customFolders||{}),...(saved.folderId?[saved.folderId]:[])])].flatMap(visibleFolderWords).map(w=>[w.id,w]));
   const modes=new Set(['write','letters','cloze','ruToEn','enToRu','listen','ruToEnWrite','enToRuWrite','customRuToEn','customEnToRu','customRuToEnWrite','customEnToRuWrite','customListen','studyWord','verbForms']);
-  const items=saved.items.map((q,i)=>({...q,mode:q.mode==='customListen'&&(i>saved.index||(i===saved.index&&!saved.answered))?'customEnToRu':q.mode,v:q.custom?custom.get(q.v?.id):verbs.find(v=>v.n===q.v?.n)}));
+  const dedicated=saved.folderId==='irregular'||String(saved.folderId||'').startsWith('meaning-');
+  const items=saved.items.map((q,i)=>{
+    const pending=i>saved.index||(i===saved.index&&!saved.answered);
+    // Keep completed results; only replace ungraded V2/V3 prompts in the ordinary dictionary.
+    const mode=pending&&q.mode==='customListen'?'customEnToRu':
+      pending&&!dedicated&&q.mode==='verbForms'?'customRuToEnWrite':q.mode;
+    return {...q,mode,v:q.custom?custom.get(q.v?.id):verbs.find(v=>v.n===q.v?.n)};
+  });
   if(items.some(q=>!q.v||!modes.has(q.mode)))return null;
   let semanticFormsV1=saved.semanticFormsV1;
   if(saved.wordStudy&&String(saved.folderId||'').startsWith('meaning-')&&!semanticFormsV1){const pending=new Map(items.slice(saved.index).filter(q=>q.custom&&q.v.verbNumber).map(q=>[q.v.id,q.v]));for(const v of pending.values())items.push({v,mode:'verbForms',custom:true,hintLevel:0,retries:0});semanticFormsV1=true;}
@@ -1008,7 +1016,8 @@ function restoreLegacyPage(data){
     show('quiz');if(session.folder)renderQFolder(false,answered);else renderQ(false);
     const body=document.getElementById('q-body');
     const oldQuestion=data.session.items[data.session.index], currentQuestion=restored.items[restored.index];
-    const sameQuestion=(oldQuestion?.v?.id??oldQuestion?.v?.n)===(currentQuestion?.v?.id??currentQuestion?.v?.n);
+    const sameQuestion=oldQuestion?.mode===currentQuestion?.mode&&
+      (oldQuestion?.v?.id??oldQuestion?.v?.n)===(currentQuestion?.v?.id??currentQuestion?.v?.n);
     if(sameQuestion){
       let draft=data.draft;
       const source=currentQuestion.mode==='customRuToEn'?currentQuestion.v.word:currentQuestion.mode==='customEnToRu'?currentQuestion.v.translation:'';

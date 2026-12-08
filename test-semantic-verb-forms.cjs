@@ -12,4 +12,10 @@ const v={id:'verb_vocabulary_7',verbNumber:7,word:'begin'},saved={folderId:'mean
 const old={state:{customFolders:{f:{}}},visibleFolderWords:()=>[v],verbs:[]};vm.createContext(old);vm.runInContext(source('decodeStudySession'),old);
 const restored=old.decodeStudySession(saved);assert.equal(restored.items.length,2);assert.equal(restored.items[1].mode,'verbForms');assert.equal(saved.items.length,1,'old saved session is not mutated');
 const again=old.decodeStudySession({...saved,semanticFormsV1:true});assert.equal(again.items.length,1,'upgraded sessions are not expanded repeatedly');
-console.log('Semantic word study includes both irregular forms.');
+const form={v:{id:v.id},custom:true,mode:'verbForms'};
+const ordinary={folderId:'f',wordStudy:true,index:0,items:[form,form]};
+assert.deepEqual(Array.from(old.decodeStudySession(ordinary).items,item=>item.mode),['customRuToEnWrite','customRuToEnWrite']);
+assert.deepEqual(Array.from(old.decodeStudySession({...ordinary,answered:true,index:0}).items,item=>item.mode),['verbForms','customRuToEnWrite'],'previously answered form stays available for feedback');
+assert.deepEqual(Array.from(old.decodeStudySession({...ordinary,folderId:'meaning-motion',semanticFormsV1:true}).items,item=>item.mode),['verbForms','verbForms']);
+assert.equal(ordinary.items[0].mode,'verbForms','migration does not modify the old snapshot in place');
+console.log('Semantic word study includes both irregular forms; ordinary dictionary teaches vocabulary only.');
