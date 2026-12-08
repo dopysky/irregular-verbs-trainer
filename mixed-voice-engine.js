@@ -69,8 +69,24 @@
     return out.subarray(0, length);
   }
 
+  function speechBoundary(samples, state) {
+    if (!samples.length) return { heard: false, flush: false };
+    let energy = 0;
+    for (let i=0;i<samples.length;i++) energy += samples[i]*samples[i];
+    const heard = energy/samples.length >= 0.0001;
+    if (heard) {
+      state.voiced = (state.voiced || 0) + samples.length;
+      state.quiet = 0;
+    } else {
+      state.quiet = (state.quiet || 0) + samples.length;
+    }
+    const flush = state.voiced >= 1200 && state.quiet >= 11000;
+    if (flush || state.quiet >= 11000) state.voiced = 0;
+    return { heard, flush };
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { recognizes, resample };
+    module.exports = { recognizes, resample, speechBoundary };
     return;
   }
 
@@ -256,7 +272,7 @@
     return true;
   }
 
-  async function start(expected, { onState, onResult, onError } = {}) {
+  async function start(expected, { onState, onResult, onError, onActivity } = {}) {
     if (!model || !supported() || document.hidden || active || !(Array.isArray(expected) ? expected : [expected]).some(answer => tokens(answer).length)) {
       emit(onError, active ? 'busy' : !model ? 'not-ready' : document.hidden ? 'hidden' : !supported() ? 'unsupported' : 'invalid-answer');
       return false;
@@ -266,7 +282,7 @@
       const context = new AudioContext();
       let cancel;
       const cancelled = new Promise(resolve => { cancel = resolve; });
-      take = active = { context, onState, onError, cancel };
+      take = active = { context, onState, onError, cancel, boundary:{} };
       emit(onState, 'starting');
       if (active !== take) return false;
       take.timer = setTimeout(() => end(take, 'microphone-timeout'), 25000);
@@ -290,6 +306,7 @@
         if (active !== take || !take.listening) return;
         const text = event.result?.text?.trim();
         if (!text) return;
+        take.boundary.voiced=0;
         const matched = recognizes(text, expected);
         if (matched) closeTake(take);
         emit(onResult, text, matched);
@@ -301,7 +318,14 @@
         if (active !== take || !take.listening) return;
         try {
           const samples = resample(chunk, take);
-          if (samples.length) take.recognizer.acceptWaveformFloat(samples, 16000);
+          if (samples.length) {
+            const boundary=speechBoundary(samples,take.boundary);
+            if(boundary.heard&&!take.heardSignal){take.heardSignal=true;emit(onActivity);}
+            take.recognizer.acceptWaveformFloat(samples, 16000);
+            // Request a real final transcript after a pause instead of waiting
+            // indefinitely for the decoder's endpoint on very short words.
+            if(boundary.flush)take.recognizer.retrieveFinalResult();
+          }
         } catch { end(take, 'decoder-error'); }
       };
       try {

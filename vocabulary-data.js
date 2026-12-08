@@ -3352,7 +3352,7 @@ window.VOCABULARY_READY = [
     "id": "VOC0139",
     "block": "Дом и вещи",
     "english": "wardrobe",
-    "russian": "платяной шкаф",
+    "russian": "шкаф для одежды",
     "sources": [
       {
         "source_id": "S037",
@@ -10773,6 +10773,7 @@ window.KokoraRussianAnswerVariants = {
   "VOC0015": {"word": "along", "translation": "вдоль", "answers": ["вдоль", "по"]},
   "VOC0016": {"word": "all over", "translation": "повсюду", "answers": ["повсюду", "везде", "по всему", "по всей", "по всем"]},
   "VOC0028": {"word": "opposite", "translation": "напротив", "answers": ["напротив", "противоположный"]},
+  "VOC0139": {"word": "wardrobe", "translation": "шкаф для одежды", "answers": ["шкаф для одежды", "шкаф", "платяной шкаф", "гардероб"]},
   "VOC0173": {"word": "at", "translation": "в; у — место или время по контексту", "answers": ["в", "у", "на", "около", "при", "возле"]},
   "VOC0182": {"word": "everywhere", "translation": "повсюду", "answers": ["повсюду", "везде"]},
   "VOC0184": {"word": "near", "translation": "около", "answers": ["около", "возле", "у", "рядом", "рядом с", "недалеко от", "вблизи"]},

@@ -10,6 +10,11 @@ for(const file of ['app.js','app-account-test.js']){
  assert(!c.acceptsWordMeaning({translation:'ёлка'},'елки'));
  assert(c.acceptsWordMeaning({translation:'взволнованный; испытывающий тревогу'},'взволнованный'));
  const deck=c.window.VOCABULARY_READY;
+ const wardrobe=deck.find(w=>w.english==='wardrobe');
+ for(const word of [{sourceCardId:wardrobe.id,word:'wardrobe',translation:wardrobe.russian},{word:'wardrobe',translation:'платяной шкаф',personalVocab:true}]){
+  for(const answer of ['шкаф','шкаф для одежды','платяной шкаф'])assert(c.acceptsWordMeaning(word,answer),file+' wardrobe must accept '+answer);
+  for(const answer of ['шкаф для посуды','шарф'])assert(!c.acceptsWordMeaning(word,answer));
+ }
  const preposition=word=>{const card=deck.find(w=>w.english===word&&w.block==='Предлоги и расположение');return {sourceCardId:card.id,word,translation:card.russian}};
  const positives={at:['в','у','на','У.','в, у','у / в','в; у'],by:['к','до','не позднее'],until:['до','пока не','до определенного момента','до тех пор, пока','до указанного времени'],since:['с','со','с определенного момента','начиная с'],on:['на','в'],near:['около','возле','рядом с'],through:['через','сквозь'],behind:['позади','за']};
  for(const [w,answers] of Object.entries(positives))for(const a of answers)assert(c.acceptsWordMeaning(preposition(w),a),file+' should accept '+a+' for '+w);

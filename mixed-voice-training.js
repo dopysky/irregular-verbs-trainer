@@ -285,6 +285,7 @@
       if(pending)return;
       if(!prepared){if(preference==='on')void prepareSaved();else panel('consent',card);return;}
       opts.beforeStart?.();
+      let heardSignal=false;
       void engine().start(recognitionTargets(word),{
         onState:phase=>{
           if(!valid())return;
@@ -293,11 +294,15 @@
           card.cancelWait();
           if(listening){
             showStatus('Слушаю…');
-            waitTimer=setTimeout(()=>{if(valid()&&listening){neutral.hidden=false;offerContext();}},5000);
+            waitTimer=setTimeout(()=>{if(valid()&&listening){
+              if(neutral.hidden)showStatus(heardSignal?'Слышу звук, но не распознаю слово.':'Не слышу голос. Проверь микрофон.');
+              neutral.hidden=false;offerContext();
+            }},5000);
           }
           else if(starting)showStatus('Подключаю микрофон…');
           else if(neutral.hidden)showStatus('');
         },
+        onActivity:()=>{if(valid())heardSignal=true;},
         onResult:(text,match)=>{
           if(!valid())return;
           if(match){card.finish();opts.onCorrect();}
