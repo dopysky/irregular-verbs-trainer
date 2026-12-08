@@ -503,7 +503,7 @@
   const retiredCategories=new Set(['Для обсуждения','Восприятие и чувства']);
   const isRetiredFolder=f=>retiredCategories.has(f?.sourceBlock);
   const corrected=new Set(["vocabulary_VOC0007", "vocabulary_VOC0072", "vocabulary_VOC0091", "vocabulary_VOC0076", "vocabulary_VOC0078", "vocabulary_VOC0003", "vocabulary_VOC0356", "vocabulary_VOC0043", "vocabulary_VOC0263", "vocabulary_VOC0310", "vocabulary_VOC0378", "verb_vocabulary_53", "verb_vocabulary_86", "verb_vocabulary_101", "verb_vocabulary_115", "vocabulary_VOC0146", "vocabulary_VOC0147"]);
-  const correctedDestinations=new Set([...corrected].map(id=>mapping[id]));
+  const correctedDestinations=new Set(['Чувства и эмоции',...[...corrected].map(id=>mapping[id])]);
   function reconcileSavedSession(state,saved){
     const source=state.customFolders?.[saved?.folderId];
     if(!saved?.wordStudy||(!isRetiredFolder(source)&&source?.sourceBlock!==legacyFeelings))return saved;
@@ -562,6 +562,10 @@
     }
     for(const [id,folder] of Object.entries(folders)){
       if(!curated(id,folder))continue;
+      // This is a label change only: keep the folder ID and existing study sessions.
+      if(folder.sourceBlock==='Выражения движения'&&folder.name==='Выражения движения'){
+        folder.name='Переносные выражения';changed=true;
+      }
       const active=hasSession(id), keep=[], retired=isRetiredFolder(folder);
       // A removed built-in category may also hold words saved by the learner.
       // Keep those records and their IDs in the personal dictionary.

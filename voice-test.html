@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon-chick-cream-3d-32.png">
+<link rel="apple-touch-icon" href="icon-chick-cream-180.png">
+<title>Голосовая тренировка · Kokora</title>
+<style>
+:root{color-scheme:light;--text:#29203b;--muted:#655873;--paper:#fffdfa;--line:#e4d8ee;--accent:#6740ad;--tint:#eee5fa;--tint-text:#4d2b82;--ok:#285841;--warn:#7b3b22}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 10% 12%,#fce5f1,transparent 58%),radial-gradient(ellipse at 86% 45%,#e7dafa,transparent 57%),#fcf8f6;color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{width:min(100%,36rem);margin:auto;padding:max(1rem,env(safe-area-inset-top)) 1rem max(1.5rem,env(safe-area-inset-bottom))}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.15rem;gap:.75rem}header a{color:var(--accent);font-weight:750;text-decoration:none}header span,.step{font-size:.875rem;color:var(--muted)}
+h1{font-size:clamp(1.72rem,6.9vw,2.44rem);line-height:1.12;letter-spacing:-.043em;margin:.2rem 0 .45rem}.intro{margin:0 0 1.1rem;color:var(--muted)}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.25rem;background:#f6effb;border:1px solid var(--line);border-radius:1rem;margin-bottom:.75rem}
+button,input{font:inherit}button{min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:.85rem;padding:.55rem .8rem;font-weight:650;background:var(--paper);color:var(--tint-text)}button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.55;cursor:default}
+.switch button{border-color:transparent;background:transparent;padding:.55rem .35rem;font-size:.94rem}.switch button[aria-pressed=true]{background:var(--paper);border-color:#e0d1ee}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:1.4rem;padding:1rem 1rem 1.1rem;box-shadow:0 14px 40px #4e20640d;text-align:center}.card-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.instruction{margin:.75rem 0 0;color:var(--muted)}h2{font-size:clamp(1.7rem,8vw,2.45rem);margin:.35rem 0 .8rem;line-height:1.17;overflow-wrap:anywhere;letter-spacing:-.025em}.hint{margin:.65rem 0;color:var(--muted);font-size:.875rem}
+.actions{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:.45rem}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary[aria-pressed=true]{background:#854360;border-color:#854360}
+.status{min-height:1.5em;margin:.65rem 0 .2rem;overflow-wrap:anywhere}.status[data-tone=ok]{color:var(--ok);font-weight:650}.status[data-tone=warn]{color:var(--warn)}
+details{font-size:.9rem;color:var(--muted);margin:.75rem auto 0}summary{cursor:pointer;padding:.4rem .1rem}form{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:.45rem 0}input{width:min(100%,16rem);min-height:44px;border:1px solid var(--line);border-radius:.75rem;padding:.55rem .7rem;color:var(--text)}audio{width:min(100%,22rem);margin:.55rem auto 0}footer{margin-top:1rem;color:var(--muted);font-size:.85rem}footer p{margin:.35rem 0}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><a href="./">Kokora</a><span>Тестовая страница</span></header>
+<h1>Голосовая тренировка</h1>
+<p class="intro">Два способа потренировать слова. Прогресс словаря не меняется.</p>
+<div class="switch" aria-label="Режим тренировки">
+<button type="button" id="recall-mode" aria-pressed="true">Скажи по-английски</button><button type="button" id="sound-mode" aria-pressed="false">Произнеси слово</button>
+</div>
+<section class="card" aria-labelledby="word">
+<div class="card-top"><span id="step" class="step"></span><button type="button" id="next">Дальше</button></div>
+<p class="instruction" id="instruction"></p>
+<h2 id="word"></h2>
+<div class="actions">
+<button type="button" id="sample" hidden>🔊 Послушать пример</button>
+<button type="button" class="primary" id="microphone" aria-pressed="false">🎙 Сказать ответ</button>
+</div>
+<p id="status" class="status" aria-live="polite" aria-atomic="true"></p>
+<audio id="recording" controls preload="none" aria-label="Твоя запись" hidden></audio>
+<details id="typing"><summary>Ответить текстом</summary><form id="form"><input id="answer" lang="en" aria-label="Ответ по-английски" placeholder="Ответ по-английски" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Проверить</button></form></details>
+<p id="hint" class="hint"></p>
+</section>
+<footer><p>Микрофон включается только по кнопке. В режиме «Скажи по-английски» браузер может отправлять звук своему сервису распознавания. Kokora не получает и не хранит запись.</p><p>Запись в режиме «Произнеси слово» остаётся на устройстве до смены слова или закрытия страницы.</p></footer>
+</main>
+<script>
+(function(){
+'use strict';
+const cards=[
+ {ru:'посылка',en:'parcel',accept:['package']},
+ {ru:'чемодан',en:'suitcase'},
+ {ru:'аптека',en:'pharmacy',accept:['drugstore','drug store','chemist','chemist’s']},
+ {ru:'зарядное устройство',en:'charger',accept:['phone charger']},
+ {ru:'паспорт',en:'passport'},
+ {ru:'клавиатура',en:'keyboard'},
+ {ru:'билет',en:'ticket'},
+ {ru:'посадочный талон',en:'boarding pass'}
+];
+const $=id=>document.getElementById(id);
+const mic=$('microphone'), status=$('status'), audio=$('recording'), typing=$('typing');
+const recognizer=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+const canRecord=()=>Boolean(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+let mode='recall', index=0, capture=null, generation=0, sampleId=0, sampleVoice=null, url='';
+function normalize(text){return String(text??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").trim().replace(/[.!?]+$/,'').replace(/^(?:a|an|the)\s+/,'').replace(/\s+/g,' ').trim();}
+function checkAnswer(results,spoken){
+ const card=cards[index], allow=new Set([card.en,...(card.accept||[])].map(normalize));
+ const heard=results.filter(s=>String(s??'').trim());
+ if(!heard.length){message('Не расслышала. Попробуй ещё раз или ответь текстом.','warn');return;}
+ const match=heard.find(s=>allow.has(normalize(s)));
+ if(match){message(spoken?'Совпало. Услышала: «'+match+'».':'Верно: '+normalize(match)+'.','ok');return;}
+ message((spoken?'Браузер услышал: «':'Ты ввела: «')+heard[0]+'». В этой карточке: '+card.en+'. Можно попробовать ещё раз.','warn');
+}
+function message(text='',tone=''){status.textContent=text;status.dataset.tone=tone;}
+function setMic(){
+ mic.setAttribute('aria-pressed',String(Boolean(capture&&capture.phase==='on')));
+ mic.disabled=(mode==='recall'?!recognizer():!canRecord())||Boolean(capture&&capture.phase==='pending');
+ mic.textContent=capture?(capture.phase==='pending'?'Подключаю микрофон…':'■ Стоп'):(mode==='recall'?'🎙 Сказать ответ':'🎙 Записать себя');
+ $('sample').disabled=Boolean(capture)||!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function';
+}
+function dropAudio(){audio.pause();audio.removeAttribute('src');audio.hidden=true;if(url){URL.revokeObjectURL(url);url='';}}
+function cancelSample(){sampleId++;sampleVoice=null;try{if(window.speechSynthesis?.speaking||window.speechSynthesis?.pending)window.speechSynthesis.cancel();}catch{}}
+function stopTrack(stream){stream?.getTracks?.().forEach(track=>track.stop());}
+function reset(){
+ generation++; cancelSample();const old=capture;capture=null;
+ if(old){clearTimeout(old.timer);try{old.recognition?.abort();}catch{}try{if(old.recorder?.state==='recording')old.recorder.stop();}catch{}stopTrack(old.stream);}
+ dropAudio();
+}
+function render(){
+ const card=cards[index], hasSpeech=Boolean(recognizer());
+ $('recall-mode').setAttribute('aria-pressed',String(mode==='recall'));
+ $('sound-mode').setAttribute('aria-pressed',String(mode==='sound'));
+ $('step').textContent=(index+1)+' / '+cards.length;
+ $('instruction').textContent=mode==='recall'?'Назови это слово на английском':'Произнеси английское слово';
+ $('word').textContent=mode==='recall'?card.ru:card.en;
+ $('word').lang=mode==='recall'?'ru':'en';
+ $('answer').value='';typing.hidden=mode!=='recall';typing.open=mode==='recall'&&!hasSpeech;
+ $('sample').hidden=mode!=='sound';
+ $('hint').textContent=mode==='recall'?(hasSpeech?'Проверяем, какое слово распознал браузер, а не твой акцент.':'В этом браузере нет распознавания. Можно ответить текстом.'):(canRecord()?'Послушай пример, запиши себя и сравни. Этот режим пока без оценки звуков.':'В этом браузере недоступна запись. Можно послушать пример.');
+ message();setMic();
+}
+function finish(op){if(capture!==op)return false;clearTimeout(op.timer);capture=null;stopTrack(op.stream);setMic();return true;}
+function stop(op){
+ if(capture!==op||op.phase!=='on'||op.stopping)return;
+ op.stopping=true;
+ try{if(op.recognition)op.recognition.stop();else if(op.recorder?.state==='recording')op.recorder.stop();}
+ catch{if(finish(op))message('Запись прервалась. Попробуй ещё раз.','warn');return;}
+ clearTimeout(op.timer);op.timer=setTimeout(()=>{if(!finish(op))return;try{op.recognition?.abort();}catch{}message('Результат не пришёл. Попробуй ещё раз.','warn');},3500);
+}
+function startRecognition(){
+ const Engine=recognizer();if(!Engine){typing.open=true;return;}
+ const op={generation:++generation,phase:'on',mode};capture=op;setMic();
+ try{
+  const speech=new Engine();op.recognition=speech;speech.lang='en-US';speech.continuous=false;speech.interimResults=false;speech.maxAlternatives=3;
+  speech.onresult=e=>{
+   if(capture!==op||op.generation!==generation)return;
+   const output=e.results[e.resultIndex??0];op.received=true;
+   if(finish(op))checkAnswer(Array.from(output||[],item=>item.transcript),true);
+  };
+  speech.onerror=e=>{
+   if(!finish(op))return;typing.open=true;
+   const problem=['not-allowed','service-not-allowed','audio-capture'].includes(e.error)?'Распознавание не получило доступ к микрофону.':e.error==='network'?'Сервис распознавания сейчас недоступен.':e.error==='no-speech'?'Не расслышала ответ.':'Распознавание не запустилось.';
+   message(problem+' Можно повторить или ответить текстом.','warn');
+  };
+  speech.onend=()=>{if(finish(op)&&!op.received){typing.open=true;message('Не расслышала ответ. Можно повторить или ответить текстом.','warn');}};
+  speech.start();message('Слушаю…');op.timer=setTimeout(()=>stop(op),8000);
+ }catch{if(finish(op)){typing.open=true;message('Не удалось запустить распознавание. Можно ответить текстом.','warn');}}
+}
+async function startRecording(){
+ if(!canRecord())return;
+ cancelSample();dropAudio();
+ const op={generation:++generation,phase:'pending',mode};capture=op;setMic();message();
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(capture!==op||op.generation!==generation){stopTrack(stream);return;}
+  op.stream=stream;op.recorder=new MediaRecorder(stream);
+  const chunks=[];
+  op.recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  op.recorder.onerror=()=>{if(finish(op))message('Не удалось записать звук. Попробуй ещё раз.','warn');};
+  op.recorder.onstop=()=>{
+   if(!finish(op))return;
+   if(!chunks.length){message('Запись пустая. Попробуй ещё раз.','warn');return;}
+   url=URL.createObjectURL(new Blob(chunks,{type:op.recorder.mimeType||chunks[0].type}));
+   audio.src=url;audio.hidden=false;message('Готово. Теперь можно послушать себя.','ok');
+  };
+  op.recorder.start();op.phase='on';setMic();message('Идёт запись…');op.timer=setTimeout(()=>stop(op),6000);
+ }catch(e){if(finish(op))message(e.name==='NotAllowedError'?'Браузер не разрешил микрофон. Проверь разрешение для сайта.':'Микрофон недоступен. Можно послушать пример.','warn');}
+}
+function switchMode(next){if(mode===next)return;reset();mode=next;render();}
+$('recall-mode').onclick=()=>switchMode('recall');$('sound-mode').onclick=()=>switchMode('sound');
+$('next').onclick=()=>{reset();index=(index+1)%cards.length;render();};
+mic.onclick=()=>{if(capture){stop(capture);return;}if(mode==='recall')startRecognition();else startRecording();};
+$('form').onsubmit=e=>{e.preventDefault();if(capture)reset();checkAnswer([$('answer').value],false);};
+$('sample').onclick=()=>{
+ if(capture||!window.speechSynthesis)return;
+ audio.pause();cancelSample();const token=sampleId;
+ try{
+  const speech=new SpeechSynthesisUtterance(cards[index].en);sampleVoice=speech;speech.lang='en-US';speech.rate=.88;
+  speech.onerror=()=>{if(token===sampleId)message('Не удалось воспроизвести пример.','warn');};
+  window.speechSynthesis.speak(speech);
+ }catch{message('Не удалось воспроизвести пример.','warn');}
+};
+window.addEventListener('pagehide',reset);
+window.addEventListener('pageshow',e=>{if(e.persisted)render();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&capture){reset();message('Запись остановлена.');setMic();}});
+render();
+})();
+</script>
+</body>
+</html>

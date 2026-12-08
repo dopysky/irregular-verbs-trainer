@@ -11215,3 +11215,135 @@ window.VOCABULARY_READY.push(...[
     "sources": []
   }
 ]);
+
+/* Common individual words for the existing feelings category. */
+window.VOCABULARY_READY.push(...[
+  {
+    "id": "KFEEL01",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "proud",
+    "russian": "гордый",
+    "sources": []
+  },
+  {
+    "id": "KFEEL02",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "calm",
+    "russian": "спокойный",
+    "sources": []
+  },
+  {
+    "id": "KFEEL03",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "worried",
+    "russian": "обеспокоенный",
+    "sources": []
+  },
+  {
+    "id": "KFEEL04",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "lonely",
+    "russian": "одинокий",
+    "sources": []
+  },
+  {
+    "id": "KFEEL05",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "jealous",
+    "russian": "ревнивый",
+    "sources": []
+  },
+  {
+    "id": "KFEEL06",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "guilty",
+    "russian": "чувствующий себя виноватым",
+    "sources": []
+  },
+  {
+    "id": "KFEEL07",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "grateful",
+    "russian": "благодарный",
+    "sources": []
+  },
+  {
+    "id": "KFEEL08",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "relieved",
+    "russian": "испытывающий облегчение",
+    "sources": []
+  },
+  {
+    "id": "KFEEL09",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "embarrassed",
+    "russian": "смущённый",
+    "sources": []
+  },
+  {
+    "id": "KFEEL10",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "annoyed",
+    "russian": "раздражённый",
+    "sources": []
+  },
+  {
+    "id": "KFEEL11",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "disappointed",
+    "russian": "разочарованный",
+    "sources": []
+  },
+  {
+    "id": "KFEEL12",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "confident",
+    "russian": "уверенный в себе",
+    "sources": []
+  },
+  {
+    "id": "KFEEL13",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "curious",
+    "russian": "любопытный",
+    "sources": []
+  },
+  {
+    "id": "KFEEL14",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "ashamed",
+    "russian": "испытывающий стыд",
+    "sources": []
+  },
+  {
+    "id": "KFEEL15",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "frustrated",
+    "russian": "расстроенный из-за неудачи",
+    "sources": []
+  },
+  {
+    "id": "KFEEL16",
+    "block": "Чувства и эмоции",
+    "managedBlock": true,
+    "english": "hopeful",
+    "russian": "полный надежды",
+    "sources": []
+  }
+]);

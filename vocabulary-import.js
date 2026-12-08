@@ -54,7 +54,8 @@
         if(word){match={folderId,word};break;}
       }
       if(match){entries[card.id]={status:'merged',kind:'word',folderId:match.folderId,targetId:match.word.id,reason:'Уже есть в словаре; пользовательский вариант сохранён'};continue;}
-      let folderId=Object.keys(folders).find(id=>normalize(folders[id].name)===normalize(card.block));
+      let folderId=Object.keys(folders).find(id=>normalize(folders[id].name)===normalize(card.block)&&
+        (!card.managedBlock||folders[id].managed&&folders[id].sourceBlock===card.block));
       if(!folderId){folderId=blockId(card.block);if(folders[folderId]&&folders[folderId].sourceBlock!==card.block)folderId+='_'+card.id;folders[folderId]=folders[folderId]||{name:card.block,sourceBlock:card.block,managed:true,words:[]};}
       const id='vocabulary_'+card.id;
       folders[folderId].words=folders[folderId].words||[];
