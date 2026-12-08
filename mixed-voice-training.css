@@ -33,3 +33,10 @@
 .mixed-voice-switch:after{content:'';position:absolute;top:3px;left:3px;height:22px;width:22px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #35214124}
 .mixed-voice-switch[aria-checked="true"]:after{left:22px}
 @media(max-width:600px){.mixed-voice-sheet{margin:auto auto max(10px,env(safe-area-inset-bottom))}}
+.unified-site #dict-tools .dictionary-training button.dictionary-voice-entry{
+  background:var(--surface,#fff)!important;border-color:var(--control-border,#b69ad9)!important;
+  color:var(--control-text,#57328b)!important;font-size:14px!important;white-space:normal;
+}
+.dictionary-voice-entry svg{width:17px;height:17px;flex:none}
+.dictionary-voice-entry .mixed-voice-entry-state{font-size:11px;font-weight:650;white-space:nowrap;border-radius:20px;padding:3px 6px;background:var(--control-bg,#e9dcff)}
+.unified-site #dict-tools .dictionary-training button.dictionary-voice-entry[data-enabled="true"]{border-color:var(--accent,#7951cb)!important}

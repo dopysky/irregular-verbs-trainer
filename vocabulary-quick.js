@@ -80,7 +80,7 @@
   function bank(){
     if(catalogue)return catalogue;
     const list=[...starter,...(window.VOCABULARY_READY||[]).map(x=>({word:x.english,translation:x.russian,block:window.VocabularyCategories?.mapping?.['vocabulary_'+x.id]||x.block,ipa:x.ipa})),
-      ...bridge.verbs().map(x=>({word:x.inf,translation:x.ru,ipa:x.ipa})),
+      ...bridge.verbs().map(x=>({word:x.inf,translation:window.VocabularyCategories?.dictionaryVerbTranslation?.(x)||x.ru,ipa:x.ipa})),
       ...(window.TRAINING_TOPICS||[]).flatMap(t=>(t.exercises||[]).flatMap(q=>[
         ...(q.word_hints||[]).map(([label,word,translation=label])=>({word,translation,block:t.title,hintOnly:true})),
         ...(q.study_expressions||[]).map(([word,translation])=>({word,translation,block:t.title}))

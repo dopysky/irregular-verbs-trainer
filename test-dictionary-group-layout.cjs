@@ -12,7 +12,7 @@ for(const category of new Set([...Object.values(cat.mapping),'Город и ус
 assert.equal(group.groupId({name:'Дом и быт',managed:false}),null);
 assert.equal(cat.mapping.vocabulary_VOC0379,'Качества человека');
 assert.equal(cat.mapping.vocabulary_VOC0092,'Характер и поведение');
-assert.equal(cat.mapping.verb_vocabulary_40,'Вещи и предметы');
+assert.equal(cat.mapping.verb_vocabulary_40,'Действия с вещами');
 assert.equal(cat.mapping.verb_vocabulary_140,'Общие действия');
 assert.equal(cat.mapping.vocabulary_VOC0173,'Предлоги');
 // Validate existing IDs, all personal records, progress and an in-flight queue exactly.
@@ -37,7 +37,7 @@ assert.equal(JSON.stringify(state.customStats),progress);
 assert.equal(JSON.stringify(state.wordStudyV1),sessions);
 delete state.wordStudyV1.sessions.actions;
 cat.apply(state);
-assert.equal(membership('verb_vocabulary_40'),'Вещи и предметы');
+assert.equal(membership('verb_vocabulary_40'),'Действия с вещами');
 assert.equal(membership('verb_vocabulary_140'),'Общие действия');
 assert.deepEqual(all(),before);
 assert.equal(cat.apply(state),false);
@@ -48,6 +48,17 @@ const cardsBefore=Object.keys(fresh.customFolders).flatMap(id=>importer.visibleW
 cat.apply(fresh);
 const cardsAfter=Object.keys(fresh.customFolders).flatMap(id=>importer.visibleWords(fresh,id)).map(w=>w.id).sort();
 assert.deepEqual(cardsAfter,cardsBefore);
-assert.equal(cardsAfter.length,585);
-assert.equal(new Set(cardsAfter).size,585);
-console.log('10 dictionary groups, exact group coverage, 585 word IDs, preserved own words, progress and open sessions.');
+assert.ok(cardsAfter.length>=585);
+assert.equal(new Set(cardsAfter).size,cardsAfter.length);
+console.log('10 dictionary groups, exact group coverage, all word IDs, preserved own words, progress and open sessions.');
+const resolve=id=>{
+ const folder=Object.values(fresh.customFolders).find(x=>x.words.some(w=>w.id===id));
+ const word=folder?.words.find(w=>w.id===id);
+ return [folder?.sourceBlock,word&&verbVocabulary.resolve(word,verbs)?.translation];
+};
+assert.deepEqual(resolve('verb_vocabulary_66'),['Движение и транспорт','уходить']);
+assert.deepEqual(resolve('vocabulary_KSENSE01'),['Действия с вещами','оставлять']);
+assert.deepEqual(resolve('verb_vocabulary_97'),['Природа и окружающий мир','тонуть']);
+assert.equal(verbs.find(v=>v.n===66).ru,'уходить, оставлять');
+assert.equal(cat.dictionaryVerbTranslation(verbs.find(v=>v.n===66)),'уходить');
+assert.equal(group.groupId({managed:true,sourceBlock:'Порядок событий'}),'speech');

@@ -484,6 +484,10 @@ function renderDictionary(){
   const trainLabel=title.id===window.VocabularyCategories?.readyPhraseFolderId?.(state)?'Тренировать все фразы':'Продолжить тренировку';
   document.getElementById('dict-tools').innerHTML=`<div class="dictionary-training"><button class="primary" id="train-folder">${trainLabel}</button>${phraseCount?`<button type="button" id="train-topic-phrases">Фразы по теме · ${phraseCount}</button>`:''}${selectedSemantic?'<button type="button" id="add-to-current" class="vquick-add" aria-label="Найти и добавить слово" title="Найти и добавить слово">+</button>':''}</div><div class="dictionary-review"><strong>Пора повторить</strong><p>${readyWords?`Слов к повторению: ${readyWords}`:'Пока нечего повторять'}</p><button id="review-folder" ${readyWords?'':'disabled'}>Повторить</button></div>`;
   document.getElementById('train-folder').onclick=()=>startFolderTraining(false,title.id);
+  if(!selectedSemantic&&title.id!==window.VocabularyCategories?.readyPhraseFolderId?.(state)&&
+     selectedWords.some(v=>/^[a-z]{3,24}(?:'[a-z]+)?$/i.test(v.word)))
+    window.KokoraVoiceTraining?.mountEntry(document.querySelector('#dict-tools .dictionary-training'));
+
   const phrasesButton=document.getElementById('train-topic-phrases');
   if(phrasesButton)phrasesButton.onclick=()=>startFolderTraining(false,phrasePractice);
   document.getElementById('review-folder').onclick=()=>startVocabularyReview(title.id);

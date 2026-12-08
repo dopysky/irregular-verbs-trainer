@@ -24,9 +24,17 @@
   let preference='unset', settings, active, rendered, enginePrepared=false;
   try {const saved=root.localStorage.getItem(pref);if(saved==='on'||saved==='off')preference=saved;}catch{}
   const engine=()=>root.KokoraMixedVoice;
+  function updateEntry(entry=document.getElementById('dictionary-voice-entry')){
+    if(!entry)return;
+    const enabled=preference==='on';
+    entry.dataset.enabled=String(enabled);
+    entry.querySelector('.mixed-voice-entry-state').textContent=enabled?'Вкл.':'Включить';
+    entry.setAttribute('aria-label',enabled?'Голосовые задания: включены':'Голосовые задания: включить');
+  }
   function setPreference(value){
     preference=value;
     try{root.localStorage.setItem(pref,value);}catch{}
+    updateEntry();
   }
   function dispose(){
     active=null;
@@ -69,7 +77,7 @@
       const label=create('strong','Голосовые задания');const toggle=button('', 'mixed-voice-switch');
       toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Голосовые задания');toggle.setAttribute('aria-checked',String(preference==='on'));
       toggle.disabled=!engine()?.supported();row.append(label,toggle);
-      const note=create('p',toggle.disabled?'В этом браузере голос недоступен.':preference==='on'?'Включены.':'Без голоса: обычные задания.');
+      const note=create('p',toggle.disabled?'В этом браузере голос недоступен.':preference==='on'?'Включены в обычных тренировках словаря.':'Без голоса: обычные задания.');
       const done=button('Готово','mixed-voice-primary');
       done.onclick=safeClose;
       toggle.onclick=()=>{
@@ -83,7 +91,7 @@
     const choices=create('div',null,'mixed-voice-sheet-actions');
     const no=button('Не сейчас','mixed-voice-secondary');const yes=button('Загрузить','mixed-voice-primary');
     const status=create('p',null,'mixed-voice-load-status');status.setAttribute('role','status');status.hidden=true;
-    const after=create('small','Можно включить позже в настройках.');
+    const after=create('small','Можно включить позже кнопкой «Голосовые задания» в словаре.');
     const by=create('small','Распознавание: Vosk · модель Alpha Cephei');
     yes.disabled=true;choices.append(no,yes);
     no.onclick=()=>fallback();settings.append(note,privacy,choices,status,after,by);if(!settings.open)settings.showModal();
@@ -112,6 +120,15 @@
       rendered.onclick=()=>{engine()?.stop();panel('settings',active);};
     }
     if(rendered)rendered.hidden=!visible;
+  }
+  function mountEntry(container){
+    if(!container||!engine()?.supported())return;
+    const entry=button('','dictionary-voice-entry');entry.id='dictionary-voice-entry';
+    entry.setAttribute('aria-haspopup','dialog');
+    entry.insertAdjacentHTML('beforeend',icon('mic'));
+    entry.append(create('span','Голосовые задания'),create('small',null,'mixed-voice-entry-state'));
+    entry.onclick=()=>panel(preference==='on'?'settings':'consent',null);
+    container.append(entry);updateEntry(entry);
   }
   function mount(opts){
     const body=opts.body, word=opts.word;
@@ -178,5 +195,5 @@
     else void prepareSaved();
     return card;
   }
-  root.KokoraVoiceTraining={plan,mask,header,dispose,readyForCard,mount,showHint:n=>active?.setHint(n),finish:()=>active?.finish()};
+  root.KokoraVoiceTraining={plan,mask,header,dispose,readyForCard,mount,mountEntry,showHint:n=>active?.setHint(n),finish:()=>active?.finish()};
 })(typeof window==='undefined'?globalThis:window);

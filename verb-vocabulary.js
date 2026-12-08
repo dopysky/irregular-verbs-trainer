@@ -40,7 +40,7 @@
   function resolve(record,verbs,pronunciation){
     if(!record.verbNumber)return record;
     const verb=verbs.find(v=>v.n===record.verbNumber);if(!verb)return null;
-    return {...record,word:verb.inf,translation:verb.ru,ipa:pronunciation?.get(verb.inf)||verb.ipa||''};
+    return {...record,word:verb.inf,translation:record.editorialTranslation||verb.ru,ipa:pronunciation?.get(verb.inf)||verb.ipa||''};
   }
   function defaultFolder(state){return Object.keys(state.customFolders||{}).find(id=>state.customFolders[id].sourceBlock==='Общие действия')||Object.keys(state.customFolders||{}).find(id=>state.customFolders[id].sourceBlock==='Действия')||state.myWordsFolder||'my';}
   function irregularDescriptor(record,verbs){

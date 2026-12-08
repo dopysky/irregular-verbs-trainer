@@ -502,12 +502,14 @@
   // selected user words and old active session contents where they are.
   const taxonomyPlacements={
     'Качества человека':['VOC0213','VOC0379','VOC0389','VOC0390','VOC0391','VOC0392','VOC0393','VOC0394','VOC0395','VOC0396','VOC0397','VOC0398','VOC0399','VOC0400','VOC0401','VOC0402','VOC0403','VOC0404','VOC0405','VOC0407'],
-    'Передать и получить':['VOC0212','VOC0241',48,89],
-    'Вещи и предметы':[14,27,40,54,56,58,71,95,105,109,113,123,142],
+    'Передать и получить':['VOC0212','VOC0241',47,48,89],
+    'Действия с вещами':['KSENSE01',14,27,40,54,56,58,71,95,105,109,113,123,121,142],
+    'Базовые глаголы':[3,30,52,72],
+    'Порядок событий':['VOC0059','VOC0127','VOC0414'],
     'Место и направление':['VOC0015','VOC0028','VOC0184','VOC0209','VOC0258','VOC0259','VOC0260','VOC0261','VOC0262'],
     'Время и частота':['VOC0251','VOC0252','VOC0253','VOC0254',7],
     'Движение и транспорт':[8,91,106],
-    'Природа и окружающий мир':[29],
+    'Природа и окружающий мир':[29,97],
   };
   for(const [category,ids] of Object.entries(taxonomyPlacements))for(const id of ids){
     mapping[(typeof id==='number'?'verb_vocabulary_':'vocabulary_')+id]=category;
@@ -547,7 +549,7 @@
     return null;
   }
   const corrected=new Set(["vocabulary_VOC0007", "vocabulary_VOC0072", "vocabulary_VOC0091", "vocabulary_VOC0076", "vocabulary_VOC0078", "vocabulary_VOC0003", "vocabulary_VOC0356", "vocabulary_VOC0043", "vocabulary_VOC0263", "vocabulary_VOC0310", "vocabulary_VOC0378", "verb_vocabulary_53", "verb_vocabulary_86", "verb_vocabulary_101", "verb_vocabulary_115", "vocabulary_VOC0146", "vocabulary_VOC0147"]);
-  const correctedDestinations=new Set([readyPhrases,'Чувства и эмоции',...[...corrected].map(id=>mapping[id])]);
+  const correctedDestinations=new Set([readyPhrases,'Чувства и эмоции','Действия с вещами',...[...corrected].map(id=>mapping[id])]);
   function reconcileSavedSession(state,saved){
     const source=state.customFolders?.[saved?.folderId];
     if(!saved?.wordStudy||legacyPhraseFolder(source)||(!isRetiredFolder(source)&&source?.sourceBlock!==legacyFeelings))return saved;
@@ -613,6 +615,9 @@
       if(retired&&!folders[state.myWordsFolder])folders[state.myWordsFolder]={name:'Мои слова',words:[]};
       for(const word of folder.words||[]){
         const name=mapping[word.id];
+        // Keep the original gloss in an in-progress word set; the separate
+        // editorial sense never alters the irregular-verb trainer.
+        if(word.verbNumber===66&&!active&&word.editorialTranslation!=='уходить'){word.editorialTranslation='уходить';changed=true;}
         // An existing study queue references word IDs across all folders, so this
         // editorial correction needn't wait for the learner to finish a session.
         const preset=word.sourceCardId||word.verbNumber;
@@ -628,5 +633,6 @@
     }
     return changed;
   }
-  const api={apply,mapping,reconcileSavedSession,isRetiredFolder,phraseFolderId,legacyPhraseSession,readyPhraseFolderId,topicPhrasePracticeId,topicPhraseParent};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VocabularyCategories=api;
+  const dictionaryVerbTranslation=verb=>verb.n===66?'уходить':verb.ru;
+  const api={apply,mapping,dictionaryVerbTranslation,reconcileSavedSession,isRetiredFolder,phraseFolderId,legacyPhraseSession,readyPhraseFolderId,topicPhrasePracticeId,topicPhraseParent};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VocabularyCategories=api;
 })(typeof window!=='undefined'?window:globalThis);

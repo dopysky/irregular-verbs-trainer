@@ -42,7 +42,8 @@
       const key=normalize(card.english);
       // В готовом наборе sink и cost — существительные, а не значения глаголов.
       const noun=(key==='sink'&&card.russian==='раковина')||(key==='cost'&&card.russian==='стоимость');
-      const verb=!noun&&verbs.find(v=>normalize(v.inf)===key.replace(/^to /,''));
+      const separateSense=card.separateSense===true;
+      const verb=!noun&&!separateSense&&verbs.find(v=>normalize(v.inf)===key.replace(/^to /,''));
       if(verb){verb.catalogTranslation=verb.catalogTranslation||verb.ru;verb.ru=card.russian;if(!entries[card.id])entries[card.id]={status:'merged',kind:'irregular',targetId:verb.n,folderId:'irregular',reason:'Уже есть в неправильных глаголах; выбран основной перевод готового набора'};continue;}
       if(entries[card.id]){
         if(card.id==='VOC0093')for(const folder of Object.values(folders))for(const word of folder.words||[])if(word.sourceCardId===card.id&&word.translation==='нервничающий')word.translation=card.russian;
@@ -50,7 +51,7 @@
       } // Сохраняем также удаления, перемещения и правки после импорта.
       let match;
       for(const [folderId,folder]of Object.entries(folders)){
-        const word=(folder.words||[]).find(w=>normalize(w.word)===key&&(!card.topicId||normalize(w.translation)===normalize(card.russian)));
+        const word=(folder.words||[]).find(w=>normalize(w.word)===key&&(!(card.topicId||separateSense)||normalize(w.translation)===normalize(card.russian)));
         if(word){match={folderId,word};break;}
       }
       if(match){entries[card.id]={status:'merged',kind:'word',folderId:match.folderId,targetId:match.word.id,reason:'Уже есть в словаре; пользовательский вариант сохранён'};continue;}

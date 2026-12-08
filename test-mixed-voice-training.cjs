@@ -20,3 +20,5 @@ assert.equal(mask('usually',70),'u s u a l l ·');
 assert.match(fs.readFileSync('app.js','utf8'),/KokoraVoiceTraining\?\.plan\(items\)/);
 assert.match(fs.readFileSync('app.js','utf8'),/'studyWord','verbForms','voiceSpeak'/);
 console.log('Voice queue is spaced, follows multiple choice, offers written fallback and preserves IDs.');
+assert.match(fs.readFileSync('app.js','utf8'),/mountEntry\(document.querySelector\('#dict-tools \.dictionary-training'\)\)/);
+assert.match(fs.readFileSync('mixed-voice-training.js','utf8'),/id='dictionary-voice-entry'/);

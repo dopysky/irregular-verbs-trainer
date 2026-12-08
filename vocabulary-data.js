@@ -11372,3 +11372,6 @@ window.VOCABULARY_READY.push(...[
     "sources": []
   }
 ]);
+
+// An alternate, short meaning gets its own stable vocabulary record.
+window.VOCABULARY_READY.push({id:'KSENSE01',block:'Действия с вещами',managedBlock:true,separateSense:true,english:'leave',russian:'оставлять',sources:[]});
