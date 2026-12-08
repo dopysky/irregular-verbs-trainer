@@ -36,7 +36,7 @@ html=replaceOnce(html,'<body class="unified-site">','<body class="unified-site a
 html=html.replace('</head>','<link rel="stylesheet" href="account-test.css?v=6"></head>');
 html=html.replace('Прогресс сохраняется в этом браузере.','Прогресс сохраняется в аккаунте.');
 html=html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,src)=>'<script type="text/plain" data-account-src="'+({'app.js':'app-account-test.js','topics.js':'topics-account-test.js','page-state.js':'page-state-account-test.js'}[src]||src)+'"></script>');
-for(const [src,v] of [['mixed-voice-engine.js','3'],['mixed-voice-training.js','9']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+v+'"');
+for(const [src,v] of [['mixed-voice-engine.js','3'],['mixed-voice-training.js','10']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+v+'"');
 html=html.replace('data-account-src="spell-assist.js"','data-account-src="'+spellSrc+'"');
 html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboardSrc+'"');
 html=html.replace('data-account-src="to-be.js"','data-account-src="to-be.js?v=4"');

@@ -83,3 +83,8 @@ assert.match(voiceSrc,/warmWhenIdle\(\(\)=>true\);\s*$/m,'warm the cached model 
 assert.match(voiceSrc,/prepareTimer=setTimeout\(\(\)=>\{if\(valid\(\)&&pending\)neutral.hidden=false;\},4500\)/,'slow preparation is skippable without an error');
 const engineSrc=fs.readFileSync('mixed-voice-engine.js','utf8');
 assert.match(engineSrc,/usedSaved && error.code==='archive-size'/,'transient startup failures do not delete the saved archive');
+assert.ok(recognizes('sync',recognitionTargets('sink')),'spoken homophones have the same sound');
+assert.ok(recognizes('synch',recognitionTargets('sink')));
+assert.ok(recognizes('sink',recognitionTargets('sync')));
+assert.ok(!recognizes('sing',recognitionTargets('sink')),'near sounds are not accepted');
+assert.ok(!recognizes('sank',recognitionTargets('sink')));

@@ -103,6 +103,9 @@
     // The local decoder sometimes splits this compound into homophones.
     // Preserve token boundaries; never accept arbitrary spelling distances.
     const normalized=String(word).trim().toLowerCase();
+    // These are exact homophones, not spelling corrections. The
+    // equivalence is only used for spoken cards; written answers stay strict.
+    if(['sink','sync','synch'].includes(normalized))return [word,...['sink','sync','synch'].filter(form=>form!==normalized)];
     return normalized==='foresee'?[word,'for see','fore see','four see']:[word];
   }
   function retryContext(word){
