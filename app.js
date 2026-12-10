@@ -1064,8 +1064,10 @@ function decodeStudySession(saved){
   const dedicated=saved.folderId==='irregular'||String(saved.folderId||'').startsWith('meaning-');
   const items=saved.items.map((q,i)=>{
     const pending=i>saved.index||(i===saved.index&&!saved.answered);
-    // Keep completed results; only replace ungraded V2/V3 prompts in the ordinary dictionary.
-    const mode=pending&&q.mode==='customListen'?'customEnToRu':
+    // Voice is paused. Keep answered state and convert only the card format on restore.
+    const voiceFallback=['customRuToEn','customEnToRu','customRuToEnWrite','customEnToRuWrite'].includes(q.voiceFallback)?q.voiceFallback:'customRuToEnWrite';
+    const mode=q.mode==='voiceSpeak'?voiceFallback:
+      pending&&q.mode==='customListen'?'customEnToRu':
       pending&&!dedicated&&q.mode==='verbForms'?'customRuToEnWrite':q.mode;
     return {...q,mode,v:q.custom?custom.get(q.v?.id):verbs.find(v=>v.n===q.v?.n)};
   });
