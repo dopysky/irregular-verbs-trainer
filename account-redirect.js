@@ -7,6 +7,7 @@
     if(session?.access_token&&session?.refresh_token){
       const params=new URLSearchParams(location.search);
       const native=params.get('keyboard')==='native'?'?keyboard=native':'';
+      window.kokoraAccountRedirecting=true;
       location.replace('./account.html'+native+location.hash);
     }
   }catch{}
