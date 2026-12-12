@@ -8,7 +8,7 @@
   const account=window.KokoraAccount.createAccountSession(client,redirect);
   const gate=document.getElementById('account-gate'),message=document.getElementById('account-message');
   const email=document.getElementById('account-email'),password=document.getElementById('account-password');
-  const status=document.getElementById('account-status');let started=false,recoveryMode=false,mode='signin',busy=false;
+  const status=document.getElementById('account-status');let loadedUserId=null,authLocked=false,recoveryMode=false,mode='signin',busy=false;
   const form=document.getElementById('account-form'),submit=document.getElementById('account-submit');
   const switchButton=document.getElementById('account-switch'),resetButton=document.getElementById('account-reset');
   const title=document.getElementById('account-title'),description=document.getElementById('account-description');
@@ -25,10 +25,21 @@
     document.getElementById('account-switch-label').textContent=mode==='signin'?'Ещё нет аккаунта?':'Уже есть аккаунт?';
     switchButton.textContent=mode==='signin'?'Создать аккаунт':'Войти';
   }
+  function lockAfterAuthChange(){
+    if(authLocked)return;
+    authLocked=true;
+    window.PageState?.checkpoint();
+    gate.hidden=false;
+    document.body.classList.add('account-locked');
+    document.body.classList.remove('account-checking');
+    document.getElementById('account-bar').hidden=true;
+    setMode('signin');
+    show('Сеанс входа завершился. Чтобы продолжить, войди снова.');
+  }
   client.auth.onAuthStateChange((event,session)=>{
     if(event==='PASSWORD_RECOVERY'){
       recoveryMode=true;gate.hidden=false;document.body.classList.add('account-locked');document.body.classList.remove('account-checking');document.getElementById('account-bar').hidden=true;document.getElementById('account-form').hidden=true;document.getElementById('account-recovery').hidden=false;show('Придумайте новый пароль.');
-    }else if(started&&(!session?.user||session.user.id!==window.KokoraAccountId))setTimeout(()=>location.reload(),0);
+    }else if(loadedUserId&&(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==loadedUserId)))lockAfterAuthChange();
   });
   function show(text){(recoveryMode?document.getElementById('account-recovery-message'):message).textContent=text;}
   if(linkError)show(linkError==='otp_expired'?'Ссылка уже использована или истекла. Нажмите «Забыли пароль?», чтобы получить новую.':'Не удалось открыть ссылку. Попробуйте получить новую или войдите снова.');
@@ -98,6 +109,7 @@
       if(recoveryMode)return;
       if(error||!data.user){document.body.classList.remove('account-checking');if(error&&error.name!=='AuthSessionMissingError')show('Не удалось проверить вход. Проверьте подключение.');return;}
       const id=data.user.id;
+      loadedUserId=id;
       document.getElementById('account-identity').textContent=data.user.email||'Аккаунт';
       if(window.KokoraProfileUI)window.KokoraProfileUI.init(client,data.user);
       early=preloadScripts(); // Download code while verified account progress is loading.
@@ -110,13 +122,13 @@
       const engine=window.KokoraSync.createSyncEngine({store:localStorage,remote,userId:id});
       const bridge=await window.KokoraAccountStorage.createAccountStorage(engine,{onStatus:report});
       starting=false;
-      if(recoveryMode)return;
+      if(recoveryMode||authLocked)return;
       activeBridge=bridge;window.KokoraActiveStorage=bridge;window.KokoraAccountId=id;
       const legacy=bridge.get('legacy');if(legacy)document.documentElement.dataset.theme=JSON.parse(legacy).theme==='dark'?'dark':'light';
-      await loadScripts(early);if(recoveryMode)return;started=true;gate.hidden=true;document.body.classList.remove('account-locked');document.body.classList.remove('account-checking');document.getElementById('account-bar').hidden=false;bridge.retry();
+      await loadScripts(early);if(recoveryMode||authLocked)return;gate.hidden=true;document.body.classList.remove('account-locked');document.body.classList.remove('account-checking');document.getElementById('account-bar').hidden=false;bridge.retry();
       if(cachedStart)status.textContent='Открыта сохранённая копия прогресса. Обнови страницу, чтобы снова проверить синхронизацию.';
-      window.addEventListener('online',()=>bridge.retry());
-    }catch(error){if(!recoveryMode)showBootFailure(error?.stage);}
+      window.addEventListener('online',()=>{if(!authLocked)bridge.retry();});
+    }catch(error){if(!recoveryMode&&!authLocked)showBootFailure(error?.stage);}
     finally{early?.preloads.forEach(link=>link.remove());}
   }
   const loadingWatchdog=setTimeout(()=>{document.getElementById('account-loading-delay').hidden=false;},15000);
