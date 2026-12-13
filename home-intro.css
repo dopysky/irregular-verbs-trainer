@@ -1,0 +1,5 @@
+.kokora-home-intro[hidden]{display:none}
+.kokora-home-intro{position:fixed;inset:0;z-index:9999;background:#d9def9;overflow:hidden}
+.kokora-home-intro video{display:block;width:100%;height:100%;object-fit:cover}
+.kokora-home-intro button{position:absolute;top:max(1rem,env(safe-area-inset-top));right:max(1rem,env(safe-area-inset-right));border:0;border-radius:999px;background:#fff;color:#40266c;padding:.65rem 1rem;min-height:44px;font:600 1rem/1.1 system-ui;cursor:pointer}
+@media(min-aspect-ratio:3/4){.kokora-home-intro video{object-fit:contain}}
