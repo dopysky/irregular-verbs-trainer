@@ -50,7 +50,7 @@
     for(const name of ['error','ended'])video.addEventListener(name,stop,{once:true});
     document.body.append(cover);
     timeout=setTimeout(stop,1600);
-    video.src='./assets/startup-chick.mp4';
+    video.src='./assets/startup-chick-kokora-v1.mp4';
     try{Promise.resolve(video.play()).catch(stop);}catch{stop();}
   }
   window.addEventListener('pointerdown',onPointer,true);
