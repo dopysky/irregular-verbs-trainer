@@ -1,4 +1,6 @@
 'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const test=async (src) => {
 const assert=(condition,label)=>{if(!condition)throw Error(label)};
 function boot({hash="",route="",locked=false,redirect=false,reduced=false,mobile=true,store=new Map(),denied=false,storageBlocked=false}={}){
@@ -17,6 +19,7 @@ function boot({hash="",route="",locked=false,redirect=false,reduced=false,mobile
 }
 const outcomes=[];const a=boot();
 assert(a.overlay?.hidden&&a.video?.muted&&a.video?.playsInline,"Mobile home overlay starts hidden");
+assert(a.overlay.children.length===1&&a.overlay.children[0]===a.video,"Only the video, no skip button");
 a.video.fire("playing"); assert(!a.overlay.hidden,"Play reveals overlay");
 const av=a.video; a.video.fire("ended"); assert(!a.overlay&&av.unloaded,"End releases resources");
 outcomes.push("mobile home, playback and cleanup");
@@ -29,16 +32,19 @@ assert(!boot({route:"account.html",store}).overlay&&!boot({store}).overlay,"Same
 const visit=boot({route:"account.html",locked:true});visit.loc.hash="#dictionary";visit.unlock();assert(!visit.overlay&&!visit.observing(),"No new video on route changed during boot");
 const slow=boot({route:"account.html",locked:true});[...slow.tasks.values()][0].f();slow.unlock();assert(!slow.overlay&&!slow.observing(),"Slow boot can never trigger late video");
 outcomes.push("account startup, tab reuse, route changes and startup deadline");
-for(const name of ["skip","error","denied","timeout","pagehide","hashchange","pointer"]){
+for(const name of ["escape","error","denied","timeout","pagehide","hashchange","pointer"]){
  const b=boot({denied:name==="denied"});const v=b.video;assert(b.overlay.hidden,"No block before playback");
- if(name==="skip"){v.fire("playing");b.overlay.children[1].fire("click")}
+ if(name==="escape"){v.fire("playing");b.win.fire("keydown",{key:"Escape"})}
  else if(name==="error")v.fire("error");
  else if(name==="denied")await Promise.resolve();
  else if(name==="timeout"){const timer=[...b.tasks.values()][0];assert(timer.ms<=1800,"Bounded load");timer.f()}
  else b.win.fire(name==="pointer"?"pointerdown":name);
  assert(!b.overlay&&v.unloaded,"Cleanup on "+name);
 }
-outcomes.push("skip, errors, autoplay rejection, slow video, and navigation");
+outcomes.push("escape, errors, autoplay rejection, slow video, and navigation");
 return outcomes;
 };
-test(require('node:fs').readFileSync(require('node:path').join(__dirname,'home-intro.js'),'utf8')).then(lines=>lines.forEach(s=>console.log('PASS '+s)),e=>{console.error(e);process.exitCode=1;});
+assert.match(read('home-intro.css'),/width:100%;height:100%;object-fit:fill/);
+assert.match(read('home-intro.css'),/position:fixed;inset:0/);
+assert.doesNotMatch(read('home-intro.css'),/object-fit:(?:cover|contain)|kokora-home-intro button/);
+test(read('home-intro.js')).then(lines=>lines.forEach(s=>console.log('PASS '+s)),e=>{console.error(e);process.exitCode=1;});

@@ -40,9 +40,7 @@
     video.defaultMuted=true;video.muted=true;video.playsInline=true;video.preload='none';
     for(const attr of ['muted','playsinline','webkit-playsinline'])video.setAttribute(attr,'');
     video.setAttribute('aria-hidden','true');
-    const skip=document.createElement('button');
-    skip.type='button';skip.textContent='Пропустить';
-    cover.append(video,skip);
+    cover.append(video);
     video.addEventListener('playing',()=>{
       if(done||document.hidden||!isHome())return stop();
       cover.hidden=false;
@@ -50,7 +48,6 @@
       timeout=setTimeout(stop,4300);
     },{once:true});
     for(const name of ['error','ended'])video.addEventListener(name,stop,{once:true});
-    skip.addEventListener('click',stop,{once:true});
     document.body.append(cover);
     timeout=setTimeout(stop,1600);
     video.src='./assets/startup-chick.mp4';
