@@ -44,7 +44,15 @@ for(const name of ["escape","error","denied","timeout","pagehide","hashchange","
 outcomes.push("escape, errors, autoplay rejection, slow video, and navigation");
 return outcomes;
 };
-assert.match(read('home-intro.css'),/width:100%;height:100%;object-fit:fill/);
+assert.match(read('home-intro.css'),/width:100%;height:100%;object-fit:cover;object-position:center top/);
 assert.match(read('home-intro.css'),/position:fixed;inset:0/);
-assert.doesNotMatch(read('home-intro.css'),/object-fit:(?:cover|contain)|kokora-home-intro button/);
+assert.doesNotMatch(read('home-intro.css'),/object-fit:(?:fill|contain)|kokora-home-intro button/);
+for(const file of ['index.html','account.html']) {
+ const html=read(file);
+ assert.match(html,/viewport-fit=cover/);
+ assert.match(html,/<meta name="apple-mobile-web-app-capable" content="yes">/);
+ assert.match(html,/<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">/);
+ assert.ok(html.includes('home-intro.css?v=3'));
+}
+assert.ok(read('sw.js').includes("'./home-intro.css?v=3'"));
 test(read('home-intro.js')).then(lines=>lines.forEach(s=>console.log('PASS '+s)),e=>{console.error(e);process.exitCode=1;});
