@@ -11376,3 +11376,79 @@ window.VOCABULARY_READY.push(...[
 
 // An alternate, short meaning gets its own stable vocabulary record.
 window.VOCABULARY_READY.push({id:'KSENSE01',block:'Действия с вещами',managedBlock:true,separateSense:true,english:'leave',russian:'оставлять',sources:[]});
+
+// Lesson vocabulary: café and restaurant (stable IDs).
+window.VOCABULARY_READY.push(...[
+  {
+    "id": "KCAFE01",
+    "block": "Город и услуги",
+    "managedBlock": true,
+    "english": "menu",
+    "russian": "меню",
+    "sources": []
+  },
+  {
+    "id": "KCAFE02",
+    "block": "Работа и профессии",
+    "managedBlock": true,
+    "english": "waiter",
+    "russian": "официант",
+    "sources": []
+  },
+  {
+    "id": "KCAFE03",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "main course",
+    "russian": "основное блюдо",
+    "sources": []
+  },
+  {
+    "id": "KCAFE04",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "dessert",
+    "russian": "десерт",
+    "sources": []
+  },
+  {
+    "id": "KCAFE05",
+    "block": "Деньги и покупки",
+    "managedBlock": true,
+    "english": "bill",
+    "russian": "счёт",
+    "sources": []
+  },
+  {
+    "id": "KCAFE06",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "steak",
+    "russian": "стейк",
+    "sources": []
+  },
+  {
+    "id": "KCAFE07",
+    "block": "Город и услуги",
+    "managedBlock": true,
+    "english": "order",
+    "russian": "заказывать",
+    "sources": []
+  },
+  {
+    "id": "KCAFE08",
+    "block": "Деньги и покупки",
+    "managedBlock": true,
+    "english": "tip",
+    "russian": "чаевые",
+    "sources": []
+  },
+  {
+    "id": "KCAFE09",
+    "block": "Работа и профессии",
+    "managedBlock": true,
+    "english": "chef",
+    "russian": "шеф-повар",
+    "sources": []
+  }
+]);

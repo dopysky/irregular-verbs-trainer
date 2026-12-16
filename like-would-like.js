@@ -81,5 +81,22 @@
   ];
   exercises.forEach((q,i)=>{const [translation,hints,onPrompt]=hintData[i];if(translation)q.translation=translation;q.word_hints=hints;if(onPrompt)q.hints_on_prompt=true;if(i===10||i===13)q.instruction='Впиши сокращённое отрицание';});
 
+
+  cards[0].sections.push({
+    title:'Два глагола рядом: -ing, to или ничего?',
+    formula:'enjoy reading · want to read · can read',
+    text:'Форму второго действия выбираем по первому слову. После enjoy добавляем -ing: I enjoy reading — Мне нравится читать. После want и would like ставим to: I want to order — Я хочу заказать; I’d like to order — Я хотел(а) бы заказать. После can и could берём обычную форму без to: I can read — Я умею читать; Could I have a coffee? — Можно мне кофе? С like подходят обе формы: I like reading и I like to read.'
+  });
+  const secondVerbChoices = [
+    ['enjoy','I enjoy ___ new dishes','Мне нравится пробовать новые блюда','trying',['try','trying','to try'],'После enjoy действие ставим в форму с -ing: enjoy trying.'],
+    ['want','I want ___ a salad','Я хочу заказать салат','to order',['to order','ordering','order'],'После want перед действием ставим to: want to order.'],
+    ['can','Can I ___ some coffee, please?','Можно мне кофе, пожалуйста?','have',['to have','having','have'],'После can используем обычную форму без to: Can I have…?']
+  ];
+  for (const [id,material,translation,answer,options,why] of secondVerbChoices){
+    const solved=material.replace('___',answer);
+    exercises.push({id:'lwl-second-verb-'+id,rule_id:'LWL-R01',mode:'choice',instruction:'Выбери форму второго глагола',material,translation,answer,answers:[answer],options,correct_sentence:solved,correct_display:solved,feedback_explanation:why,choice_feedback:Object.fromEntries(options.filter(x=>x!==answer).map(x=>[x,why]))});
+  }
+  exercises.push({id:'lwl-second-verb-like',rule_id:'LWL-R01',mode:'full',instruction:'Переведи на английский',material:'Мне нравится готовить',translation:'Мне нравится готовить',full_translation_prompt:'Мне нравится готовить',answer:'I like cooking',answers:['I like cooking','I like to cook'],correct_sentence:'I like cooking',correct_display:'I like cooking / I like to cook',full_translation_answer:'I like cooking',full_translation_accepted_answers:['I like cooking','I like to cook'],feedback_explanation:'После like здесь естественны обе формы: I like cooking и I like to cook.'});
+
   window.TRAINING_TOPICS.push({id:'like-would-like',title:'Like и would like',description:'Что нравится и чего хотелось бы?',words:['like','would like','to'],cards,exercises});
 })();
