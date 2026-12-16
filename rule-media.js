@@ -558,3 +558,5 @@ Object.assign(window.KokoraRuleMedia,{
     640
   ]
 });
+
+Object.assign(window.KokoraRuleMedia,{"assets/grammar/at-the-cafe/R01-v2.webp":["assets/grammar/at-the-cafe/R01-v2.webp",960,640],"assets/grammar/at-the-cafe/R02.webp":["assets/grammar/at-the-cafe/R02.webp",960,640],"assets/grammar/at-the-cafe/R03.webp":["assets/grammar/at-the-cafe/R03.webp",960,640],"assets/grammar/at-the-cafe/R04.webp":["assets/grammar/at-the-cafe/R04.webp",960,640]});
