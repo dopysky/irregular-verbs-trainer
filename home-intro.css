@@ -1,3 +1,16 @@
 .kokora-home-intro[hidden]{display:none}
 .kokora-home-intro{position:fixed;inset:0;z-index:9999;background:#d9def9;overflow:hidden}
 .kokora-home-intro video{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+
+.kokora-welcome{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 40px);margin:auto;padding:28px 24px;border:1px solid #e8e1ff;border-radius:26px;background:#fffaf7;color:#241a3c;box-shadow:0 20px 70px #24134644;text-align:center;overflow:auto}
+.kokora-welcome::backdrop{background:#21133980}
+.kokora-welcome-brand{display:block;color:#6242ce;font-size:17px;font-weight:800;letter-spacing:.04em}
+.kokora-welcome h1{margin:12px 0 8px;font-size:clamp(22px,6vw,28px);line-height:1.15;letter-spacing:normal;color:inherit}
+.kokora-welcome p{margin:0 0 20px;font-size:15px;line-height:1.5;color:inherit}
+.kokora-welcome a.kokora-welcome-signin,.kokora-welcome button.kokora-welcome-guest{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;padding:10px 12px;border-radius:14px;font:inherit;font-weight:700;font-size:15px;text-align:center}
+.kokora-welcome a.kokora-welcome-signin{background:#6141c9;color:white;text-decoration:none}
+.kokora-welcome form{margin:9px 0 0}
+.kokora-welcome button.kokora-welcome-guest{background:#f0eaff;color:#3b257d;border:1px solid #e3d8ff;box-shadow:none}
+.kokora-welcome :is(a,button):focus-visible{outline:2px solid #8058f0;outline-offset:3px}
+[data-theme="dark"] .kokora-welcome{background:#282138;color:#f8f2ff;border-color:#554675}
+[data-theme="dark"] .kokora-welcome-brand{color:#c6abff}
