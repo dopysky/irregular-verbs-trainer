@@ -4117,3 +4117,63 @@
     if(Object.hasOwn(lexicon,q.id))Object.assign(q,lexicon[q.id]);
   }
 })();
+
+/* Practice the zero preposition alongside ordinary time, place and movement. */
+(() => {
+  const none='Без предлога';
+  const sets=[
+    {
+      topic:'prepositions-time',key:'time',
+      note:'Last week, this morning, next Monday и yesterday уже отвечают на вопрос «когда?». Перед ними не ставим in, on или at.',
+      examples:[['We met on Friday.','Мы встретились в пятницу.'],['We met last Friday.','Мы встретились в прошлую пятницу.']],
+      choices:[
+        ['last-week','We had a lesson ___ last week.','У нас был урок на прошлой неделе.',['on','in','at'],'Last week уже значит «на прошлой неделе». Предлог не нужен.'],
+        ['this-morning','I called you ___ this morning.','Я звонил(а) тебе сегодня утром.',['in','at','on'],'В in the morning нужен in. Но this morning значит «сегодня утром», и перед ним in не ставим.'],
+        ['yesterday','I saw Mia ___ yesterday.','Я видел(а) Мию вчера.',['at','on','in'],'Yesterday уже значит «вчера». Скажи I saw Mia yesterday, без предлога.']
+      ],
+      full:['next-monday','Увидимся в следующий понедельник!',['See you next Monday!', "I'll see you next Monday", 'I will see you next Monday', "We'll see each other next Monday", 'See you on Monday next week'],'On Monday — «в понедельник», но next Monday — «в следующий понедельник», без on.']
+    },
+    {
+      topic:'prepositions-place',key:'place',
+      note:'Here (здесь), there (там), upstairs (наверху) и outside (на улице, снаружи) могут сами сказать, где кто-то или что-то находится.',
+      examples:[['The bag is on the chair.','Сумка на стуле.'],['The bag is here.','Сумка здесь.']],
+      choices:[
+        ['here','Your bag is ___ here.','Твоя сумка здесь.',['in','at','on'],'Here само значит «здесь». Your bag is here, без предлога.'],
+        ['upstairs','The keys are ___ upstairs.','Ключи наверху.',['at','on','in'],'Upstairs уже значит «наверху», когда речь о верхнем этаже. Предлог не нужен.'],
+        ['outside','The kids are ___ outside.','Дети на улице.',['on','in','at'],'Outside само значит «снаружи» или «на улице». Перед ним предлог не нужен.']
+      ],
+      full:['there','Книга там.',['The book is there.', "The book's there", 'The book is over there', "The book's over there"],'There уже значит «там». Over there тоже подходит, если вы показываете, где книга: «вон там».']
+    },
+    {
+      topic:'prepositions-of-movement-new',key:'move',
+      note:'С глаголами движения home, here, there и upstairs сами могут отвечать на вопрос «куда?»: домой, сюда, туда, наверх. Предлог to перед ними не нужен.',
+      examples:[['Let’s go to the café.','Пойдём в кафе.'],['Let’s go home.','Пойдём домой.'],['I’m at home.','Я дома.']],
+      choices:[
+        ['home','Let’s go ___ home.','Пойдём домой.',['to','at','in'],'Go home значит «идти домой», без to. А «быть дома» — be at home.'],
+        ['here','Come ___ here, please.','Подойди сюда, пожалуйста.',['at','to','in'],'Here с come значит «сюда». Come here, без to.'],
+        ['upstairs','She went ___ upstairs.','Она поднялась наверх.',['on','at','to'],'Upstairs с went значит «наверх». Скажи she went upstairs, без предлога.']
+      ],
+      full:['there','Мы пошли туда.',['We went there.', 'We walked there', 'We went over there', 'We walked over there'],'There с went или walked значит «туда». В we went there предлог to не нужен.']
+    }
+  ];
+  for(const set of sets){
+    const t=window.TRAINING_TOPICS.find(x=>x.id===set.topic);
+    if(!t)continue;
+    t.intro=[...(t.intro||[]),{title:'Когда предлог не нужен',text:set.note,examples:set.examples}];
+    const focus={practiceFocus:'no-preposition',explain_skip:true};
+    for(const [i,[key,material,translation,decoys,feedback_explanation]] of set.choices.entries()){
+      const options=[...decoys];
+      options.splice((i+set.key.length)%4,0,none);
+      const sentence=material.replace(' ___','');
+      t.exercises.push({...focus,id:'no-prep-'+set.key+'-'+key,mode:'choice',
+        instruction:'Выбери предлог или «Без предлога»',material,translation,answer:none,answers:[none],options,
+        correct_sentence:sentence,correct_display:sentence,feedback_explanation});
+    }
+    const [key,ru,answers,feedback_explanation]=set.full;
+    const answer=answers[0];
+    t.exercises.push({...focus,id:'no-prep-'+set.key+'-'+key,mode:'full',
+      instruction:'Переведи предложение на английский',material:ru,answer,answers,
+      correct_sentence:answer,correct_display:answer,feedback_explanation,
+      full_translation_prompt:ru,full_translation_answer:answer,full_translation_accepted_answers:answers.slice(1)});
+  }
+})();
