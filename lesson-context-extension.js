@@ -650,7 +650,7 @@
           "The sooner we begin, the better",
           "The earlier we begin, the better"
         ],
-        "explanation": "The sooner we start, the better передаёт зависимость: раннее начало делает ситуацию лучше. Можно также сказать earlier или begin.",
+        "explanation": "The sooner …, the better — чем раньше …, тем лучше. В обеих частях the перед сравнительной формой. Sooner/earlier = раньше; start/begin = начать. Можно также сказать The earlier we start, the better.",
         "hints": [
           [
             "начнём",
@@ -1930,8 +1930,8 @@
     P03:'At work — занятие; in the office — место. In trouble значит «в беде».',
     P09:'On — не только поверхность: on the tram — в трамвае, on the phone — говорить по телефону.',
     C06:'Less — меньшая степень при сравнении. The least — самая низкая степень в группе.',
-    C07:'Чем …, тем …: the + сравнительная форма в обеих частях.',
-    C08:'В этих выражениях as … as не сравнивает два предмета.',
+    C07:'Чем …, тем …: the + сравнительная форма в обеих частях. Soon → sooner, early → earlier, good → better. Здесь the не значит «самый».',
+    C08:'As soon as possible — как можно скорее. As + слово + as possible — «как можно …»: as quickly as possible — как можно быстрее.',
     'LWL-R01':'Feel like + -ing — хочется что-то сделать сейчас. Можно назвать и то, чего хочется.',
     'LWL-R02':'Без you действие моё. С you после like действие уже твоё.',
     'LWL-R03':'Would you like me to …? предлагает помощь. If you like оставляет выбор.',
@@ -3524,7 +3524,7 @@
     'comparison-context-15': [['аккуратнее','carefully','аккуратно']],
     'new-comparison-07': [['шире','wide','широкий']],
     'new-comparison-09': [['счастливее','happy','счастливый']],
-    'extra-context-comparison-07': [['раньше','soon','скоро; в ближайшее время']],
+    'extra-context-comparison-07': [['раньше','early / soon','рано / скоро; earlier / sooner — раньше'],['лучше','better','лучше']],
     'extra-context-comparison-08': [['как можно скорее','as soon as possible','как можно скорее']],
     'extra-context-like-would-like-07': [['проверила','check','проверить']],
     'extra-context-like-would-like-08': [['завтра','tomorrow','завтра']],
@@ -3583,7 +3583,7 @@
     "extra-context-comparison-04": {"material":"The new room isn't ___ the old one.","correct_sentence":"The new room isn't as bright as the old one.","correct_display":"The new room isn't as bright as the old one.","translation":"Новая комната не такая светлая, как старая.","word_hints":[["комната","room","комната"],["светлая","bright","светлый"]],"study_expressions":[]},
     "extra-context-comparison-05": {"material":"The ___ (cheap) the ticket is, the better.","correct_sentence":"The cheaper the ticket is, the better.","correct_display":"The cheaper the ticket is, the better.","translation":"Чем дешевле билет, тем лучше.","word_hints":[["билет","ticket","билет"]],"feedback_explanation":"The cheaper …, the better — «чем дешевле …, тем лучше»."},
     "extra-context-comparison-06": {"material":"This sofa is ___ (comfortable) than that one.","correct_sentence":"This sofa is more comfortable than that one.","correct_display":"This sofa is more comfortable than that one.","translation":"Этот диван удобнее того.","word_hints":[["диван","sofa","диван"]],"feedback_explanation":"Для comfortable используем more comfortable — «удобнее». Than значит «чем»."},
-    "extra-context-comparison-08": {"material":"Позвони мне как можно скорее.","answer":"Call me as soon as possible.","correct_sentence":"Call me as soon as possible.","correct_display":"Call me as soon as possible.","answers":["Call me as soon as possible.","Call me as soon as you can.","Please call me as soon as possible.","Please call me as soon as you can.","Phone me as soon as possible.","Phone me as soon as you can."],"full_translation_prompt":"Позвони мне как можно скорее.","full_translation_answer":"Call me as soon as possible.","full_translation_accepted_answers":["Call me as soon as you can.","Please call me as soon as possible.","Please call me as soon as you can.","Phone me as soon as possible.","Phone me as soon as you can."],"word_hints":[["Позвони","call","позвонить"]],"full_word_hints":[["Позвони","call","позвонить"]],"feedback_explanation":"As soon as possible значит «как можно скорее». Можно также сказать as soon as you can."},
+    "extra-context-comparison-08":{"material":"Позвони мне как можно скорее.","answer":"Call me as soon as possible.","correct_sentence":"Call me as soon as possible.","correct_display":"Call me as soon as possible.","answers":["Call me as soon as possible.","Call me as soon as you can.","Please call me as soon as possible.","Please call me as soon as you can.","Phone me as soon as possible.","Phone me as soon as you can.","Give me a call as soon as possible.","Give me a call as soon as you can.","Call me as quickly as possible.","Call me as soon as you possibly can."],"full_translation_prompt":"Позвони мне как можно скорее.","full_translation_answer":"Call me as soon as possible.","full_translation_accepted_answers":["Call me as soon as you can.","Please call me as soon as possible.","Please call me as soon as you can.","Phone me as soon as possible.","Phone me as soon as you can.","Give me a call as soon as possible.","Give me a call as soon as you can.","Call me as quickly as possible.","Call me as soon as you possibly can."],"word_hints":[["Позвони","call","позвонить"],["как можно скорее","as soon as possible","как можно скорее"]],"full_word_hints":[["Позвони","call","позвонить"],["как можно скорее","as soon as possible","как можно скорее"]],"feedback_explanation":"As soon as possible — «как можно скорее». As soon as you can — «как только сможешь». Это готовые обороты, а не сравнение двух предметов."},
     "extra-context-like-would-like-01": {"material":"I ___ like reading now.","correct_sentence":"I feel like reading now.","correct_display":"I feel like reading now.","translation":"Мне сейчас хочется почитать.","word_hints":[["почитать","read","читать"]],"feedback_explanation":"Feel like + действие с -ing значит «хочется сделать сейчас».","choice_feedback":{"would":"После would like нужно to read, а здесь reading.","do":"I do like reading — «мне правда нравится читать», а не «хочется сейчас»."},"study_expressions":[]},
     "extra-context-like-would-like-02": {"material":"___ to help you with the boxes?","correct_sentence":"Would you like me to help you with the boxes?","correct_display":"Would you like me to help you with the boxes?","word_hints":[["помогла","help","помочь"],["коробками","box","коробка"]],"feedback_explanation":"Would you like me to help? — «Хочешь, чтобы я помогла?»","study_expressions":[]},
     "extra-context-like-would-like-03": {"material":"We can eat here if ___.","correct_sentence":"We can eat here if you like.","correct_display":"We can eat here if you like.","translation":"Можем поесть здесь, если хочешь.","word_hints":[["поесть","eat","есть"],["здесь","here","здесь"]],"feedback_explanation":"If you like — «если хочешь»."},
@@ -4176,4 +4176,63 @@
       correct_sentence:answer,correct_display:answer,feedback_explanation,
       full_translation_prompt:ru,full_translation_answer:answer,full_translation_accepted_answers:answers.slice(1)});
   }
+})();
+
+
+/* Frequency and fixed preposition phrases from the learner's 23 Dec examples. */
+(() => {
+  const topics=window.TRAINING_TOPICS;
+  const time=topics.find(t=>t.id==='prepositions-time');
+  const place=topics.find(t=>t.id==='prepositions-place');
+  const addNote=(topic,id,note)=>{
+    const card=topic?.cards.find(c=>c.id===id);
+    if(!card)return;
+    card.visibleNotes=[...(card.visibleNotes||[]),note];
+    card.optionalSections=[...(card.optionalSections||[]),note];
+  };
+  addNote(time,'P11',{
+    title:'Сколько раз в день или неделю?',
+    text:'После количества раз a day / a week / a month означает «в день / в неделю / в месяц». Здесь a — за один такой период. Предлог in, on или at перед a day не нужен. Once — один раз, twice — два раза, a couple of times — пару раз.',
+    examples:[['once a week','раз в неделю'],['twice a day','два раза в день'],['I walk a couple of times a day.','Я гуляю пару раз в день.'],['She dances three times a week.','Она танцует три раза в неделю.']]
+  });
+  addNote(place,'P09',{
+    title:'Depend on — зависеть от',
+    text:'Здесь on не про место, а часть выражения depend on. Depending on + существительное означает «в зависимости от»: depending on my mood — в зависимости от моего настроения.',
+    examples:[['It depends on the weather.','Это зависит от погоды.'],['I choose music depending on my mood.','Я выбираю музыку в зависимости от настроения.']],
+    fixedExpressions:['depend on','depending on']
+  });
+  const choice=(topic,id,material,translation,answer,options,feedback,choice_feedback,hints=[],enHints=[])=>{
+    if(!topic)return;
+    const sentence=material.replace('___',answer);
+    topic.exercises.push({id,mode:'choice',instruction:'Выбери ответ',material,translation,russian:translation,
+      answer,answers:[answer],options,correct_sentence:sentence,correct_display:sentence,
+      feedback_explanation:feedback,choice_feedback,word_hints:hints,en_word_hints:enHints,explain_skip:true});
+  };
+  const full=(topic,id,ru,answers,feedback,hints)=>{
+    if(!topic)return;
+    const answer=answers[0];
+    topic.exercises.push({id,mode:'full',instruction:'Переведи на английский',material:ru,russian:ru,
+      answer,answers,correct_sentence:answer,correct_display:answer,feedback_explanation:feedback,
+      full_translation_prompt:ru,full_translation_answer:answer,full_translation_accepted_answers:answers.slice(1),
+      word_hints:hints,full_word_hints:hints,explain_skip:true});
+  };
+  choice(time,'time-frequency-day-20261223','I walk twice ___ day.','Я гуляю два раза в день.','a',['in','a','on'],
+    'Twice a day — «два раза в день». A здесь означает «за один день», дополнительный предлог не нужен.',
+    {in:'In обычно означает «в течение» или «через». Для частоты употребляем twice a day.',on:'On употребляем с конкретными днями, например on Monday.'},
+    [['гуляю','walk','гулять']],[['walk','walk','гулять'],['twice','twice','два раза']]);
+  full(time,'time-frequency-week-20261223','Я танцую два раза в неделю.',
+    ['I dance twice a week.','I dance two times a week.','I dance twice per week.','I dance two times per week.'],
+    'Twice или two times — два раза. A week (или per week) — в неделю. Не нужен предлог in или on.',
+    [['танцую','dance','танцевать'],['два раза','twice','два раза']]);
+  full(time,'time-frequency-couple-20261223','Я читаю пару раз в день.',
+    ['I read a couple of times a day.','I read a couple of times per day.','I read twice a day.','I read twice per day.','I read two times a day.','I read two times per day.'],
+    'A couple of times — пару раз; a day — в день, без предлога. Если имеется в виду ровно два раза, twice тоже подходит.',
+    [['читаю','read','читать'],['пару раз','a couple of times','пару раз']]);
+  choice(place,'place-depend-on-20261223','It depends ___ the weather.','Это зависит от погоды.','on',['from','on','of'],
+    'Depend on — «зависеть от». Предлог после depend — on.',{from:'По-русски «от» не значит, что здесь нужен from.',of:'После depend ставим on, а не of.'},
+    [['погоды','weather','погода']],[['depends','depend','зависеть'],['weather','weather','погода']]);
+  full(place,'place-depending-on-20261223','Я выбираю музыку в зависимости от настроения.',
+    ['I choose music depending on my mood.','I choose music based on my mood.','I choose music depending on how I feel.','I choose music according to my mood.','I choose my music depending on my mood.','I choose my music based on my mood.','I choose my music according to my mood.','I pick music depending on my mood.','I pick music based on my mood.','I pick music according to my mood.'],
+    'Depending on + существительное — «в зависимости от». Based on тоже подходит по смыслу: «исходя из».',
+    [['выбираю','choose','выбирать'],['в зависимости от','depending on','в зависимости от'],['настроения','mood','настроение']]);
 })();
