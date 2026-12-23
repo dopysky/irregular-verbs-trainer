@@ -98,5 +98,334 @@
   }
   exercises.push({id:'lwl-second-verb-like',rule_id:'LWL-R01',mode:'full',instruction:'Переведи на английский',material:'Мне нравится готовить',translation:'Мне нравится готовить',full_translation_prompt:'Мне нравится готовить',answer:'I like cooking',answers:['I like cooking','I like to cook'],correct_sentence:'I like cooking',correct_display:'I like cooking / I like to cook',full_translation_answer:'I like cooking',full_translation_accepted_answers:['I like cooking','I like to cook'],feedback_explanation:'После like здесь естественны обе формы: I like cooking и I like to cook.'});
 
-  window.TRAINING_TOPICS.push({id:'like-would-like',title:'Like и would like',description:'Что нравится и чего хотелось бы?',words:['like','would like','to'],cards,exercises});
+  // General polite requests and migrated grammar practice from the former cafe topic.
+  cards[2].title='Вопросы, предложения и вежливые просьбы';
+  cards[2].sections.push({title:'Можно мне? Не мог бы ты?',formula:'Can I + действие? / Could I + действие? · Could you + действие?',text:'Can I…? — «Можно мне…?». Could I…? звучит немного мягче. Could you…? — вежливая просьба к другому человеку. После can/could глагол ставим без to. Please — пожалуйста.',examples:[['Could I use your phone, please?','Можно воспользоваться твоим телефоном, пожалуйста?'],['Could you help me, please?','Не мог бы ты мне помочь, пожалуйста?'],['Can I have the bill, please?','Можно счёт, пожалуйста?']]});
+  exercises[4].translation='Хотите кофе?';
+  exercises[9].translation='Хотите пирога?';
+  exercises.find(q=>q.id==='lwl-second-verb-enjoy').word_hints=[['пробовать','try','пробовать'],['блюда','dish','блюдо']].filter(h=>h[1]!=='try');
+  exercises.find(q=>q.id==='lwl-second-verb-want').word_hints=[['салат','salad','салат']];
+  exercises.find(q=>q.id==='lwl-second-verb-can').word_hints=[['пожалуйста','please','пожалуйста'],['кофе','coffee','кофе']];
+  exercises.find(q=>q.id==='lwl-second-verb-like').word_hints=[['готовить','cook','готовить']];
+  exercises.push(...[
+  {
+    "id": "cafe-05",
+    "rule_id": "LWL-R03",
+    "mode": "choice",
+    "instruction": "Выбери ответ",
+    "material": "Could I ___ a glass of juice, please?",
+    "translation": "Можно мне стакан сока, пожалуйста?",
+    "answer": "have",
+    "answers": [
+      "have"
+    ],
+    "options": [
+      "to have",
+      "having",
+      "have"
+    ],
+    "correct_sentence": "Could I have a glass of juice, please?",
+    "correct_display": "Could I have a glass of juice, please?",
+    "feedback_explanation": "После could ставим have без to.",
+    "choice_feedback": {
+      "to have": "После could ставим have без to.",
+      "having": "После could ставим have без to."
+    },
+    "word_hints": [
+      [
+        "стакан",
+        "glass",
+        "стакан"
+      ],
+      [
+        "сока",
+        "juice",
+        "сок"
+      ],
+      [
+        "пожалуйста",
+        "please",
+        "пожалуйста"
+      ]
+    ]
+  },
+  {
+    "id": "cafe-07",
+    "rule_id": "LWL-R03",
+    "mode": "full",
+    "instruction": "Переведи на английский",
+    "material": "Можно мне кофе, пожалуйста?",
+    "translation": "",
+    "full_translation_prompt": "Можно мне кофе, пожалуйста?",
+    "full_translation_answer": "Can I have some coffee, please?",
+    "full_translation_accepted_answers": [
+      "Could I have some coffee, please?",
+      "Can I have a coffee, please?",
+      "Could I have a coffee, please?",
+      "May I have some coffee, please?",
+      "May I have a coffee, please?",
+      "Can I have coffee, please?",
+      "Could I have coffee, please?",
+      "Can I have a cup of coffee, please?",
+      "Could I have a cup of coffee, please?",
+      "Can I please have some coffee?",
+      "Could I please have some coffee?",
+      "A coffee, please",
+      "Coffee, please",
+      "I'd like a coffee, please",
+      "I would like a coffee, please",
+      "I'd like some coffee, please",
+      "I would like some coffee, please",
+      "Can I get a coffee, please",
+      "Could I get a coffee, please",
+      "Could I get some coffee, please",
+      "Can I get some coffee, please"
+    ],
+    "answer": "Can I have some coffee, please?",
+    "answers": [
+      "Can I have some coffee, please?",
+      "Could I have some coffee, please?",
+      "Can I have a coffee, please?",
+      "Could I have a coffee, please?",
+      "May I have some coffee, please?",
+      "May I have a coffee, please?",
+      "Can I have coffee, please?",
+      "Could I have coffee, please?",
+      "Can I have a cup of coffee, please?",
+      "Could I have a cup of coffee, please?",
+      "Can I please have some coffee?",
+      "Could I please have some coffee?",
+      "A coffee, please",
+      "Coffee, please",
+      "I'd like a coffee, please",
+      "I would like a coffee, please",
+      "I'd like some coffee, please",
+      "I would like some coffee, please",
+      "Can I get a coffee, please",
+      "Could I get a coffee, please",
+      "Could I get some coffee, please",
+      "Can I get some coffee, please"
+    ],
+    "correct_sentence": "Can I have some coffee, please?",
+    "correct_display": "Can I have some coffee, please?",
+    "feedback_explanation": "Can I have…? и Could I have…? подходят для просьбы; a coffee означает одну чашку.",
+    "word_hints": [
+      [
+        "кофе",
+        "coffee",
+        "кофе"
+      ],
+      [
+        "пожалуйста",
+        "please",
+        "пожалуйста"
+      ]
+    ]
+  },
+  {
+    "id": "cafe-08",
+    "rule_id": "LWL-R02",
+    "mode": "full",
+    "instruction": "Переведи на английский",
+    "material": "Я бы хотела заказать салат",
+    "translation": "",
+    "full_translation_prompt": "Я бы хотела заказать салат",
+    "full_translation_answer": "I'd like to order a salad",
+    "full_translation_accepted_answers": [
+      "I would like to order a salad"
+    ],
+    "answer": "I'd like to order a salad",
+    "answers": [
+      "I'd like to order a salad",
+      "I would like to order a salad"
+    ],
+    "correct_sentence": "I'd like to order a salad",
+    "correct_display": "I'd like to order a salad",
+    "feedback_explanation": "Говорим would like to order или сокращаем would до ’d.",
+    "word_hints": [
+      [
+        "заказать",
+        "order",
+        "заказывать"
+      ],
+      [
+        "салат",
+        "salad",
+        "салат"
+      ]
+    ]
+  },
+  {
+    "id": "cafe-15",
+    "rule_id": "LWL-R03",
+    "mode": "full",
+    "instruction": "Переведи на английский",
+    "material": "Можно счёт, пожалуйста?",
+    "translation": "",
+    "full_translation_prompt": "Можно счёт, пожалуйста?",
+    "full_translation_answer": "Can I have the bill, please?",
+    "full_translation_accepted_answers": [
+      "Could I have the bill, please?",
+      "Can I get the bill, please?",
+      "Could I get the bill, please?",
+      "Can I have the check, please?",
+      "Could I have the check, please?",
+      "Can I get the check, please?",
+      "Could I get the check, please?",
+      "May I have the bill, please?",
+      "May I have the check, please?",
+      "Can I please have the bill?",
+      "Could I please have the bill?",
+      "The bill, please",
+      "The check, please",
+      "Bill, please",
+      "Check, please",
+      "Could I please get the bill?",
+      "Can I please get the bill?",
+      "Could I please have the check?",
+      "Can I please have the check?",
+      "I'd like the bill, please",
+      "I would like the bill, please",
+      "I'd like the check, please",
+      "I would like the check, please"
+    ],
+    "answer": "Can I have the bill, please?",
+    "answers": [
+      "Can I have the bill, please?",
+      "Could I have the bill, please?",
+      "Can I get the bill, please?",
+      "Could I get the bill, please?",
+      "Can I have the check, please?",
+      "Could I have the check, please?",
+      "Can I get the check, please?",
+      "Could I get the check, please?",
+      "May I have the bill, please?",
+      "May I have the check, please?",
+      "Can I please have the bill?",
+      "Could I please have the bill?",
+      "The bill, please",
+      "The check, please",
+      "Bill, please",
+      "Check, please",
+      "Could I please get the bill?",
+      "Can I please get the bill?",
+      "Could I please have the check?",
+      "Can I please have the check?",
+      "I'd like the bill, please",
+      "I would like the bill, please",
+      "I'd like the check, please",
+      "I would like the check, please"
+    ],
+    "correct_sentence": "Can I have the bill, please?",
+    "correct_display": "Can I have the bill, please?",
+    "feedback_explanation": "Можно сказать bill или check. Также подходят Could I have…? и короткое The bill, please.",
+    "word_hints": [
+      [
+        "счёт",
+        "bill",
+        "счёт (в ресторане; в США также check)"
+      ],
+      [
+        "пожалуйста",
+        "please",
+        "пожалуйста"
+      ]
+    ]
+  },
+  {
+    "id": "lwl-polite-window",
+    "rule_id": "LWL-R03",
+    "mode": "choice",
+    "instruction": "Выбери форму глагола",
+    "material": "Could you ___ the window, please?",
+    "translation": "Не мог бы ты открыть окно, пожалуйста?",
+    "answer": "open",
+    "answers": [
+      "open"
+    ],
+    "options": [
+      "to open",
+      "open",
+      "opening"
+    ],
+    "correct_sentence": "Could you open the window, please?",
+    "correct_display": "Could you open the window, please?",
+    "feedback_explanation": "Could you + обычный глагол без to — вежливая просьба, адресованная другому человеку.",
+    "word_hints": [
+      [
+        "окно",
+        "window",
+        "окно"
+      ],
+      [
+        "пожалуйста",
+        "please",
+        "пожалуйста"
+      ]
+    ],
+    "choice_feedback": {
+      "to open": "После could нельзя добавлять to.",
+      "opening": "После could нужна обычная форма open, а не -ing."
+    }
+  },
+  {
+    "id": "lwl-polite-pen",
+    "rule_id": "LWL-R03",
+    "mode": "full",
+    "instruction": "Переведи на английский",
+    "material": "Можно мне одолжить ручку?",
+    "translation": "",
+    "full_translation_prompt": "Можно мне одолжить ручку?",
+    "full_translation_answer": "Could I borrow a pen?",
+    "full_translation_accepted_answers": [
+      "Can I borrow a pen?",
+      "May I borrow a pen?",
+      "Could I borrow your pen?",
+      "Can I borrow your pen?",
+      "May I borrow your pen?"
+    ],
+    "answer": "Could I borrow a pen?",
+    "answers": [
+      "Could I borrow a pen?",
+      "Can I borrow a pen?",
+      "May I borrow a pen?",
+      "Could I borrow your pen?",
+      "Can I borrow your pen?",
+      "May I borrow your pen?"
+    ],
+    "correct_sentence": "Could I borrow a pen?",
+    "correct_display": "Could I borrow a pen?",
+    "feedback_explanation": "Can/Could I borrow…? — просьба разрешить одолжить вещь. После can/could нужен глагол без to.",
+    "word_hints": [
+      [
+        "одолжить",
+        "borrow",
+        "взять взаймы"
+      ],
+      [
+        "ручку",
+        "pen",
+        "ручка"
+      ]
+    ]
+  },
+  {
+    "id": "lwl-polite-help",
+    "rule_id": "LWL-R03",
+    "mode": "full",
+    "instruction": "Переведи на английский",
+    "material": "Не мог бы ты мне помочь, пожалуйста?",
+    "translation": "",
+    "full_translation_prompt": "Не мог бы ты мне помочь, пожалуйста?",
+    "full_translation_answer": "Could you help me, please?",
+    "full_translation_accepted_answers": ["Could you please help me?", "Can you help me, please?", "Can you please help me?"],
+    "answer": "Could you help me, please?",
+    "answers": ["Could you help me, please?", "Could you please help me?", "Can you help me, please?", "Can you please help me?"],
+    "correct_sentence": "Could you help me, please?",
+    "correct_display": "Could you help me, please?",
+    "feedback_explanation": "Could you / Can you + обычный глагол без to — вежливая просьба к другому человеку.",
+    "word_hints": [["помочь","help","помогать"],["пожалуйста","please","пожалуйста"]]
+  }
+]);
+  window.TRAINING_TOPICS.push({id:'like-would-like',title:'Like и would like',description:'Что нравится, чего хочется и как вежливо попросить?',words:['like','would like','to'],cards,exercises});
 })();

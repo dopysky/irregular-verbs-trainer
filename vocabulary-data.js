@@ -11452,3 +11452,1019 @@ window.VOCABULARY_READY.push(...[
     "sources": []
   }
 ]);
+
+// Vocabulary from Alina's 23 December wordlists: unique stable IDs, existing groups.
+window.VOCABULARY_READY.push(...[
+  {
+    "id": "KDEC2301",
+    "block": "Мысли и решения",
+    "managedBlock": true,
+    "english": "guilty pleasure",
+    "russian": "удовольствие, которого немного стыдишься",
+    "sources": []
+  },
+  {
+    "id": "KDEC2302",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "salmon",
+    "russian": "лосось; сёмга",
+    "sources": []
+  },
+  {
+    "id": "KDEC2303",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "fries",
+    "russian": "картофель фри — США",
+    "sources": []
+  },
+  {
+    "id": "KDEC2304",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "chips",
+    "russian": "чипсы — США; картофель фри — Великобритания",
+    "sources": []
+  },
+  {
+    "id": "KDEC2305",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "biscuit",
+    "russian": "печенье — Великобритания",
+    "sources": []
+  },
+  {
+    "id": "KDEC2306",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "strawberry",
+    "russian": "клубника",
+    "sources": []
+  },
+  {
+    "id": "KDEC2307",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "grape",
+    "russian": "виноград; виноградина",
+    "sources": []
+  },
+  {
+    "id": "KDEC2308",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "peach",
+    "russian": "персик",
+    "sources": []
+  },
+  {
+    "id": "KDEC2309",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "honey",
+    "russian": "мёд",
+    "sources": []
+  },
+  {
+    "id": "KDEC2310",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "butter",
+    "russian": "сливочное масло",
+    "sources": []
+  },
+  {
+    "id": "KDEC2311",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "crisps",
+    "russian": "картофельные чипсы — Великобритания",
+    "sources": []
+  },
+  {
+    "id": "KDEC2312",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "carrot",
+    "russian": "морковь",
+    "sources": []
+  },
+  {
+    "id": "KDEC2313",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "nut",
+    "russian": "орех",
+    "sources": []
+  },
+  {
+    "id": "KDEC2314",
+    "block": "Служебные слова и связки",
+    "managedBlock": true,
+    "english": "them",
+    "russian": "их; им — объектное местоимение",
+    "sources": []
+  },
+  {
+    "id": "KDEC2315",
+    "block": "Готовые фразы",
+    "managedBlock": true,
+    "english": "keep mum",
+    "russian": "помалкивать; держать язык за зубами",
+    "sources": []
+  },
+  {
+    "id": "KDEC2316",
+    "block": "Здоровье и самочувствие",
+    "managedBlock": true,
+    "english": "puke",
+    "russian": "рвать — разговорное, о рвоте",
+    "sources": []
+  },
+  {
+    "id": "KDEC2317",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "aubergine",
+    "russian": "баклажан — Великобритания",
+    "sources": []
+  },
+  {
+    "id": "KDEC2318",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "eggplant",
+    "russian": "баклажан — США",
+    "sources": []
+  },
+  {
+    "id": "KDEC2319",
+    "block": "Качества человека",
+    "managedBlock": true,
+    "english": "open-minded",
+    "russian": "открытый к новым идеям; широких взглядов",
+    "sources": []
+  },
+  {
+    "id": "KDEC2320",
+    "block": "Мысли и решения",
+    "managedBlock": true,
+    "english": "preference",
+    "russian": "предпочтение",
+    "sources": []
+  },
+  {
+    "id": "KDEC2321",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "beef",
+    "russian": "говядина",
+    "sources": []
+  },
+  {
+    "id": "KDEC2322",
+    "block": "Мысли и решения",
+    "managedBlock": true,
+    "english": "refuse",
+    "russian": "отказываться",
+    "sources": []
+  },
+  {
+    "id": "KDEC2323",
+    "block": "Базовые глаголы",
+    "managedBlock": true,
+    "english": "contain",
+    "russian": "содержать; вмещать",
+    "sources": []
+  },
+  {
+    "id": "KDEC2324",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "celery",
+    "russian": "сельдерей",
+    "sources": []
+  },
+  {
+    "id": "KDEC2325",
+    "block": "Работа и профессии",
+    "managedBlock": true,
+    "english": "business",
+    "russian": "дело; бизнес",
+    "sources": []
+  },
+  {
+    "id": "KDEC2326",
+    "block": "Дом и бытовые дела",
+    "managedBlock": true,
+    "english": "chore",
+    "russian": "рутинная работа; домашняя обязанность",
+    "sources": []
+  },
+  {
+    "id": "KDEC2327",
+    "block": "События и обстоятельства",
+    "managedBlock": true,
+    "english": "silence",
+    "russian": "тишина; молчание",
+    "sources": []
+  },
+  {
+    "id": "KDEC2328",
+    "block": "Количество и сравнение",
+    "managedBlock": true,
+    "english": "enough",
+    "russian": "достаточно",
+    "sources": []
+  },
+  {
+    "id": "KDEC2329",
+    "block": "Описание вещей и мест",
+    "managedBlock": true,
+    "english": "own",
+    "russian": "собственный",
+    "sources": []
+  },
+  {
+    "id": "KDEC2330",
+    "block": "Описание вещей и мест",
+    "managedBlock": true,
+    "english": "perfectly",
+    "russian": "идеально; совершенно",
+    "sources": []
+  },
+  {
+    "id": "KDEC2331",
+    "block": "Передать и получить",
+    "managedBlock": true,
+    "english": "offer",
+    "russian": "предлагать",
+    "sources": [],
+    "separateSense": true
+  },
+  {
+    "id": "KDEC2332",
+    "block": "Мысли и решения",
+    "managedBlock": true,
+    "english": "wrong",
+    "russian": "неправильный; ошибочный",
+    "sources": []
+  },
+  {
+    "id": "KDEC2333",
+    "block": "Служебные слова и связки",
+    "managedBlock": true,
+    "english": "should",
+    "russian": "следует; стоит (сделать что-то)",
+    "sources": []
+  },
+  {
+    "id": "KDEC2334",
+    "block": "Отдых и увлечения",
+    "managedBlock": true,
+    "english": "start a club",
+    "russian": "создать клуб по интересам",
+    "sources": []
+  },
+  {
+    "id": "KDEC2335",
+    "block": "Качества человека",
+    "managedBlock": true,
+    "english": "be good at",
+    "russian": "хорошо уметь; хорошо разбираться в",
+    "sources": []
+  },
+  {
+    "id": "KDEC2336",
+    "block": "Отдых и увлечения",
+    "managedBlock": true,
+    "english": "club",
+    "russian": "клуб по интересам",
+    "sources": []
+  },
+  {
+    "id": "KDEC2337",
+    "block": "Отдых и увлечения",
+    "managedBlock": true,
+    "english": "pick mushrooms",
+    "russian": "собирать грибы",
+    "sources": []
+  },
+  {
+    "id": "KDEC2338",
+    "block": "Качества человека",
+    "managedBlock": true,
+    "english": "be bad at",
+    "russian": "плохо уметь; плохо справляться с",
+    "sources": []
+  },
+  {
+    "id": "KDEC2339",
+    "block": "Учёба и язык",
+    "managedBlock": true,
+    "english": "do a course",
+    "russian": "пройти курс — Великобритания",
+    "sources": []
+  },
+  {
+    "id": "KDEC2340",
+    "block": "Отдых и увлечения",
+    "managedBlock": true,
+    "english": "play the violin",
+    "russian": "играть на скрипке",
+    "sources": []
+  },
+  {
+    "id": "KDEC2341",
+    "block": "Отдых и увлечения",
+    "managedBlock": true,
+    "english": "be interested in",
+    "russian": "интересоваться",
+    "sources": []
+  },
+  {
+    "id": "KDEC2342",
+    "block": "Отдых и увлечения",
+    "managedBlock": true,
+    "english": "art",
+    "russian": "искусство",
+    "sources": []
+  },
+  {
+    "id": "KDEC2343",
+    "block": "Отдых и увлечения",
+    "managedBlock": true,
+    "english": "drama",
+    "russian": "драма; театральное искусство",
+    "sources": []
+  },
+  {
+    "id": "KDEC2344",
+    "block": "Отдых и увлечения",
+    "managedBlock": true,
+    "english": "band",
+    "russian": "музыкальная группа",
+    "sources": []
+  },
+  {
+    "id": "KDEC2345",
+    "block": "Общение и отношения",
+    "managedBlock": true,
+    "english": "join",
+    "russian": "присоединяться",
+    "sources": []
+  },
+  {
+    "id": "KDEC2346",
+    "block": "Отдых и увлечения",
+    "managedBlock": true,
+    "english": "knitting",
+    "russian": "вязание",
+    "sources": []
+  },
+  {
+    "id": "KDEC2347",
+    "block": "Семья и люди",
+    "managedBlock": true,
+    "english": "member",
+    "russian": "член группы; участник",
+    "sources": []
+  },
+  {
+    "id": "KDEC2348",
+    "block": "Описание вещей и мест",
+    "managedBlock": true,
+    "english": "handmade",
+    "russian": "сделанный вручную; ручной работы",
+    "sources": []
+  },
+  {
+    "id": "KDEC2349",
+    "block": "Здоровье и самочувствие",
+    "managedBlock": true,
+    "english": "knee",
+    "russian": "колено",
+    "sources": []
+  },
+  {
+    "id": "KDEC2350",
+    "block": "Время и частота",
+    "managedBlock": true,
+    "english": "long ago",
+    "russian": "давно",
+    "sources": []
+  },
+  {
+    "id": "KDEC2351",
+    "block": "Порядок событий",
+    "managedBlock": true,
+    "english": "earlier",
+    "russian": "раньше; прежде",
+    "sources": []
+  },
+  {
+    "id": "KDEC2352",
+    "block": "Базовые глаголы",
+    "managedBlock": true,
+    "english": "prepare",
+    "russian": "готовить; готовиться",
+    "sources": []
+  },
+  {
+    "id": "KDEC2353",
+    "block": "Вещи и предметы",
+    "managedBlock": true,
+    "english": "teeter-totter",
+    "russian": "качели-балансир — США",
+    "sources": []
+  },
+  {
+    "id": "KDEC2354",
+    "block": "Служебные слова и связки",
+    "managedBlock": true,
+    "english": "depending on",
+    "russian": "в зависимости от",
+    "sources": []
+  },
+  {
+    "id": "KDEC2355",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "snack",
+    "russian": "перекус",
+    "sources": []
+  },
+  {
+    "id": "KDEC2356",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "olive",
+    "russian": "оливка; маслина",
+    "sources": []
+  },
+  {
+    "id": "KDEC2357",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "popcorn",
+    "russian": "попкорн",
+    "sources": []
+  },
+  {
+    "id": "KDEC2358",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "mozzarella",
+    "russian": "моцарелла",
+    "sources": []
+  },
+  {
+    "id": "KDEC2359",
+    "block": "Описание вещей и мест",
+    "managedBlock": true,
+    "english": "combination",
+    "russian": "сочетание; комбинация",
+    "sources": []
+  },
+  {
+    "id": "KDEC2360",
+    "block": "Здоровье и самочувствие",
+    "managedBlock": true,
+    "english": "unhealthy",
+    "russian": "вредный для здоровья; нездоровый",
+    "sources": []
+  },
+  {
+    "id": "KDEC2361",
+    "block": "Здоровье и самочувствие",
+    "managedBlock": true,
+    "english": "healthy",
+    "russian": "здоровый; полезный для здоровья",
+    "sources": []
+  },
+  {
+    "id": "KDEC2362",
+    "block": "Описание вещей и мест",
+    "managedBlock": true,
+    "english": "unusual",
+    "russian": "необычный",
+    "sources": []
+  },
+  {
+    "id": "KDEC2363",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "calorie",
+    "russian": "калория",
+    "sources": []
+  },
+  {
+    "id": "KDEC2364",
+    "block": "Еда и готовка",
+    "managedBlock": true,
+    "english": "tasty",
+    "russian": "вкусный",
+    "sources": []
+  }
+]);
+Object.assign(window.KokoraRussianAnswerVariants,{
+  "KDEC2301": {
+    "word": "guilty pleasure",
+    "translation": "удовольствие, которого немного стыдишься",
+    "answers": [
+      "удовольствие, которого немного стыдишься",
+      "маленькая слабость",
+      "тайное удовольствие",
+      "удовольствие, за которое стыдно"
+    ]
+  },
+  "KDEC2302": {
+    "word": "salmon",
+    "translation": "лосось; сёмга",
+    "answers": [
+      "лосось; сёмга",
+      "лосось",
+      "сёмга",
+      "семга"
+    ]
+  },
+  "KDEC2303": {
+    "word": "fries",
+    "translation": "картофель фри — США",
+    "answers": [
+      "картофель фри — США",
+      "картофель фри",
+      "картошка фри",
+      "фри"
+    ]
+  },
+  "KDEC2304": {
+    "word": "chips",
+    "translation": "чипсы — США; картофель фри — Великобритания",
+    "answers": [
+      "чипсы — США; картофель фри — Великобритания",
+      "чипсы",
+      "картофельные чипсы",
+      "картофель фри",
+      "картошка фри",
+      "фри"
+    ]
+  },
+  "KDEC2305": {
+    "word": "biscuit",
+    "translation": "печенье — Великобритания",
+    "answers": [
+      "печенье — Великобритания",
+      "печенье"
+    ]
+  },
+  "KDEC2307": {
+    "word": "grape",
+    "translation": "виноград; виноградина",
+    "answers": [
+      "виноград; виноградина",
+      "виноград",
+      "виноградина",
+      "ягода винограда"
+    ]
+  },
+  "KDEC2310": {
+    "word": "butter",
+    "translation": "сливочное масло",
+    "answers": [
+      "сливочное масло",
+      "масло",
+      "сливочное масло"
+    ]
+  },
+  "KDEC2311": {
+    "word": "crisps",
+    "translation": "картофельные чипсы — Великобритания",
+    "answers": [
+      "картофельные чипсы — Великобритания",
+      "чипсы",
+      "картофельные чипсы"
+    ]
+  },
+  "KDEC2312": {
+    "word": "carrot",
+    "translation": "морковь",
+    "answers": [
+      "морковь",
+      "морковь",
+      "морковка"
+    ]
+  },
+  "KDEC2314": {
+    "word": "them",
+    "translation": "их; им — объектное местоимение",
+    "answers": [
+      "их; им — объектное местоимение",
+      "их",
+      "им",
+      "ними",
+      "них"
+    ]
+  },
+  "KDEC2315": {
+    "word": "keep mum",
+    "translation": "помалкивать; держать язык за зубами",
+    "answers": [
+      "помалкивать; держать язык за зубами",
+      "молчать",
+      "помалкивать",
+      "держать язык за зубами",
+      "не говорить"
+    ]
+  },
+  "KDEC2316": {
+    "word": "puke",
+    "translation": "рвать — разговорное, о рвоте",
+    "answers": [
+      "рвать — разговорное, о рвоте",
+      "рвать",
+      "вырвать",
+      "блевать"
+    ]
+  },
+  "KDEC2317": {
+    "word": "aubergine",
+    "translation": "баклажан — Великобритания",
+    "answers": [
+      "баклажан — Великобритания",
+      "баклажан"
+    ]
+  },
+  "KDEC2318": {
+    "word": "eggplant",
+    "translation": "баклажан — США",
+    "answers": [
+      "баклажан — США",
+      "баклажан"
+    ]
+  },
+  "KDEC2319": {
+    "word": "open-minded",
+    "translation": "открытый к новым идеям; широких взглядов",
+    "answers": [
+      "открытый к новым идеям; широких взглядов",
+      "широких взглядов",
+      "открытый к новым идеям",
+      "открытый новому",
+      "непредвзятый"
+    ]
+  },
+  "KDEC2322": {
+    "word": "refuse",
+    "translation": "отказываться",
+    "answers": [
+      "отказываться",
+      "отказываться",
+      "отказаться",
+      "отказать"
+    ]
+  },
+  "KDEC2323": {
+    "word": "contain",
+    "translation": "содержать; вмещать",
+    "answers": [
+      "содержать; вмещать",
+      "содержать",
+      "вмещать"
+    ]
+  },
+  "KDEC2325": {
+    "word": "business",
+    "translation": "дело; бизнес",
+    "answers": [
+      "дело; бизнес",
+      "дело",
+      "бизнес"
+    ]
+  },
+  "KDEC2326": {
+    "word": "chore",
+    "translation": "рутинная работа; домашняя обязанность",
+    "answers": [
+      "рутинная работа; домашняя обязанность",
+      "рутинная работа",
+      "домашняя обязанность",
+      "домашнее дело",
+      "домашняя работа"
+    ]
+  },
+  "KDEC2327": {
+    "word": "silence",
+    "translation": "тишина; молчание",
+    "answers": [
+      "тишина; молчание",
+      "тишина",
+      "молчание"
+    ]
+  },
+  "KDEC2329": {
+    "word": "own",
+    "translation": "собственный",
+    "answers": [
+      "собственный",
+      "свой",
+      "собственный",
+      "своя",
+      "своё"
+    ]
+  },
+  "KDEC2330": {
+    "word": "perfectly",
+    "translation": "идеально; совершенно",
+    "answers": [
+      "идеально; совершенно",
+      "идеально",
+      "совершенно",
+      "отлично",
+      "в совершенстве"
+    ]
+  },
+  "KDEC2331": {
+    "word": "offer",
+    "translation": "предлагать",
+    "answers": [
+      "предлагать",
+      "предлагать",
+      "предложить"
+    ]
+  },
+  "KDEC2332": {
+    "word": "wrong",
+    "translation": "неправильный; ошибочный",
+    "answers": [
+      "неправильный; ошибочный",
+      "неправильный",
+      "ошибочный",
+      "неверный"
+    ]
+  },
+  "KDEC2333": {
+    "word": "should",
+    "translation": "следует; стоит (сделать что-то)",
+    "answers": [
+      "следует; стоит (сделать что-то)",
+      "следует",
+      "стоит",
+      "надо",
+      "нужно",
+      "должен",
+      "должна",
+      "должны"
+    ]
+  },
+  "KDEC2334": {
+    "word": "start a club",
+    "translation": "создать клуб по интересам",
+    "answers": [
+      "создать клуб по интересам",
+      "открыть клуб",
+      "создать клуб",
+      "создать клуб по интересам",
+      "организовать клуб"
+    ]
+  },
+  "KDEC2335": {
+    "word": "be good at",
+    "translation": "хорошо уметь; хорошо разбираться в",
+    "answers": [
+      "хорошо уметь; хорошо разбираться в",
+      "хорошо уметь",
+      "хорошо разбираться в",
+      "хорошо справляться с",
+      "быть способным к",
+      "быть хорошим в"
+    ]
+  },
+  "KDEC2336": {
+    "word": "club",
+    "translation": "клуб по интересам",
+    "answers": [
+      "клуб по интересам",
+      "клуб по интересам",
+      "клуб",
+      "кружок"
+    ]
+  },
+  "KDEC2337": {
+    "word": "pick mushrooms",
+    "translation": "собирать грибы",
+    "answers": [
+      "собирать грибы",
+      "собирать грибы",
+      "собрать грибы"
+    ]
+  },
+  "KDEC2338": {
+    "word": "be bad at",
+    "translation": "плохо уметь; плохо справляться с",
+    "answers": [
+      "плохо уметь; плохо справляться с",
+      "плохо уметь",
+      "плохо справляться с",
+      "плохо разбираться в",
+      "быть неумелым в"
+    ]
+  },
+  "KDEC2339": {
+    "word": "do a course",
+    "translation": "пройти курс — Великобритания",
+    "answers": [
+      "пройти курс — Великобритания",
+      "пройти курс",
+      "проходить курс",
+      "пройти обучение"
+    ]
+  },
+  "KDEC2341": {
+    "word": "be interested in",
+    "translation": "интересоваться",
+    "answers": [
+      "интересоваться",
+      "интересоваться",
+      "быть заинтересованным в",
+      "увлекаться"
+    ]
+  },
+  "KDEC2343": {
+    "word": "drama",
+    "translation": "драма; театральное искусство",
+    "answers": [
+      "драма; театральное искусство",
+      "драма",
+      "театральное искусство"
+    ]
+  },
+  "KDEC2344": {
+    "word": "band",
+    "translation": "музыкальная группа",
+    "answers": [
+      "музыкальная группа",
+      "музыкальная группа",
+      "группа"
+    ]
+  },
+  "KDEC2345": {
+    "word": "join",
+    "translation": "присоединяться",
+    "answers": [
+      "присоединяться",
+      "присоединяться",
+      "присоединиться",
+      "вступать",
+      "вступить"
+    ]
+  },
+  "KDEC2347": {
+    "word": "member",
+    "translation": "член группы; участник",
+    "answers": [
+      "член группы; участник",
+      "член",
+      "член группы",
+      "участник"
+    ]
+  },
+  "KDEC2348": {
+    "word": "handmade",
+    "translation": "сделанный вручную; ручной работы",
+    "answers": [
+      "сделанный вручную; ручной работы",
+      "сделанный вручную",
+      "ручной работы",
+      "изготовленный вручную"
+    ]
+  },
+  "KDEC2350": {
+    "word": "long ago",
+    "translation": "давно",
+    "answers": [
+      "давно",
+      "давно",
+      "очень давно"
+    ]
+  },
+  "KDEC2351": {
+    "word": "earlier",
+    "translation": "раньше; прежде",
+    "answers": [
+      "раньше; прежде",
+      "раньше",
+      "прежде",
+      "ранее"
+    ]
+  },
+  "KDEC2352": {
+    "word": "prepare",
+    "translation": "готовить; готовиться",
+    "answers": [
+      "готовить; готовиться",
+      "готовить",
+      "подготавливать",
+      "готовиться",
+      "подготовить",
+      "подготовиться"
+    ]
+  },
+  "KDEC2353": {
+    "word": "teeter-totter",
+    "translation": "качели-балансир — США",
+    "answers": [
+      "качели-балансир — США",
+      "качели-балансир",
+      "качели",
+      "балансир"
+    ]
+  },
+  "KDEC2354": {
+    "word": "depending on",
+    "translation": "в зависимости от",
+    "answers": [
+      "в зависимости от",
+      "в зависимости от",
+      "смотря по",
+      "зависит от"
+    ]
+  },
+  "KDEC2355": {
+    "word": "snack",
+    "translation": "перекус",
+    "answers": [
+      "перекус",
+      "перекус",
+      "закуска"
+    ]
+  },
+  "KDEC2356": {
+    "word": "olive",
+    "translation": "оливка; маслина",
+    "answers": [
+      "оливка; маслина",
+      "оливка",
+      "маслина"
+    ]
+  },
+  "KDEC2357": {
+    "word": "popcorn",
+    "translation": "попкорн",
+    "answers": [
+      "попкорн",
+      "попкорн",
+      "воздушная кукуруза"
+    ]
+  },
+  "KDEC2359": {
+    "word": "combination",
+    "translation": "сочетание; комбинация",
+    "answers": [
+      "сочетание; комбинация",
+      "сочетание",
+      "комбинация"
+    ]
+  },
+  "KDEC2360": {
+    "word": "unhealthy",
+    "translation": "вредный для здоровья; нездоровый",
+    "answers": [
+      "вредный для здоровья; нездоровый",
+      "вредный для здоровья",
+      "вредный",
+      "нездоровый"
+    ]
+  },
+  "KDEC2361": {
+    "word": "healthy",
+    "translation": "здоровый; полезный для здоровья",
+    "answers": [
+      "здоровый; полезный для здоровья",
+      "здоровый",
+      "полезный для здоровья",
+      "полезный"
+    ]
+  },
+  "KDEC2362": {
+    "word": "unusual",
+    "translation": "необычный",
+    "answers": [
+      "необычный",
+      "необычный",
+      "непривычный"
+    ]
+  },
+  "VOC0311": {
+    "word": "close",
+    "translation": "близкий",
+    "answers": [
+      "близкий",
+      "близко",
+      "недалеко",
+      "рядом"
+    ]
+  }
+});

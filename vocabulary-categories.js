@@ -535,6 +535,123 @@
   for(const [category,ids] of Object.entries(finalPlacements))for(const id of ids){
     mapping[(typeof id==='number'?'verb_vocabulary_':'vocabulary_')+id]=category;
   }
+  // New managed vocabulary follows the existing approved folder IDs,
+  // even on a fresh install (avoid one extra folder with the same title).
+  const decemberVocabularyPlacements={
+  "Мысли и решения": [
+    "KDEC2301",
+    "KDEC2320",
+    "KDEC2322",
+    "KDEC2332"
+  ],
+  "Еда и готовка": [
+    "KDEC2302",
+    "KDEC2303",
+    "KDEC2304",
+    "KDEC2305",
+    "KDEC2306",
+    "KDEC2307",
+    "KDEC2308",
+    "KDEC2309",
+    "KDEC2310",
+    "KDEC2311",
+    "KDEC2312",
+    "KDEC2313",
+    "KDEC2317",
+    "KDEC2318",
+    "KDEC2321",
+    "KDEC2324",
+    "KDEC2355",
+    "KDEC2356",
+    "KDEC2357",
+    "KDEC2358",
+    "KDEC2363",
+    "KDEC2364"
+  ],
+  "Служебные слова и связки": [
+    "KDEC2314",
+    "KDEC2333",
+    "KDEC2354"
+  ],
+  "Готовые фразы": [
+    "KDEC2315"
+  ],
+  "Здоровье и самочувствие": [
+    "KDEC2316",
+    "KDEC2349",
+    "KDEC2360",
+    "KDEC2361"
+  ],
+  "Качества человека": [
+    "KDEC2319",
+    "KDEC2335",
+    "KDEC2338"
+  ],
+  "Базовые глаголы": [
+    "KDEC2323",
+    "KDEC2352"
+  ],
+  "Работа и профессии": [
+    "KDEC2325"
+  ],
+  "Дом и бытовые дела": [
+    "KDEC2326"
+  ],
+  "События и обстоятельства": [
+    "KDEC2327"
+  ],
+  "Количество и сравнение": [
+    "KDEC2328"
+  ],
+  "Описание вещей и мест": [
+    "KDEC2329",
+    "KDEC2330",
+    "KDEC2348",
+    "KDEC2359",
+    "KDEC2362"
+  ],
+  "Передать и получить": [
+    "KDEC2331"
+  ],
+  "Отдых и увлечения": [
+    "KDEC2334",
+    "KDEC2336",
+    "KDEC2337",
+    "KDEC2340",
+    "KDEC2341",
+    "KDEC2342",
+    "KDEC2343",
+    "KDEC2344",
+    "KDEC2346"
+  ],
+  "Учёба и язык": [
+    "KDEC2339"
+  ],
+  "Общение и отношения": [
+    "KDEC2345"
+  ],
+  "Семья и люди": [
+    "KDEC2347"
+  ],
+  "Время и частота": [
+    "KDEC2350"
+  ],
+  "Порядок событий": [
+    "KDEC2351"
+  ],
+  "Вещи и предметы": [
+    "KDEC2353"
+  ]
+};
+  for(const [category,ids] of Object.entries(decemberVocabularyPlacements))for(const id of ids){
+    mapping['vocabulary_'+id]=category;
+  }
+  // The earlier café additions share these approved semantic categories.
+  for(const [category,ids] of Object.entries({
+    'Работа и профессии':['KCAFE02','KCAFE09'],
+    'Еда и готовка':['KCAFE03','KCAFE04','KCAFE06'],
+    'Деньги и покупки':['KCAFE05','KCAFE08'],
+  }))for(const id of ids)mapping['vocabulary_'+id]=category;
   const Import=typeof module!=='undefined'&&module.exports?require('./vocabulary-import'):root.VocabularyImport;
   const actions='Общие действия', legacyFeelings='Чувства и характер';
   const retiredCategories=new Set(['Для обсуждения','Восприятие и чувства']);
