@@ -2153,6 +2153,261 @@
     "source": "ipa-dict-en_US"
   }
 };
+  // Editorial transcriptions for the 23 December wordlist.
+  Object.assign(entries,{
+  "guilty pleasure": {
+    "ipa": "ˈɡɪlti ˈplɛʒɚ",
+    "source": "editorial-us"
+  },
+  "salmon": {
+    "ipa": "ˈsæmən",
+    "source": "editorial-us"
+  },
+  "fries": {
+    "ipa": "fraɪz",
+    "source": "editorial-us"
+  },
+  "chips": {
+    "ipa": "tʃɪps",
+    "source": "editorial-us"
+  },
+  "biscuit": {
+    "ipa": "ˈbɪskɪt",
+    "source": "editorial-us"
+  },
+  "strawberry": {
+    "ipa": "ˈstrɔˌbɛri",
+    "source": "editorial-us"
+  },
+  "grape": {
+    "ipa": "ɡreɪp",
+    "source": "editorial-us"
+  },
+  "peach": {
+    "ipa": "pitʃ",
+    "source": "editorial-us"
+  },
+  "honey": {
+    "ipa": "ˈhʌni",
+    "source": "editorial-us"
+  },
+  "butter": {
+    "ipa": "ˈbʌtɚ",
+    "source": "editorial-us"
+  },
+  "crisps": {
+    "ipa": "krɪsps",
+    "source": "editorial-us"
+  },
+  "carrot": {
+    "ipa": "ˈkærət",
+    "source": "editorial-us"
+  },
+  "nut": {
+    "ipa": "nʌt",
+    "source": "editorial-us"
+  },
+  "them": {
+    "ipa": "ðɛm",
+    "source": "editorial-us"
+  },
+  "keep mum": {
+    "ipa": "kip mʌm",
+    "source": "editorial-us"
+  },
+  "puke": {
+    "ipa": "pjuk",
+    "source": "editorial-us"
+  },
+  "aubergine": {
+    "ipa": "ˈoʊbɚˌʒin",
+    "source": "editorial-us"
+  },
+  "eggplant": {
+    "ipa": "ˈɛɡˌplænt",
+    "source": "editorial-us"
+  },
+  "open-minded": {
+    "ipa": "ˌoʊpənˈmaɪndəd",
+    "source": "editorial-us"
+  },
+  "preference": {
+    "ipa": "ˈprɛfərəns",
+    "source": "editorial-us"
+  },
+  "beef": {
+    "ipa": "bif",
+    "source": "editorial-us"
+  },
+  "refuse": {
+    "ipa": "rɪˈfjuz",
+    "source": "editorial-us"
+  },
+  "contain": {
+    "ipa": "kənˈteɪn",
+    "source": "editorial-us"
+  },
+  "celery": {
+    "ipa": "ˈsɛləri",
+    "source": "editorial-us"
+  },
+  "business": {
+    "ipa": "ˈbɪznəs",
+    "source": "editorial-us"
+  },
+  "chore": {
+    "ipa": "tʃɔr",
+    "source": "editorial-us"
+  },
+  "silence": {
+    "ipa": "ˈsaɪləns",
+    "source": "editorial-us"
+  },
+  "enough": {
+    "ipa": "ɪˈnʌf",
+    "source": "editorial-us"
+  },
+  "own": {
+    "ipa": "oʊn",
+    "source": "editorial-us"
+  },
+  "perfectly": {
+    "ipa": "ˈpɝfɪktli",
+    "source": "editorial-us"
+  },
+  "wrong": {
+    "ipa": "rɔŋ",
+    "source": "editorial-us"
+  },
+  "should": {
+    "ipa": "ʃʊd",
+    "source": "editorial-us"
+  },
+  "start a club": {
+    "ipa": "stɑrt ə klʌb",
+    "source": "editorial-us"
+  },
+  "be good at": {
+    "ipa": "bi ɡʊd æt",
+    "source": "editorial-us"
+  },
+  "club": {
+    "ipa": "klʌb",
+    "source": "editorial-us"
+  },
+  "pick mushrooms": {
+    "ipa": "pɪk ˈmʌʃrumz",
+    "source": "editorial-us"
+  },
+  "be bad at": {
+    "ipa": "bi bæd æt",
+    "source": "editorial-us"
+  },
+  "do a course": {
+    "ipa": "du ə kɔrs",
+    "source": "editorial-us"
+  },
+  "play the violin": {
+    "ipa": "pleɪ ðə ˌvaɪəˈlɪn",
+    "source": "editorial-us"
+  },
+  "be interested in": {
+    "ipa": "bi ˈɪntrəstəd ɪn",
+    "source": "editorial-us"
+  },
+  "art": {
+    "ipa": "ɑrt",
+    "source": "editorial-us"
+  },
+  "drama": {
+    "ipa": "ˈdrɑmə",
+    "source": "editorial-us"
+  },
+  "band": {
+    "ipa": "bænd",
+    "source": "editorial-us"
+  },
+  "join": {
+    "ipa": "dʒɔɪn",
+    "source": "editorial-us"
+  },
+  "knitting": {
+    "ipa": "ˈnɪtɪŋ",
+    "source": "editorial-us"
+  },
+  "member": {
+    "ipa": "ˈmɛmbɚ",
+    "source": "editorial-us"
+  },
+  "handmade": {
+    "ipa": "ˌhændˈmeɪd",
+    "source": "editorial-us"
+  },
+  "knee": {
+    "ipa": "ni",
+    "source": "editorial-us"
+  },
+  "long ago": {
+    "ipa": "lɔŋ əˈɡoʊ",
+    "source": "editorial-us"
+  },
+  "earlier": {
+    "ipa": "ˈɝliɚ",
+    "source": "editorial-us"
+  },
+  "prepare": {
+    "ipa": "prɪˈpɛr",
+    "source": "editorial-us"
+  },
+  "teeter-totter": {
+    "ipa": "ˈtitɚˌtɑtɚ",
+    "source": "editorial-us"
+  },
+  "depending on": {
+    "ipa": "dɪˈpɛndɪŋ ɑn",
+    "source": "editorial-us"
+  },
+  "snack": {
+    "ipa": "snæk",
+    "source": "editorial-us"
+  },
+  "olive": {
+    "ipa": "ˈɑlɪv",
+    "source": "editorial-us"
+  },
+  "popcorn": {
+    "ipa": "ˈpɑpˌkɔrn",
+    "source": "editorial-us"
+  },
+  "mozzarella": {
+    "ipa": "ˌmɑtsəˈrɛlə",
+    "source": "editorial-us"
+  },
+  "combination": {
+    "ipa": "ˌkɑmbəˈneɪʃən",
+    "source": "editorial-us"
+  },
+  "unhealthy": {
+    "ipa": "ʌnˈhɛlθi",
+    "source": "editorial-us"
+  },
+  "healthy": {
+    "ipa": "ˈhɛlθi",
+    "source": "editorial-us"
+  },
+  "unusual": {
+    "ipa": "ʌnˈjuʒuəl",
+    "source": "editorial-us"
+  },
+  "calorie": {
+    "ipa": "ˈkæləri",
+    "source": "editorial-us"
+  },
+  "tasty": {
+    "ipa": "ˈteɪsti",
+    "source": "editorial-us"
+  }
+});
   const normalize=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").trim();
   const get=word=>entries[normalize(word)]?.ipa||'';
   const api={get,entries};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VocabularyPronunciation=api;
