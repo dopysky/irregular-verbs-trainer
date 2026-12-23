@@ -245,18 +245,18 @@
     show(breadcrumb(t)+'<div class="practice-heading"><div><h2>Правила и примеры</h2><p class="muted">'+esc(t.title)+' · Карточки: '+t.cards.length+'</p></div>'+button('Начать практику','start:'+t.id,true)+'</div>'+renderStudySketch(t.studySketch)+(t.intro?'<div class="rule-intro">'+renderRuleSections(t.intro)+'</div>':'')+'<div class="rule-list">'+t.cards.map(renderRule).join('')+'</div>'+(t.lessonVocab?'<details class="rule-intro rule-more lesson-vocab-section"><summary>Выражения из блока</summary>'+renderRuleSections(t.lessonVocab)+'</details>':'')+'<div class="practice-actions">'+button('Перейти к практике','start:'+t.id,true)+'</div>');
     window.KokoraVocabQuick?.mountRuleLinks(app,t.title);
   }
-  function practiceQueue(t,review=false,size=18){
+  function practiceQueue(t,review=false,size=18,freshOnly=false){
     const all=views(t),now=Date.now(),step=learningStep();
     if(!review&&findTopic(t.id)){
       const focusReserve=t.id==='prepositions-time'?['during','while']:t.id==='prepositions-of-movement-new'?['through','figurative-through']:[];
-      return scheduler.selectMixedPracticeBatch(all,state.results,state.reviewV1,{now,step,size:Math.min(size,t.practiceBatch||18),focusReserve});
+      return scheduler.selectMixedPracticeBatch(all,state.results,state.reviewV1,{now,step,size:Math.min(size,t.practiceBatch||18),focusReserve,freshOnly});
     }
     return scheduler.select(all,state.reviewV1,now,review,{balanceModes:true,step});
   }
-  function start(t, review) {
+  function start(t, review, freshOnly=false) {
     navigateHash(t.id);
     selectNav(t.id);
-    const queue=practiceQueue(t,review);
+    const queue=practiceQueue(t,review,18,freshOnly);
     if(!queue.length)return review?showReview(t.id,t.id!=='all'):showPracticeDone(t);
     session = { topic:t, queue, index:0, correct:0, answered:false, review:!!review };
     question();
@@ -419,8 +419,8 @@
   function summary(animate=true){
     page={kind:'result'};
     const s=session;
-    const continuePractice=!s.review&&!!findTopic(s.topic.id)&&practiceQueue(s.topic).length>0;
-    show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary">${window.TrainingUI.celebration(animate&&s.correct>0)}<h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p><div class="practice-actions">${continuePractice?button('Продолжить практику','start:'+s.topic.id,true):''}${button('Пора повторить','review-start:'+(s.topic===legacyPrepositions?(exerciseVocabularyTopic(s,s.queue.at(-1))?.id||defaultTopic.id):s.topic.id),!continuePractice)}${button('К блокам','home')}</div></section>`);
+    const continuePractice=!s.review&&!!findTopic(s.topic.id)&&practiceQueue(s.topic,false,18,true).length>0;
+    show(`${breadcrumb(s.topic)}<section class="exercise-panel result-summary">${window.TrainingUI.celebration(animate&&s.correct>0)}<h2>Практика завершена</h2><p class="result-score">${s.correct}<span> / ${s.queue.length}</span></p><p>верных ответов</p>${!s.review&&findTopic(s.topic.id)&&!continuePractice?'<p>Новые задания закончились. Можно повторить пройденное.</p>':''}<div class="practice-actions">${continuePractice?button('Продолжить практику','continue:'+s.topic.id,true):''}${button('Пора повторить','review-start:'+(s.topic===legacyPrepositions?(exerciseVocabularyTopic(s,s.queue.at(-1))?.id||defaultTopic.id):s.topic.id),!continuePractice)}${button('К блокам','home')}</div></section>`);
   }
   function navigateHash(id) {
     const hash = id==='all'?'':`#${id}`;
@@ -462,7 +462,7 @@
     if(action==='verbs'||action==='dictionary') navigate(action);
     if(action==='topic' && t) {navigateHash(t.id);detail(t);}
     if(action==='lesson' && t) {detail(t,lessonId);app.querySelector(`#tab-${lessonId}`)?.focus({preventScroll:true});}
-    if((action==='start'||action==='review') && t) start(t,action==='review');
+    if((action==='start'||action==='review'||action==='continue') && t) start(t,action==='review',action==='continue');
     if(action==='skip') answer('',true);
     if(action==='next') next();
   }

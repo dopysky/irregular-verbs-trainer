@@ -71,7 +71,7 @@
   }
   // Grammar practice mixes mostly unseen scenarios with a small number of due reviews.
   // Never bring a correct answer forward merely to fill the batch.
-  function selectMixedPracticeBatch(items,results,states,{now=Date.now(),step,size=18,focusReserve=['during','while']}={}){
+  function selectMixedPracticeBatch(items,results,states,{now=Date.now(),step,size=18,focusReserve=['during','while'],freshOnly=false}={}){
     const source=q=>q.source?.id||q.id;
     const known=q=>Boolean(states[q.id]||results[q.id]?.attempts||results[q.id]?.error);
     const seenSources=new Set(items.filter(known).map(source));
@@ -87,8 +87,8 @@
       return q.source?.rule_id||'context';
     };
     const mode=q=>q.mode==='choice'?'choice':q.mode==='full'?'full':'short';
-    const fresh=items.filter(q=>!known(q)).map(q=>({q,tie:Math.random()})).sort((a,b)=>a.tie-b.tie).map(x=>x.q);
-    const ready=due(items,states,now,step);
+    const fresh=items.filter(q=>!known(q)&&(!freshOnly||!seenSources.has(source(q)))).map(q=>({q,tie:Math.random()})).sort((a,b)=>a.tie-b.tie).map(x=>x.q);
+    const ready=freshOnly?[]:due(items,states,now,step);
     const freshSources=new Set(fresh.map(source)).size;
     const maxReview=freshSources?Math.min(Math.floor(size/3),Math.floor(freshSources/2)):size;
     let reviews=0,newCount=0;
