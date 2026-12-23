@@ -1,4 +1,4 @@
-// Kokora: general A1 quantity lesson. Keep former topic ID for existing navigation.
+/* Kokora: general A1 quantity lesson. Keep former topic ID for existing navigation. */
 window.TRAINING_TOPICS.push({
   "id": "at-the-cafe",
   "title": "Количество: much, many, some, any",
@@ -17,22 +17,16 @@ window.TRAINING_TOPICS.push({
       "title": "Что можно посчитать?",
       "figures": [
         {
-          "src": "assets/grammar/there-is-there-are/04.png",
-          "alt": "Курочка у полки с книгами.",
+          "src": "assets/grammar/quantity/01-countable-water.webp",
+          "alt": "Котёнок рядом с двумя книгами и бутылкой воды.",
           "captions": [
             [
-              "Three books",
-              "Три книги"
-            ]
-          ]
-        },
-        {
-          "src": "assets/grammar/comparison/much-more-most.png",
-          "alt": "Стаканы с разным количеством воды.",
-          "captions": [
+              "Two books",
+              "Две книги"
+            ],
             [
-              "Water",
-              "Вода"
+              "A bottle of water",
+              "Бутылка воды"
             ]
           ]
         }
@@ -75,22 +69,16 @@ window.TRAINING_TOPICS.push({
       "title": "Much или many — много / сколько?",
       "figures": [
         {
-          "src": "assets/grammar/comparison/many-more-most.png",
-          "alt": "Корзинки с разным количеством яблок.",
+          "src": "assets/grammar/quantity/02-much-many.webp",
+          "alt": "Девушка рассматривает отдельные фотографии, парень держит кувшин молока.",
           "captions": [
             [
-              "How many apples?",
-              "Сколько яблок?"
-            ]
-          ]
-        },
-        {
-          "src": "assets/grammar/comparison/much-more-most.png",
-          "alt": "Стаканы с разным количеством воды.",
-          "captions": [
+              "How many photos?",
+              "Сколько фотографий?"
+            ],
             [
-              "How much water?",
-              "Сколько воды?"
+              "How much milk?",
+              "Сколько молока?"
             ]
           ]
         }
@@ -133,19 +121,13 @@ window.TRAINING_TOPICS.push({
       "title": "A lot of / lots of — универсальное «много»",
       "figures": [
         {
-          "src": "assets/grammar/comparison/many-more-most.png",
-          "alt": "Корзинки, в одной много яблок.",
+          "src": "assets/grammar/quantity/03-a-lot-of-lots-of.webp",
+          "alt": "Утёнок читает среди множества книг, рядом полный кувшин воды.",
           "captions": [
             [
-              "A lot of apples / lots of apples",
-              "Много яблок"
-            ]
-          ]
-        },
-        {
-          "src": "assets/grammar/comparison/much-more-most.png",
-          "alt": "Стаканы с водой.",
-          "captions": [
+              "A lot of books / lots of books",
+              "Много книг"
+            ],
             [
               "A lot of water / lots of water",
               "Много воды"
@@ -195,22 +177,30 @@ window.TRAINING_TOPICS.push({
       "title": "Some и any — есть ли, немного, нет совсем",
       "figures": [
         {
-          "src": "assets/grammar/like-would-like/r03-v03.png",
-          "alt": "Котёнок предлагает чай цыплёнку.",
+          "src": "assets/grammar/quantity/04-some.webp",
+          "alt": "Девушка предлагает парню стакан воды; рядом несколько книг.",
           "captions": [
             [
-              "Would you like some tea?",
-              "Хочешь чаю?"
+              "Would you like some water?",
+              "Хочешь воды?"
+            ],
+            [
+              "I have some books.",
+              "У меня есть несколько книг."
             ]
           ]
         },
         {
-          "src": "assets/grammar/there-is-there-are/02.png",
-          "alt": "Котёнок в комнате без стульев.",
+          "src": "assets/grammar/quantity/05-any.webp",
+          "alt": "Парень показывает пустой кошелёк девушке.",
           "captions": [
             [
-              "There aren't any chairs.",
-              "Нет стульев."
+              "Do you have any money?",
+              "У тебя есть деньги?"
+            ],
+            [
+              "I don't have any money.",
+              "У меня совсем нет денег."
             ]
           ]
         }
@@ -272,22 +262,20 @@ window.TRAINING_TOPICS.push({
       "title": "Немного, несколько, пара",
       "figures": [
         {
-          "src": "assets/grammar/comparison/little-less-least.png",
-          "alt": "В чашах осталось разное количество воды.",
-          "captions": [
-            [
-              "A little water",
-              "Немного воды"
-            ]
-          ]
-        },
-        {
-          "src": "assets/grammar/comparison/many-more-most.png",
-          "alt": "В корзинках разное количество яблок.",
+          "src": "assets/grammar/quantity/06-a-few-a-little-a-couple.webp",
+          "alt": "Котёнок и поросёнок: три яблока, немного воды в стакане и две книги.",
           "captions": [
             [
               "A few apples",
               "Несколько яблок"
+            ],
+            [
+              "A little water",
+              "Немного воды"
+            ],
+            [
+              "A couple of books",
+              "Пара книг"
             ]
           ]
         }

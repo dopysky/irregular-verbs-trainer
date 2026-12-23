@@ -41,5 +41,12 @@ for (const t of [topic,polite]) for (const q of t.exercises) {
 }
 const test=topic.exercises.find(q=>q.id==='quantity-lots-full');
 for(const sentence of ['I have a lot of photos','I have lots of photos','I have many photos']) assert.ok(window.TrainingAnswers.accepts(window.TrainingAnswers.task(test,'full'),sentence));
-for(const f of topic.cards.flatMap(c=>c.figures)) assert.ok(fs.existsSync(f.src),f.src);
+const figures=topic.cards.flatMap(c=>c.figures);
+assert.equal(figures.length,6);
+assert.equal(new Set(figures.map(f=>f.src)).size,6);
+for(const f of figures){
+ assert.ok(f.src.startsWith('assets/grammar/quantity/'), 'Quantity must have dedicated illustrations');
+ assert.ok(fs.existsSync(f.src),f.src);
+ assert.ok(fs.readFileSync('sw.js','utf8').includes("'./"+f.src+"'"),'offline cache: '+f.src);
+}
 console.log('Quantity: 5 illustrated rules, 100 exercises; migrated polite questions and answer variants verified.');
