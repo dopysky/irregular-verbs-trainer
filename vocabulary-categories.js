@@ -703,6 +703,7 @@
     return {...saved,items,initialIds,initialCount:initialIds?.length??saved.initialCount};
   }
   function apply(state){
+    Object.assign(mapping,root.KokoraAirport?.placements||{});
     const folders=state.customFolders||{}, sessions=state.wordStudyV1?.sessions||{};
     const hasSession=id=>!!(sessions[id]||sessions['review:'+id]||sessions['retry:'+id]);
     const curated=(id,f)=>id!==state.myWordsFolder&&(f.managed||f.sourceBlock);

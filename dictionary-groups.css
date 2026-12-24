@@ -35,3 +35,19 @@ html[data-theme="dark"] #folders .dictionary-group{
 .topic-phrases li span{display:block;color:var(--sub,#746b80);font-size:13px;margin-top:3px}
 .topic-phrases li button{flex-shrink:0}
 .topic-phrases>button{margin:2px 0 12px}
+
+/* Approved illustrated vocabulary: optional compact previews and study-card images. */
+.airport-vocab-image {display:block;width:100%;height:auto;object-fit:contain;aspect-ratio:3/2;border-radius:12px}
+.airport-vocab-details {margin-top:8px;max-width:100%;font-size:clamp(12px,2.4vw,14px)}
+.airport-vocab-details summary {display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:var(--text);font-weight:600;min-height:44px}
+.airport-vocab-details summary::-webkit-details-marker {display:none}
+.airport-vocab-details summary .airport-vocab-image {width:min(82px,100%);height:auto;flex-shrink:0;border-radius:7px}
+.airport-vocab-details[open] summary {display:block}
+.airport-vocab-details[open] summary .airport-vocab-image {width:100%;max-width:360px;margin-bottom:6px;border-radius:10px}
+.airport-vocab-examples {text-align:left;overflow-wrap:anywhere;line-height:1.45}
+.airport-vocab-examples p {margin:5px 0;font-weight:400;font-size:inherit}
+.airport-vocab-examples p[lang="en"] {font-weight:600}
+.airport-vocab-note {opacity:.78}
+.airport-vocab-card {margin:12px auto 0;width:min(100%,480px);font-size:clamp(14px,3vw,16px)}
+.airport-vocab-card .airport-vocab-examples {margin-top:7px}
+@media (max-width:420px) {.airport-vocab-details summary {display:block}.airport-vocab-details summary .airport-vocab-image {margin-bottom:4px;width:min(72px,100%)}}

@@ -401,7 +401,8 @@ function visibleFolderWords(id){
   }
   id=categories?.phraseFolderId?.(state,id)||id;
   const group=semanticGroup(id),folder=state.customFolders?.[id];
-  const records=group?group.words.split(' ').map(word=>verbs.find(v=>v.inf===word)).filter(Boolean).map(v=>({id:window.VerbVocabulary.wordId(v.n),verbNumber:v.n,preset:true})):window.VocabularyImport.visibleWords(state,id);
+  let records=group?group.words.split(' ').map(word=>verbs.find(v=>v.inf===word)).filter(Boolean).map(v=>({id:window.VerbVocabulary.wordId(v.n),verbNumber:v.n,preset:true})):window.VocabularyImport.visibleWords(state,id);
+  records=window.KokoraAirport?.folderRecords(state,id,records)||records;
   const words=records.map(record=>window.VerbVocabulary.resolve(record,verbs,window.VocabularyPronunciation)).filter(Boolean);
   if(!folder?.managed&&!folder?.sourceBlock)return words;
   const key=window.KokoraVocabQuick?.recordKey||(w=>[w.word,w.translation].map(x=>String(x??'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ')).join('\n'));
@@ -426,13 +427,21 @@ function dictionaryVerbNote(record){
   const info=window.VerbVocabulary?.irregularDescriptor?.(record,verbs);
   return info?'<small class="vquick-irregular-note" title="'+htmlEscape(info.forms)+'">'+htmlEscape(info.text)+'</small>':'';
 }
+function airportCardDetails(v,compact=false){
+  const item=window.KokoraAirport?.detailsFor(v);
+  if(!item)return '';
+  const art=item.image?'<img class="airport-vocab-image" src="'+htmlEscape(item.image)+'" alt="'+htmlEscape(v.word)+'" loading="lazy" decoding="async" width="1536" height="1024">':'';
+  const lines='<div class="airport-vocab-examples"><p lang="en">'+htmlEscape(item.example)+'</p><p>'+htmlEscape(item.exampleRu)+'</p>'+(item.aliases?.length?'<p class="airport-vocab-note">Также: '+htmlEscape(item.aliases.join(' / '))+'</p>':'')+(item.note?'<p class="airport-vocab-note">'+htmlEscape(item.note)+'</p>':'')+'</div>';
+  if(compact)return '<details class="airport-vocab-details"><summary>'+(art||'')+'<span>Пример</span></summary>'+lines+'</details>';
+  return '<figure class="airport-vocab-card">'+art+lines+'</figure>';
+}
 function dictionaryPhraseNote(record){
   const tag=window.KokoraPhraseTags?.[record.sourceCardId];
   return tag?'<small class="vquick-irregular-note" data-phrase-topic>'+htmlEscape(tag)+'</small>':'';
 }
 function renderTopicPhraseSection(phrases,open=false){
   if(!phrases.length)return '';
-  const rows=phrases.map(v=>'<li><div><b>'+htmlEscape(v.word)+'</b><span>'+htmlEscape(v.translation)+'</span>'+dictionaryPhraseNote(v)+'</div><button type="button" class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать '+htmlEscape(v.word)+'" data-dict-speak="'+htmlEscape(v.word)+'">'+window.TrainingUI.icon('sound')+'</button></li>').join('');
+  const rows=phrases.map(v=>'<li><div><b>'+htmlEscape(v.word)+'</b><span>'+htmlEscape(v.translation)+'</span>'+dictionaryPhraseNote(v)+airportCardDetails(v,true)+'</div><button type="button" class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать '+htmlEscape(v.word)+'" data-dict-speak="'+htmlEscape(v.word)+'">'+window.TrainingUI.icon('sound')+'</button></li>').join('');
   return '<details class="topic-phrases"'+(open?' open':'')+'><summary>Фразы по теме · '+phrases.length+'</summary><ul>'+rows+'</ul><button type="button" id="train-topic-phrases">Тренировать фразы</button></details>';
 }
 function showLegacyPhraseEntry(id,folders){
@@ -518,7 +527,7 @@ function renderDictionary(){
   }
 
     const personal=words.some(v=>window.VocabularyImport.canManageWord(state,v.id));
-    document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table vocabulary-table'+(personal?' has-personal':'')+'"><thead><tr><th>Слово</th><th>Перевод</th><th><span class="sr-only">Действия</span></th></tr></thead><tbody>'+words.map(v=>'<tr><td>'+ipaCell(v.word,v.ipa||window.VocabularyPronunciation.get(v.word))+'<small class="muted">'+wordStudyStatus(customStat(v.id))+'</small>'+dictionaryVerbNote(v)+dictionaryPhraseNote(v)+'</td><td class="learn-translation">'+htmlEscape(v.translation)+'</td><td><div class="word-actions"><button type="button" class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать '+htmlEscape(v.word)+'" data-dict-speak="'+htmlEscape(v.word)+'">'+window.TrainingUI.icon('sound')+'</button>'+(window.VocabularyImport.canManageWord(state,v.id)?'<button class="icon-btn small-action" data-edit-word="'+v.id+'" title="Редактировать" aria-label="Редактировать">'+dictionaryActionIcon('edit')+'</button><button class="icon-btn small-action" data-manage-word="'+v.id+'" title="Изменить папку" aria-label="Изменить папку">'+dictionaryActionIcon('folder')+'</button><button class="icon-btn small-action" data-delete-word="'+v.id+'" title="Удалить" aria-label="Удалить">'+dictionaryActionIcon('remove')+'</button>':'')+'</div></td></tr>').join('')+'</tbody></table></div>';
+    document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table vocabulary-table'+(personal?' has-personal':'')+'"><thead><tr><th>Слово</th><th>Перевод</th><th><span class="sr-only">Действия</span></th></tr></thead><tbody>'+words.map(v=>'<tr><td>'+ipaCell(v.word,v.ipa||window.VocabularyPronunciation.get(v.word))+'<small class="muted">'+wordStudyStatus(customStat(v.id))+'</small>'+dictionaryVerbNote(v)+dictionaryPhraseNote(v)+airportCardDetails(v,true)+'</td><td class="learn-translation">'+htmlEscape(v.translation)+'</td><td><div class="word-actions"><button type="button" class="icon-btn listen-button" title="Прослушать" aria-label="Прослушать '+htmlEscape(v.word)+'" data-dict-speak="'+htmlEscape(v.word)+'">'+window.TrainingUI.icon('sound')+'</button>'+(window.VocabularyImport.canManageWord(state,v.id)?'<button class="icon-btn small-action" data-edit-word="'+v.id+'" title="Редактировать" aria-label="Редактировать">'+dictionaryActionIcon('edit')+'</button><button class="icon-btn small-action" data-manage-word="'+v.id+'" title="Изменить папку" aria-label="Изменить папку">'+dictionaryActionIcon('folder')+'</button><button class="icon-btn small-action" data-delete-word="'+v.id+'" title="Удалить" aria-label="Удалить">'+dictionaryActionIcon('remove')+'</button>':'')+'</div></td></tr>').join('')+'</tbody></table></div>';
   if(selectedSemantic){document.getElementById('dict-list').innerHTML='<div class="learn-table-wrap"><table class="learn-table"><thead><tr><th>V1</th><th>V2</th><th>V3</th><th>Перевод</th><th></th></tr></thead><tbody>'+words.map(w=>{const v=verbs.find(x=>x.n===w.verbNumber);return `<tr><td>${ipaCell(v.inf,v.ipa)}<small class="muted">${wordStudyStatus(customStat(w.id))}</small>${dictionaryVerbNote(w)}</td><td>${ipaCell(v.past,v.pastIpa)}</td><td>${ipaCell(v.part,v.partIpa)}</td><td class="learn-translation">${htmlEscape(v.ru)}</td><td><button type="button" class="icon-btn listen-button" title="Прослушать три формы" aria-label="Прослушать ${htmlEscape(v.inf)}" data-dict-speak="${htmlEscape(v.inf)}" data-dict-verb="${v.n}">${window.TrainingUI.icon('sound')}</button></td></tr>`}).join('')+'</tbody></table></div>';}
   const phraseSection=renderTopicPhraseSection(topicPhrases,!!parent);
   if(phraseSection){
@@ -851,7 +860,7 @@ function checkFolderCurrent(force=false,spoken=false){
   if(!force){
     if(q.mode==='verbForms'){const verb=verbs.find(item=>item.n===v.verbNumber);ok=!!verb&&accepted(a.v2,verb.past)&&accepted(a.v3,verb.part);}
     else if(['customRuToEn','customEnToRu','customListen','ruToEn','enToRu','listen'].includes(q.mode))ok=document.querySelector('.option.selected')?.dataset.correct==='1';
-    else if(q.mode==='customRuToEnWrite')ok=normalize(a.folder)===normalize(v.word);
+    else if(q.mode==='customRuToEnWrite')ok=normalize(a.folder)===normalize(v.word)||window.KokoraAirport?.acceptsEnglish(v,a.folder)===true;
     else if(q.mode==='customEnToRuWrite')ok=acceptsWordMeaning(v,a.folder);
     else if(q.mode==='ruToEnWrite')ok=acceptsInf(v,a.folder);
     else if(q.mode==='enToRuWrite')ok=normalize(a.folder)===normalize(v.ru);
@@ -963,12 +972,12 @@ function cardWords(type,id){
   return visibleFolderWords(id).map(v=>({irr:false,v}));
 }
 function formsBlock(v){const c=(w,i,l)=>`<div class="card-form"><small>${l}</small><b>${htmlEscape(w)}</b>${i?`<i>/${htmlEscape(i)}/</i>`:''}</div>`;return `<div class="card-forms">${c(v.inf,v.ipa,'V1')}${c(v.past,v.pastIpa||(v.past===v.inf?v.ipa:''),'V2')}${c(v.part,v.partIpa||(v.part===v.past?v.pastIpa:v.part===v.inf?v.ipa:''),'V3')}</div>`}
-function answerCardHtml(v,irr){const ru=irr?v.ru:v.translation,en=irr?v.inf:v.word,ipa=irr?'':v.ipa||window.VocabularyPronunciation.get(v.word);return `<div class="flashcard static"><div class="card-main">${htmlEscape(irr?ru:en)}</div>${irr?formsBlock(v):`<div class="card-sub">${htmlEscape(ru)}</div>${ipa?`<div class="learn-ipa">/${htmlEscape(ipa)}/</div>`:''}`}</div>`}
+function answerCardHtml(v,irr){const ru=irr?v.ru:v.translation,en=irr?v.inf:v.word,ipa=irr?'':v.ipa||window.VocabularyPronunciation.get(v.word);return `<div class="flashcard static"><div class="card-main">${htmlEscape(irr?ru:en)}</div>${irr?formsBlock(v):`<div class="card-sub">${htmlEscape(ru)}</div>${ipa?`<div class="learn-ipa">/${htmlEscape(ipa)}/</div>`:''}${airportCardDetails(v)}`}</div>`}
 function showAnswerCard(v,irr,next,suppressSpeech=false,delay=800){
   clearTimeout(advanceTimer);legacyInputDispose?.();legacyInputDispose=null;stopPronunciation();setPracticeActions(true);
   for(const id of ['q-word','q-ipa','q-ru','q-feedback','q-hint'])document.getElementById(id).innerHTML='';
   document.getElementById('q-mode').textContent='Запомни слово';
-  document.getElementById('q-body').innerHTML=window.TrainingUI.reviewCard({material:irr?v.ru:v.word,language:irr?'ru':'en',translation:irr?'':v.translation,detailsHTML:irr?formsBlock(v):'',explanation:irr?'Вторая форма используется в Past Simple; третья — в конструкциях Perfect и пассивном залоге.':'',soundId:'ac-sound',nextId:'ac-next',neutral:true,actions:false});
+  document.getElementById('q-body').innerHTML=window.TrainingUI.reviewCard({material:irr?v.ru:v.word,language:irr?'ru':'en',translation:irr?'':v.translation,detailsHTML:irr?formsBlock(v):airportCardDetails(v),explanation:irr?'Вторая форма используется в Past Simple; третья — в конструкциях Perfect и пассивном залоге.':'',soundId:'ac-sound',nextId:'ac-next',neutral:true,actions:false});
   const controls=document.getElementById('review-controls');controls.innerHTML=window.TrainingUI.reviewActions({soundId:'ac-sound',nextId:'ac-next'});controls.hidden=false;
   const text=irr?window.CardSpeech.formsParts(v):v.word;
   document.getElementById('ac-sound').onclick=()=>speak(text,true);
@@ -1045,7 +1054,7 @@ window.legacyTrainer = {
     total: verbs.length,
     mastered: verbs.filter(mastered).length,
     progress: percentFor(verbs),
-    words: Object.keys(state.customFolders || {}).reduce((sum,id)=>sum+visibleFolderWords(id).length,0),
+    words: new Set(Object.keys(state.customFolders || {}).flatMap(id=>visibleFolderWords(id).map(v=>v.id))).size,
     groups: LEARNING_GROUPS.length
   })
 };

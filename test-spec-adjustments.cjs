@@ -11,7 +11,7 @@ assert(sound.includes('assets/sounds/incorrect-270300.mp3'));
 const favicons=[...html.matchAll(/<link rel="icon"[^>]+href="([^"]+)"/g)].map(match=>match[1]);
 const touch=html.match(/<link rel="apple-touch-icon"[^>]+href="([^"]+)"/)[1];
 const installed=JSON.parse(read('manifest.webmanifest')).icons.map(icon=>icon.src);
-assert.equal(favicons.length,2);
+assert.deepEqual(favicons,['favicon-kokora-rounded-16.png','favicon-kokora-rounded-32.png','favicon-kokora-rounded.svg']);
 for(const icon of [...favicons,touch,...installed]){
   assert(fs.existsSync(__dirname+'/'+icon));
   assert(sw.includes("'./"+icon+"'"));
