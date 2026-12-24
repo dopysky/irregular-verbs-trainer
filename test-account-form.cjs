@@ -11,7 +11,7 @@ const submit=()=>elements['account-form'].handlers.submit({preventDefault(){}});
 (async()=>{
   vm.runInNewContext(fs.readFileSync(__dirname+'/account-test.js','utf8'),context);
   await new Promise(r=>setImmediate(r));assert.equal(elements['account-google'].disabled,false,'Google button is enabled after provider configuration');
-  click('account-switch');assert.equal(elements['account-title'].textContent,'Создать аккаунт');
+  click('account-switch');assert.equal(elements['account-title'].textContent,'Добро пожаловать в Kokora!');
   submit();assert.equal(elements['account-message'].textContent,'Укажите почту.');assert.equal(calls.length,0);
   elements['account-email'].value='test@example.invalid';submit();assert.equal(elements['account-message'].textContent,'Придумайте пароль.');assert.equal(calls.length,0);
   elements['account-name'].value='Алина';elements['account-password'].value='abcdef';submit();await new Promise(r=>setImmediate(r));

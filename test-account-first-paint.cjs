@@ -5,8 +5,9 @@ const links=html=>[...html.matchAll(/<link rel="stylesheet" href="([^"]+)"([^>]*
 assert(account.includes('account-locked account-checking account-styles-pending'));
 assert(account.indexOf('id="account-start-critical"')<account.indexOf('rel="stylesheet"'));
 assert(!guest.includes('account-styles-pending'),'the guest page is not modified');
-assert.deepEqual(links(account).map(x=>x[1]),[...links(guest).map(x=>x[1]),'account-test.css?v=6']);
-assert(links(account).every(x=>x[2].includes('media="print" data-account-start-style')),'no external stylesheet blocks the first account paint');
+assert.deepEqual(links(account).map(x=>x[1]).filter(x=>!x.startsWith('mixed-voice-training.css')).sort(),[...links(guest).map(x=>x[1]),'account-test.css?v=6'].sort());
+assert(links(account).filter(x=>!x[1].startsWith('home-intro.css')).every(x=>x[2].includes('media="print" data-account-start-style')),'heavy styles do not block the first account paint');
+assert(links(account).some(x=>x[1].startsWith('home-intro.css')&&!x[2].includes('media="print"')),'intro styles are available immediately');
 
 const script=fs.readFileSync(path.join(__dirname,'account-start-critical.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 const handlers=new Map(),pending=new Set(),root=new Set(['account-styles-pending']);

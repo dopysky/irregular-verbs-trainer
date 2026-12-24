@@ -29,6 +29,8 @@ let page=read('page-state.js');
 page=replaceOnce(page,"const KEY='english-current-page-v1',owners", "const KEY='english-current-page-v1:'+encodeURIComponent(root.KokoraAccountId),owners");
 write('page-state-account-test.js',page);
 let html=read('index.html');
+const introSrc=html.match(/<script src="(home-intro\.js\?[^"]+)"/)[1];
+html=html.replace('<script src="'+introSrc+'"></script>','');
 const spellSrc=html.match(/<script src="(spell-assist\.js\?[^"]+)"/)[1];
 const keyboardSrc=html.match(/<script src="(keyboard\.js\?[^\"]+)"/)[1];
 html=html.replace(/<script>try\{const raw=localStorage[\s\S]*?<\/script>/,'<script>document.documentElement.dataset.theme="light";</script>');
@@ -56,7 +58,10 @@ html=html.replace('data-account-src="card-speech.js"','data-account-src="card-sp
 html=html.replace('data-account-src="training-sound.js"','data-account-src="training-sound.js?v=54.18"');
 html=html.replace('data-account-src="vocabulary-data.js"','data-account-src="vocabulary-data.js?v=54.30"');
 for(const [src,version] of [['vocabulary-search-extra.js', '1'], ['vocabulary-frequency.js', '1'], ['vocabulary-ru-predictions.js', '1'], ['vocabulary-russian-predict.js', '3'], ['vocabulary-sense-groups.js', '1'], ['vocabulary-edited-senses.js', '2'], ['lesson-word-links.js', '10'], ['vocabulary-quick.js', '26'], ['vocabulary-import.js', '54.17.5'], ['training-ui.js', '54.16.6']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+version+'"');
-html=html.replace('</body>','<script src="assets/vendor/supabase-2.119.0.js"></script><script src="account-session.js?v=2"></script><script src="account-profile.js"></script><script src="account-profile-ui.js?v=3"></script><script src="cloud-progress.js"></script><script src="sync-engine.js"></script><script src="account-storage.js?v=2"></script><script src="account-test.js?v=2"></script></body>');
+html=html.replace('<div id="account-bar"', '<script src="'+introSrc+'"></script><div id="account-bar"');
+// The lightweight intro stylesheet is required before displaying the overlay.
+html=html.replace(/(<link rel="stylesheet" href="home-intro\.css\?[^"]+") media="print" data-account-start-style>/,'$1>');
+html=html.replace('</body>','<script src="assets/vendor/supabase-2.119.0.js"></script><script src="account-session.js?v=2"></script><script src="account-profile.js"></script><script src="account-profile-ui.js?v=3"></script><script src="cloud-progress.js"></script><script src="sync-engine.js"></script><script src="account-storage.js?v=2"></script><script src="account-test.js?v=8"></script></body>');
 write('account-test.html',html);
 const demoStorage=replaceOnce(read('account-storage.js'),"catch(error){if(error?.code==='CONFLICT')","catch(error){console.warn('Test fixture conflict:',error.message);if(error?.code==='CONFLICT')");
 write('account-storage-demo.js',demoStorage);

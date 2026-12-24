@@ -2,6 +2,8 @@
   'use strict';
   const page=location.pathname.split('/').pop();
   const isHome=()=>['','index.html','account.html'].includes(page)&&(!location.hash||location.hash==='#all');
+  const params=new URLSearchParams(location.search);
+  const authCallback=page==='account.html'&&(params.has('code')||params.has('error')||params.has('error_code')||params.get('type')==='recovery');
   const key='kokora.home-intro.v1';
   const welcome=document.getElementById('kokora-welcome');
   const welcomeKey='kokora.welcome-choice.v1';
@@ -18,21 +20,20 @@
     },{once:true});
     welcome.showModal();
   }
-  if(!isHome()||document.documentElement.dataset.kokoraAccountRedirect||
+  if(authCallback||!isHome()||document.documentElement.dataset.kokoraAccountRedirect||
       !matchMedia('(max-width:767px) and (pointer:coarse)').matches||
       matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden)return offerSignIn();
   try{if(sessionStorage.getItem(key))return offerSignIn();}catch{return offerSignIn();}
-  const accountLocked=()=>page==='account.html'&&document.body.classList.contains('account-locked');
-  let observer,timeout,cover,video,done=false;
+  let timeout,cover,video,done=false;
   function stop(){
     if(done)return;
     done=true;
     clearTimeout(timeout);
-    observer?.disconnect();
     window.removeEventListener('pointerdown',onPointer,true);
     window.removeEventListener('keydown',onKey,true);
     for(const name of ['hashchange','popstate','pagehide'])window.removeEventListener(name,stop);
     document.removeEventListener('visibilitychange',onVisibility);
+    document.body.classList.remove('kokora-intro-pending');
     cover?.remove();
     if(video){video.pause();video.removeAttribute('src');video.load();}
   }
@@ -41,14 +42,14 @@
   function onKey(e){if(!cover||cover.hidden||e.key==='Escape')stop();}
   function onVisibility(){if(document.hidden)stop();}
   function start(){
-    if(done||accountLocked())return;
+    if(done)return;
     if(!isHome()||document.hidden)return stop();
-    observer?.disconnect();
     clearTimeout(timeout);
     try{
       if(sessionStorage.getItem(key))return stop();
       sessionStorage.setItem(key,'1');
     }catch{return stop();}
+    if(page==='account.html')document.body.classList.add('kokora-intro-pending');
     cover=document.createElement('div');
     cover.className='kokora-home-intro';
     cover.hidden=true;
@@ -73,9 +74,5 @@
   window.addEventListener('keydown',onKey,true);
   for(const name of ['hashchange','popstate','pagehide'])window.addEventListener(name,stop,{once:true});
   document.addEventListener('visibilitychange',onVisibility);
-  if(accountLocked()){
-    observer=new MutationObserver(start);
-    observer.observe(document.body,{attributes:true,attributeFilter:['class']});
-    timeout=setTimeout(stop,7000);
-  }else start();
+  start();
 })();

@@ -15,7 +15,7 @@
   function setMode(next){
     mode=next;show('');
     const isSignup=mode==='signup',isReset=mode==='reset';
-    title.textContent=isReset?'Восстановление пароля':isSignup?'Создать аккаунт':'С возвращением!';
+    title.textContent=isReset?'Восстановление пароля':'Добро пожаловать в Kokora!';
     description.textContent=isReset?'Отправим ссылку для создания нового пароля.':isSignup?'Зарегистрируйся, чтобы сохранять прогресс.':'Войди, чтобы продолжить занятия на любом устройстве.';
     submit.textContent=isReset?'Отправить ссылку':isSignup?'Зарегистрироваться':'Войти';
     const nameGroup=document.getElementById('account-name-group');if(nameGroup)nameGroup.hidden=!isSignup;
