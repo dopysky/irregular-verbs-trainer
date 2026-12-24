@@ -45,9 +45,9 @@ function boot(src,{hash='',search='',route='',locked=false,redirect=false,reduce
  const desktop=boot(src,{mobile:false});A.equal(desktop.welcome.open,true);A.ok(!desktop.overlay);
  const guest=boot(src,{mobile:false,search:'?guest=1'});A.ok(!guest.welcome.open);
  const html=read('account.html');A.match(html,/<h1 id="account-title">Добро пожаловать в Kokora!<\/h1>/);
- A.ok(html.indexOf('src="home-intro.js?v=5"')<html.indexOf('src="account-test.js?v=8"'),'splash script loads before account boot');
- for(const name of ['index.html','account.html']){A.match(read(name),/home-intro\.css\?v=5/);A.match(read(name),/home-intro\.js\?v=5/)}
- A.match(read('sw.js'),/home-intro\.css\?v=5/);A.match(read('sw.js'),/home-intro\.js\?v=5/);
+ A.ok(html.indexOf('src="home-intro.js?v=6"')<html.indexOf('src="account-test.js?v=8"'),'splash script loads before account boot');
+ for(const name of ['index.html','account.html']){A.match(read(name),/home-intro\.css\?v=6/);A.match(read(name),/home-intro\.js\?v=6/)}
+ A.match(read('sw.js'),/home-intro\.css\?v=6/);A.match(read('sw.js'),/home-intro\.js\?v=6/);
  A.match(read('home-intro.css'),/width:100%;height:100%;object-fit:cover;object-position:center top/);
  console.log('PASS neutral title and compatible cache versions');
 })().catch(error=>{console.error(error);process.exitCode=1;});

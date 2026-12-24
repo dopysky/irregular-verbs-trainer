@@ -4135,7 +4135,7 @@
     },
     {
       topic:'prepositions-place',key:'place',
-      note:'Here (здесь), there (там), upstairs (наверху) и outside (на улице, снаружи) могут сами сказать, где кто-то или что-то находится.',
+      note:'Here (здесь), there (там), upstairs (наверху) и outside (на улице, снаружи) уже обозначают место. Когда эти слова отвечают на вопрос „где?“, предлог перед ними не нужен.',
       examples:[['The bag is on the chair.','Сумка на стуле.'],['The bag is here.','Сумка здесь.']],
       choices:[
         ['here','Your bag is ___ here.','Твоя сумка здесь.',['in','at','on'],'Here само значит «здесь». Your bag is here, без предлога.'],
