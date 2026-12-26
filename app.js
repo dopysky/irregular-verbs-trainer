@@ -258,7 +258,7 @@ function presentLegacyAnswer(q,ok,next,silent=false,suppressSpeech=false){
   document.querySelectorAll('#q-body input,.option,.letter,.built-letter').forEach(el=>{el.disabled=true;if(el.matches('input'))el.classList.add(ok?'correct':'wrong');});
   document.querySelectorAll('.option').forEach(btn=>{if(btn.dataset.correct==='1')btn.classList.add('correct');else if(btn.classList.contains('selected'))btn.classList.add('wrong');});
   stopPronunciation();if(!silent)playFeedbackSound(ok);
-  if(!ok){const semanticVerb=q.custom&&q.v.verbNumber?verbs.find(v=>v.n===q.v.verbNumber):null;showAnswerCard(semanticVerb||q.v,!!semanticVerb||!q.custom,next,suppressSpeech,silent?120:800);window.PageState?.checkpoint();return;}
+  if(!ok){const semanticVerb=q.custom&&q.v.verbNumber?verbs.find(v=>v.n===q.v.verbNumber):null;const dictionaryRecord=semanticVerb&&q.mode!=='verbForms'&&!s.semanticFormsV1&&window.KokoraActionArtwork?.detailsFor(q.v)?q.v:null;showAnswerCard(semanticVerb||q.v,!!semanticVerb||!q.custom,next,suppressSpeech,silent?120:800,dictionaryRecord);window.PageState?.checkpoint();return;}
   document.getElementById('q-feedback').innerHTML='';window.TrainingUI.showCorrect(document.getElementById('q-body'));
   advanceTimer=setTimeout(()=>{if(session===s&&s.answered)next(true);},650);window.PageState?.checkpoint();
 }
@@ -428,11 +428,14 @@ function dictionaryVerbNote(record){
   return info?'<small class="vquick-irregular-note" title="'+htmlEscape(info.forms)+'">'+htmlEscape(info.text)+'</small>':'';
 }
 function airportCardDetails(v,compact=false){
-  const item=window.KokoraAirport?.detailsFor(v);
+  // The shared dictionary details renderer supports both existing airport artwork and stable action card IDs.
+  const action=window.KokoraActionArtwork?.detailsFor(v);
+  const item=action||window.KokoraAirport?.detailsFor(v);
   if(!item)return '';
-  const art=item.image?'<img class="airport-vocab-image" src="'+htmlEscape(item.image)+'" alt="'+htmlEscape(v.word)+'" loading="lazy" decoding="async" width="1536" height="1024">':'';
-  const lines='<div class="airport-vocab-examples"><p lang="en">'+htmlEscape(item.example)+'</p><p>'+htmlEscape(item.exampleRu)+'</p>'+(item.aliases?.length?'<p class="airport-vocab-note">Также: '+htmlEscape(item.aliases.join(' / '))+'</p>':'')+(item.note?'<p class="airport-vocab-note">'+htmlEscape(item.note)+'</p>':'')+'</div>';
-  if(compact)return '<details class="airport-vocab-details"><summary>'+(art||'')+'<span>Пример</span></summary>'+lines+'</details>';
+  const art=item.image?'<img class="airport-vocab-image" src="'+htmlEscape(item.image)+'" alt="'+htmlEscape(v.word)+'" loading="lazy" decoding="async"'+(action?' data-action-artwork width="1152" height="768"':' width="1536" height="1024"')+'>':'';
+  const content=(item.example?'<p lang="en">'+htmlEscape(item.example)+'</p>':'')+(item.exampleRu?'<p>'+htmlEscape(item.exampleRu)+'</p>':'')+(item.aliases?.length?'<p class="airport-vocab-note">Также: '+htmlEscape(item.aliases.join(' / '))+'</p>':'')+(item.note?'<p class="airport-vocab-note">'+htmlEscape(item.note)+'</p>':'');
+  const lines=content?'<div class="airport-vocab-examples">'+content+'</div>':'';
+  if(compact)return lines?'<details class="airport-vocab-details"><summary>'+art+'<span>Пример</span></summary>'+lines+'</details>':art;
   return '<figure class="airport-vocab-card">'+art+lines+'</figure>';
 }
 function dictionaryPhraseNote(record){
@@ -973,11 +976,11 @@ function cardWords(type,id){
 }
 function formsBlock(v){const c=(w,i,l)=>`<div class="card-form"><small>${l}</small><b>${htmlEscape(w)}</b>${i?`<i>/${htmlEscape(i)}/</i>`:''}</div>`;return `<div class="card-forms">${c(v.inf,v.ipa,'V1')}${c(v.past,v.pastIpa||(v.past===v.inf?v.ipa:''),'V2')}${c(v.part,v.partIpa||(v.part===v.past?v.pastIpa:v.part===v.inf?v.ipa:''),'V3')}</div>`}
 function answerCardHtml(v,irr){const ru=irr?v.ru:v.translation,en=irr?v.inf:v.word,ipa=irr?'':v.ipa||window.VocabularyPronunciation.get(v.word);return `<div class="flashcard static"><div class="card-main">${htmlEscape(irr?ru:en)}</div>${irr?formsBlock(v):`<div class="card-sub">${htmlEscape(ru)}</div>${ipa?`<div class="learn-ipa">/${htmlEscape(ipa)}/</div>`:''}${airportCardDetails(v)}`}</div>`}
-function showAnswerCard(v,irr,next,suppressSpeech=false,delay=800){
+function showAnswerCard(v,irr,next,suppressSpeech=false,delay=800,dictionaryRecord=null){
   clearTimeout(advanceTimer);legacyInputDispose?.();legacyInputDispose=null;stopPronunciation();setPracticeActions(true);
   for(const id of ['q-word','q-ipa','q-ru','q-feedback','q-hint'])document.getElementById(id).innerHTML='';
   document.getElementById('q-mode').textContent='Запомни слово';
-  document.getElementById('q-body').innerHTML=window.TrainingUI.reviewCard({material:irr?v.ru:v.word,language:irr?'ru':'en',translation:irr?'':v.translation,detailsHTML:irr?formsBlock(v):airportCardDetails(v),explanation:irr?'Вторая форма используется в Past Simple; третья — в конструкциях Perfect и пассивном залоге.':'',soundId:'ac-sound',nextId:'ac-next',neutral:true,actions:false});
+  document.getElementById('q-body').innerHTML=window.TrainingUI.reviewCard({material:irr?v.ru:v.word,language:irr?'ru':'en',translation:irr?'':v.translation,detailsHTML:irr?formsBlock(v)+(dictionaryRecord?airportCardDetails(dictionaryRecord):''):airportCardDetails(v),explanation:irr?'Вторая форма используется в Past Simple; третья — в конструкциях Perfect и пассивном залоге.':'',soundId:'ac-sound',nextId:'ac-next',neutral:true,actions:false});
   const controls=document.getElementById('review-controls');controls.innerHTML=window.TrainingUI.reviewActions({soundId:'ac-sound',nextId:'ac-next'});controls.hidden=false;
   const text=irr?window.CardSpeech.formsParts(v):v.word;
   document.getElementById('ac-sound').onclick=()=>speak(text,true);

@@ -48,7 +48,7 @@ html=html.replace('data-account-src="keyboard.js"','data-account-src="'+keyboard
 html=html.replace('data-account-src="to-be.js"','data-account-src="to-be.js?v=4"');
 html=html.replace('data-account-src="real-life-practice-v1.js"','data-account-src="real-life-practice-v1.js?v=5"');
 html=html.replace('data-account-src="practice-expansion.js"','data-account-src="practice-expansion.js?v=5"');
-html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.75"');
+html=html.replace('data-account-src="app-account-test.js"','data-account-src="app-account-test.js?v=54.75-actions1"');
 html=html.replace('data-account-src="topics-account-test.js"','data-account-src="topics-account-test.js?v=54.56"');
 html=html.replace('data-account-src="like-would-like.js"','data-account-src="like-would-like.js?v=4"');
 html=html.replace('data-account-src="present-continuous-now.js"','data-account-src="present-continuous-now.js?v=14"');
@@ -57,6 +57,7 @@ html=html.replace('data-account-src="rule-media.js"','data-account-src="rule-med
 html=html.replace('data-account-src="card-speech.js"','data-account-src="card-speech.js?v=54.18"');
 html=html.replace('data-account-src="training-sound.js"','data-account-src="training-sound.js?v=54.18"');
 html=html.replace('data-account-src="airport-vocabulary.js"','data-account-src="airport-vocabulary.js?v=1"');
+html=html.replace('data-account-src="action-vocabulary-art.js"','data-account-src="action-vocabulary-art.js?v=1"');
 html=html.replace('data-account-src="vocabulary-data.js"','data-account-src="vocabulary-data.js?v=54.30"');
 for(const [src,version] of [['vocabulary-search-extra.js', '1'], ['vocabulary-frequency.js', '1'], ['vocabulary-ru-predictions.js', '1'], ['vocabulary-russian-predict.js', '3'], ['vocabulary-sense-groups.js', '1'], ['vocabulary-edited-senses.js', '2'], ['lesson-word-links.js', '10'], ['vocabulary-quick.js', '26'], ['vocabulary-import.js', '54.17.5'], ['training-ui.js', '54.16.6']])html=html.replace('data-account-src="'+src+'"','data-account-src="'+src+'?v='+version+'"');
 html=html.replace('<div id="account-bar"', '<script src="'+introSrc+'"></script><div id="account-bar"');
